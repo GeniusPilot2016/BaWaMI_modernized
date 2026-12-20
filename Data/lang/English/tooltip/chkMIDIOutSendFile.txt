@@ -1,0 +1,2 @@
+Also known as 'MIDI-out'.
+While a MIDI file is playing, the messages are also transmitted to the MIDI device. Even messages that Bawami doesn't support are transmitted. Muting a MIDI channel or manually overriding any controls on the main window doesn't affect any messages being transmitted to the MIDI device.

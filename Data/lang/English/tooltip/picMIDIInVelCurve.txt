@@ -1,0 +1,4 @@
+Shows exactly how the velocity (volume) will be scaled.
+The horizontal axis represents the original (input) velocity, and the vertical axis represents the velocity that the note will really be played at. Use the slider to the right to change the curve.
+
+NOTE: This only applies to notes received from MIDI input.

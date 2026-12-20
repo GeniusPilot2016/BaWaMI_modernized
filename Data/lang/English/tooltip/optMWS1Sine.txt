@@ -1,0 +1,1 @@
+Pitch smoothly changes from upwards to downwards and vice-versa. A lot of time is spent near the limits, so the vibrato sounds exaggerated.

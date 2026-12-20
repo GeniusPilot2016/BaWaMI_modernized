@@ -1,0 +1,21 @@
+//Acoustic Guitar (Nylon)
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.0033
+DecayStyle 2
+SustainLevel 0.1
+ReleaseSpeed 0.99
+ReleaseIsLin 0
+OscWave 1
+
+LPUsing 1
+LPFreqMax 7800
+LPFreqMin 0
+LPEnvLink 1
+LPVelRatio 0.6
+LPVelCurve 0.0
+LPFreqNote 1
+LPResonance 1.0
+
+VolBoost 1.3

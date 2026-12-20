@@ -1,0 +1,22 @@
+//Synth Voice
+AttackSpeed 0.04
+AttackStart 0
+AttackIsLin 1
+DecaySpeed 0.9975
+DecayStyle 0
+SustainLevel 1
+ReleaseSpeed 0.975
+ReleaseIsLin 0
+OscWave 2
+LPUsing 1
+//LPFreqMax 1950
+//LPFreqMin 3800
+LPFreqMax 3560
+LPFreqMin 6600
+LPEnvLink 1
+LPFreqNote 1
+LPResonance 1
+VolBoost 1.75
+
+ModAutoDepth 0.02
+ModAutoDelay 0.6

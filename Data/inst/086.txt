@@ -1,0 +1,14 @@
+//Fifths (Based on Bass & Lead)
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.998
+DecayStyle 0
+SustainLevel 0.6
+ReleaseSpeed 0.975
+ReleaseIsLin 0
+OscWave 3
+VolBoost 2.0
+
+MultiNote1 1.5
+MultiVol1 1

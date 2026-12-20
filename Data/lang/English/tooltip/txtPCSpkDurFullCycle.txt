@@ -1,0 +1,3 @@
+Cycle duration: As more notes play, each will be played for less time in order for them all to have played after this much time. Higher values mean each note will play for longer. The actual cycle duration may be longer due to the 2 settings below.
+
+Default: 30 ms

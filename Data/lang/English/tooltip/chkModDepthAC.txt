@@ -1,0 +1,1 @@
+Default modulation depth: Higher values make the vibrato bend range bigger (the pitch will be varied more). This is the maximum bend possible (when CC #1, the modulation wheel, is at 127). MIDIs can change this using RPN H000.L005 or SysEx messages.

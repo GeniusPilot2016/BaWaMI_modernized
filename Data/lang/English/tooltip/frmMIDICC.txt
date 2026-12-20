@@ -1,0 +1,1 @@
+These settings affect how MIDI messages are processed from now on. If a file is already playing, you can click "Update playback" to re-process all messages. If using live MIDI input, please re-send any setup messages. It's recommended to revert to standard defaults when you've finished using custom defaults to avoid MIDIs being played wrong.

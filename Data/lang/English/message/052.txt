@@ -1,0 +1,1 @@
+Show configuration window to change settings [Alt-S]

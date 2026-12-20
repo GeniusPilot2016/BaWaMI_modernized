@@ -1,0 +1,16 @@
+//Taiko drum, melodic tom
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.02
+DecayStyle 2
+SustainLevel 0
+ReleaseSpeed 0.007
+ReleaseIsLin 1
+OscWave 1
+LPUsing 1
+LPFreqMax 350
+LPFreqMin 80
+LPResonance 2
+LPEnvLink 1
+VolBoost 4

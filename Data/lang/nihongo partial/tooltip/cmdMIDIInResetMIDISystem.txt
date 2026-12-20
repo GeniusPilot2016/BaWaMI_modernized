@@ -1,0 +1,1 @@
+Resets any parameters which may have been changed by a MIDI file or live MIDI input. Similar to a 'Reset All Controllers' message, but additionally resets all other parameters (such as pitch-bend sensitivity). The same thing is done when playing a MIDI file from the beginning.

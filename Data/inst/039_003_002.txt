@@ -1,0 +1,21 @@
+//[GS] Sequence Bass
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.010
+DecayStyle 1
+SustainLevel 0
+ReleaseSpeed 0.010
+ReleaseIsLin 1
+OscWave 1
+LPUsing 1
+LPFreqNote 0.5
+LPFreqMax 5200
+LPFreqMin 0
+LPEnvLink 1
+LPResonance 0.9
+LPVelRatio 1.0
+LPVelCurve 1.7
+VolBoost 4.0
+DistLevel 0.65
+DistAfterVol 0.548

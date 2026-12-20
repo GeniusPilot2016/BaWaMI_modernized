@@ -1,0 +1,1 @@
+8 - This is only really suitable for the most simple of MIDIs. However, this setting uses the least CPU time.

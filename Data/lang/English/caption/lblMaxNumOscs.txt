@@ -1,0 +1,1 @@
+Maximum playing sound channels:

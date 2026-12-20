@@ -1,0 +1,1 @@
+&Load parameters from clipboard

@@ -1,0 +1,3 @@
+Re-makes the list of MIDI input devices so that you can e.g. choose a device that you connected after Bawami started running.
+
+WARNING: Live MIDI input will be disabled.

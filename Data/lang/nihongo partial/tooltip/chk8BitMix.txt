@@ -1,0 +1,2 @@
+Renders sound in 8-bit instead of 16-bit. This requires slightly less CPU time, but quieter notes will sound worse, and very quiet notes may be lost entirely. Sounds noisier.
+WARNING: Some sound drivers do not support 8-bit samples, but still accept them and output very loud sound!

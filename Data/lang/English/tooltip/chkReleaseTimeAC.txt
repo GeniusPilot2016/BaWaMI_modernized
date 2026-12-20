@@ -1,0 +1,2 @@
+Release time: MIDI channel's release time can be made shorter or longer than is normal for the instrument by using CC #72, NRPN H001.L102, or SysEx messages.
+Allowing MIDIs to add release time to instruments that normally have none can result in overlapping notes, which can sound bad if the instrument uses distortion. In this case, please disable the option.

@@ -1,0 +1,3 @@
+//Slap bass 2
+//For now, we use Synth Bass 2.
+Load 039

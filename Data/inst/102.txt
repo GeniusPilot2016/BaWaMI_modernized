@@ -1,0 +1,18 @@
+//Echoes
+AttackSpeed 0.0007
+AttackStart 0.5
+AttackIsLin 1
+DecaySpeed 0.00085
+DecayStyle 2
+SustainLevel 0.3
+ReleaseSpeed 0.996
+ReleaseIsLin 0
+OscWave 1
+LPUsing 1
+LPFreqMax 2600
+LPFreqMin 50
+LPFreqNote 1
+//LPResonance 1.35
+LPResonance 2.78
+LPEnvLink 1
+VolBoost 1.03

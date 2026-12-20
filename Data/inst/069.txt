@@ -1,0 +1,17 @@
+//English Horn
+AttackSpeed 0.05
+AttackStart 0
+AttackIsLin 1
+DecaySpeed 0.994
+DecayStyle 0
+SustainLevel 0.7
+ReleaseSpeed 0.94
+ReleaseIsLin 0
+OscWave 3
+
+LPUsing 1
+LPFreqMax 390
+LPFreqNote 2.55
+LPResonance 2.6
+
+VolBoost 1.9

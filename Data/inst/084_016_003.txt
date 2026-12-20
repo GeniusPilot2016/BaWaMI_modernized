@@ -1,0 +1,24 @@
+//[GS] P5 Sync Lead
+
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.003
+DecayStyle 2
+SustainLevel 0.3
+ReleaseSpeed 0.912
+ReleaseIsLin 0
+OscWave 3
+
+LPUsing 1
+LPEnvLink 1
+LPFreqMax 1620
+LPFreqMin -20
+LPFreqNote 2.3
+LPVelRatio 0.85
+LPVelCurve 0.0
+LPResonance 2.9
+
+VolBoost 2.2
+DistLevel 0.95
+DistAfterVol 0.625

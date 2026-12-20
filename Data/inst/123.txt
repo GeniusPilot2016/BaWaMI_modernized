@@ -1,0 +1,19 @@
+//Bird Tweet (based on Guitar Fret Noise)
+AttackSpeed 0.05
+AttackStart 0.5
+AttackIsLin 1
+DecaySpeed 0.007
+DecayStyle 1
+SustainLevel 0
+ReleaseSpeed 0.007
+ReleaseIsLin 1
+OscWave 5
+
+LPUsing 1
+LPFreqMax 3500
+LPFreqMin 700
+LPFreqNote 6
+LPEnvLink 1
+LPResonance 8
+
+VolBoost 0.2

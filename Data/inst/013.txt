@@ -1,0 +1,10 @@
+//Xylophone
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.97
+DecayStyle 0
+SustainLevel 0
+ReleaseSpeed 0.97
+ReleaseIsLin 0
+OscWave 1

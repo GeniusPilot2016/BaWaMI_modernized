@@ -1,0 +1,1 @@
+Attempts to stop regular waveforms from jumping about vertically by using basic pitch detection (based on the pattern of how the waveform crosses the centre position). Uses a little extra CPU time and has no effect on complicated sounds (e.g. noise, or several notes playing at once).

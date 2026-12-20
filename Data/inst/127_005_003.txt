@@ -1,0 +1,23 @@
+//[GS] Big Shot
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.9985
+DecayStyle 0
+SustainLevel 0
+ReleaseSpeed 0.9985
+ReleaseIsLin 0
+OscWave 5
+
+LPUsing 1
+LPFreqMax 1600
+LPFreqMin 30
+LPEnvLink 1
+LPFreqNote 0.25
+LPResonance 0.9
+
+NoiseBaseFreq 2500
+VolBoost 6
+
+DistLevel 0.89
+DistAfterVol 1.05

@@ -1,0 +1,29 @@
+//Bright Piano
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+//DecaySpeed 0.0031
+//DecayStyle 2
+//SustainLevel 0.26
+
+DecaySpeed 0.002
+DecayStyle 2
+SustainLevel 0.08
+
+ReleaseSpeed 0.99
+ReleaseIsLin 0
+OscWave 3
+LPUsing 1
+LPFreqMax 4200
+LPFreqMin 750
+LPEnvLink 1
+LPVelRatio 0.3
+LPVelCurve 0.0
+LPFreqNote 1.5
+LPResonance 0.5
+VolBoost 1.84
+
+//MultiNote1 1.00135
+//MultiVol1 1
+//MultiNote2 0.9986
+//MultiVol2 1

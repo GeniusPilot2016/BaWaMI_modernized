@@ -1,0 +1,4 @@
+Dump recorded bytes to file?
+
+- Yes: "pitdump.bin" will be (over)written in the same folder as this EXE.
+- No: Recording will be discarded.

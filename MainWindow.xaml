@@ -1,0 +1,5 @@
+<Window x:Class="Bawami.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:local="clr-namespace:Bawami" Title="BaWaMI" Icon="Assets/BaWaMI.ico" SizeToContent="WidthAndHeight" ResizeMode="CanMinimize" WindowStyle="SingleBorderWindow"
+ AllowsTransparency="False" Background="#000055" WindowStartupLocation="CenterScreen" AllowDrop="True" Drop="OnDrop" PreviewKeyDown="Keys" SnapsToDevicePixels="True" UseLayoutRounding="True">
+ <local:ClassicSurface x:Name="Player" Width="640" Height="510" Focusable="True" ClipToBounds="True" OpacityMask="#FF000055"/>
+</Window>

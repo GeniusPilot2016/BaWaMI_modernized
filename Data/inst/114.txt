@@ -1,0 +1,18 @@
+//Steel Drums
+AttackSpeed 0.04
+AttackStart 0.1
+AttackIsLin 1
+DecaySpeed 0.992
+DecayStyle 0
+SustainLevel 0
+ReleaseSpeed 0.992
+ReleaseIsLin 0
+OscWave 1
+
+LPUsing 1
+LPFreqMax 0
+LPFreqMin 0
+LPEnvLink 1
+LPFreqNote 5
+LPResonance 2.7
+VolBoost 1.5

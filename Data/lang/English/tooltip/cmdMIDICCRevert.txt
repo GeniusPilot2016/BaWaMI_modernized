@@ -1,0 +1,1 @@
+Change the default values (on this tab only) back to the "standard" values (as they were when Bawami was run for the first time). These are values which GM/GS/XG MIDIs will have been designed to work with.

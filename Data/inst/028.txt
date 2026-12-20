@@ -1,0 +1,16 @@
+//Muted electric guitar
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.972
+DecayStyle 0
+SustainLevel 0.05
+ReleaseSpeed 0.95
+ReleaseIsLin 0
+OscWave 3
+
+//For muted clean guitar:
+LPUsing 1
+LPFreqMax 1250
+LPResonance 1.5
+VolBoost 3.8

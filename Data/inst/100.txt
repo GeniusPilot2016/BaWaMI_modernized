@@ -1,0 +1,18 @@
+//Brightness
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.998
+DecayStyle 0
+SustainLevel 0
+ReleaseSpeed 0.998
+ReleaseIsLin 0
+OscWave 1
+
+LPUsing 1
+LPFreqMax 9000
+LPEnvLink 0
+LPFreqNote 5
+//LPResonance 0.5
+LPResonance 1.5
+VolBoost 1.02

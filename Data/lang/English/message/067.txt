@@ -1,0 +1,9 @@
+Percussive note %a's remap file contains an incomplete line:
+%b
+
+"TONE" line must be in the format:
+TONE xxx nnn
+
+nnn (a musical note number) is missing.
+
+Please correct the lines and then click "Reload instruments" on the Configuration window before using this percussive instrument.

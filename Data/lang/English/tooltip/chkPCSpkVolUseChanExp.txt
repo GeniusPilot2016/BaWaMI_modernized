@@ -1,0 +1,5 @@
+Prevents notes from playing if the MIDI channel's expression is too low. This allows e.g. gating effects to work on the PC speaker.
+
+
+
+Default: Disabled

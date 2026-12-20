@@ -1,0 +1,1 @@
+"%a" command line parameter was passed, but no MIDI file was given.

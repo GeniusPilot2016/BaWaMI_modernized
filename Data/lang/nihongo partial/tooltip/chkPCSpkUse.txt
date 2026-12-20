@@ -1,0 +1,1 @@
+Play notes on internal PC speaker. This speaker is only capable of playing one note at a time, so we must quickly switch between playing notes. Exactly how we do this is controlled below.

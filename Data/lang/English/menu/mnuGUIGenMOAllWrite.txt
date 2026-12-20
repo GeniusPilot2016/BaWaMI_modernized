@@ -1,0 +1,1 @@
+&Copy parameters to clipboard

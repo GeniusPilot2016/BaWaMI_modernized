@@ -1,0 +1,1 @@
+Enable section loops: Some MIDI files can mark small sections which should be repeated multiple (or infinite) times. When CC #117 is reached, playback will skip back to the position of the last CC #116 message. Untick the checkbox to disable this entirely.

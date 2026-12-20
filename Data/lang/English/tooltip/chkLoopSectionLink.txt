@@ -1,0 +1,1 @@
+Only use section loops if 'Loop' is ticked: Some MIDIs use one big section loop as if it is a global loop. With this checkbox, section loops become disabled in the same way that the global loop does, whenever 'Loop' (on the main window) is unticked. This ensures that all loops can be disabled in a more convenient way than using this configuration window.

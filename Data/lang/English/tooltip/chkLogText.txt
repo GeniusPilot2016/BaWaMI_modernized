@@ -1,0 +1,1 @@
+This can cause slowdowns if program is running from a slow drive, e.g. memory stick.

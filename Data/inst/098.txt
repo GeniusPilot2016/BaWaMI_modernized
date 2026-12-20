@@ -1,0 +1,19 @@
+//Crystal effect
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.993
+DecayStyle 0
+SustainLevel 0
+ReleaseSpeed 0.993
+ReleaseIsLin 0
+OscWave 1
+
+LPUsing 1
+LPFreqMax 10500
+LPFreqMin 5000
+LPEnvLink 1
+LPFreqNote 1.5
+LPResonance 1.9
+
+VolBoost 1.1

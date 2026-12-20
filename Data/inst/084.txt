@@ -1,0 +1,23 @@
+//Charang (based on distortion guitar)
+
+AttackSpeed 0.05
+AttackStart 0.1
+AttackIsLin 1
+DecaySpeed 0.05
+DecayStyle 2
+SustainLevel 0.4
+ReleaseSpeed 0.912
+ReleaseIsLin 0
+OscWave 2
+
+LPUsing 1
+LPEnvLink 0
+LPFreqMax 420
+LPFreqNote 2.6
+LPVelRatio 0.6
+LPVelCurve 0.0
+LPResonance 2.4
+
+VolBoost 1.7
+DistLevel 0.9
+DistAfterVol 0.75

@@ -1,0 +1,1 @@
+Tick to enable the channel-mapping displayed below. Otherwise, it will be ignored.

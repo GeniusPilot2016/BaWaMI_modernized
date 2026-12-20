@@ -1,0 +1,3 @@
+//Slap
+//Play as Snare 2
+REMAP 038

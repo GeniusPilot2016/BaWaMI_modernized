@@ -1,0 +1,17 @@
+//Reed Organ
+AttackSpeed 1.07
+AttackStart 0.06
+AttackIsLin 0
+DecaySpeed 0.005
+DecayStyle 2
+SustainLevel 0.9
+ReleaseSpeed 0.976
+ReleaseIsLin 0
+
+OscWave 2
+LPUsing 1
+LPFreqMax 0
+LPEnvLink 0
+LPFreqNote 8.0
+LPResonance 1.8
+VolBoost 1.25

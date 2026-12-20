@@ -1,0 +1,23 @@
+//Guitar harmonics (LPFreqNote = 4th fundamental = +24 semitones)
+//                 (Previously LPFreqNote = 5 for
+//                  5th fundamental = +27 semitones)
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.004
+DecayStyle 2
+SustainLevel 0.092
+ReleaseSpeed 0.95
+ReleaseIsLin 0
+OscWave 3
+
+LPUsing 1
+LPFreqMax 0
+LPFreqMin 0
+LPResonance 8
+LPFreqNote 4
+
+VolBoost 0.25
+
+DistLevel 0.990
+DistAfterVol 1.0

@@ -1,0 +1,2 @@
+Default reverb mix: MIDIs with no 'set reverb mix' messages (CC #91) will use this value. Make sure 'Use effects' (on the 'Sound system' tab) is ticked to hear reverb.
+To lock this parameter, right-click the main window, "Override Other Controls" and Shift-Alt-click on a Reverb slider.

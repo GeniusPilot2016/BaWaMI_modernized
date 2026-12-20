@@ -1,0 +1,135 @@
+__________________________________________________________________________
+	INFO ABOUT LANGUAGES
+	- - - - - - - - - - -
+
+Each language is stored in its own folder here. A language changes all
+text on the configuration window (including the "info" text that appears
+at the bottom), menus, every message box that can appear, and in a few
+other places.
+
+
+__________________________________________________________________________
+	HOW TO CREATE A NEW LANGUAGE
+	- - - - - - - - - - - - - - -
+
+To create your own language, simply follow the steps below.
+
+1. Create a new folder in the same folder as this text file.
+2. Give the new folder the name of the language, but using ONLY ASCII 
+   characters at this stage (e.g. "nihongo" instead of "“ú–{Œê").
+   (Actually, the name you choose here doesn't matter as long as it's
+   unique and contains only ASCII characters).
+3. Run Bawami and choose the new language from the "Interface" tab on
+   the configuration window (it will appear as the name you gave the
+   folder; note that it only does this because there is no "langinfo.txt"
+   file inside the folder. Now, Bawami automatically creates any text
+   files that are missing from the language (until this point, they were
+   all missing for this new language).
+4. Now look inside your language folder. There will be a "langinfo.txt"
+   file, and a few other folders that contain many other text files.
+
+The language is now created with default text files (the same as
+"English"), and is ready to edit!
+
+
+__________________________________________________________________________
+	HOW TO EDIT A LANGUAGE
+	- - - - - - - - - - - -
+
+Firstly, open your language's "langinfo.txt". It contains 3 lines:
+   Name My New Language
+   Revision ###
+   Charset 0
+
+Name: This is how the name of the language as it will appear in the
+      "Language" menu on Bawami's configuration window. Here, you can type
+      it in the native language, e.g. "“ú–{Œê" instead of "nihongo".
+Revision: This specifies the version of Bawami that this language was
+          made for. New versions of Bawami may need to display different
+          or additional text. So, a warning message is displayed when
+          choosing the language from the configuration window if the
+          language's version doesn't match the current Bawami's version.
+Charset: This is the character set required to properly display characters
+         in this language. 0 (the default) is ANSI, which can display
+         simple alphanumeric characters and symbols. If text appears
+         corrupted, change this number to one from the table below. If
+         none fix it, use -1 as a last resort. This should make it appear
+         correctly ONLY on computers with the correct "default non-Unicode
+         language" set via "Regional and Language Options" on the Windows
+         control panel (probably including yours).
+
+         Language                         Charset         Charset 
+          Type:                            Name:          Number:
+         ---------------------------------------------------------
+         Western                          ANSI-1252           0
+         Japanese                         Shift_JIS         128
+         Hangul                         Windows-949         129
+         Chinese Simplified                  GB2312         134
+         Chinese Traditional                   BIG5         136
+         Greek                         Windows-1253         161
+         Turkish                       Windows-1254         162
+         Hebrew                        Windows-1255         177
+         Arabic                        Windows-1256         178
+         Baltic                        Windows-1257         186
+         Russian/Cyrillic              Windows-1251         204
+         Thai                           Windows-874         222
+         Central/Eastern Europe        Windows-1250         238
+         Windows default non-Unicode          (N/A)          -1
+
+Now, all that remains is to edit the text files contained within the
+subfolders, translating the messages. To help with translating the
+captions and tooltips (info) of most controls, you can run Bawami with the
+"-translator" command line parameter. See "COMMAND LINE PARAMETERS" in
+info.txt for details.
+
+Here are some general tips and rules to follow to ensure that the language
+works correctly:
+
+1. %a and %b are placeholders for pieces of text. Bawami will replace them
+   with meaningful text when displaying the message. If you come across a
+   text file that contains these, make sure that you include them in your
+   modified text file, too. Otherwise, vital information will be missing
+   when Bawami displays the message.
+
+2. | is a separator for different sections of text (some text files
+   contain multiple messages or parts of messages). If you see these in a
+   text file, it is vital that you include these in your modified text
+   files to separate sections in the same way. Otherwise, Bawami will
+   crash when it tries to display that message.
+
+3. New-lines are NOT ignored by Bawami. Only press Enter to add a new line
+   if you want to force Bawami to move to a new line when displaying the
+   text. Windows Notepad can handle new-lines strangely. Disable word-
+   wrapping, or use WordPad or a different text editor, if you notice
+   strangeness when testing your language.
+
+4. Text files inside the "list" folder contain text for several items in
+   e.g. a drop-down menu, each separated by | (there's one at the
+   beginning of the line, too). Don't add new lines to these files, as
+   it's impossible to display a single item on more than one line.
+
+5. Text files in the "instname" folder can contain "- ". This will cause
+   the text to wrap to the next line at this point when drawn on the main
+   window (necessary with long words). "- " will not be shown on the menu
+   that's used to override instruments.
+
+6. Text files can automatically be re-made with their default English text
+   by deleting the file and then re-choosing the language on Bawami. This
+   is even the case with the default "English" language, with EXCEPTIONS:
+   "English"'s "message" and "instname" folders cannot be
+   automatically remade! If you need to restore files in those folders,
+   please re-download Bawami and use the text files from there.
+
+7. & indicates the keyboard shortcut for a control (e.g. checkbox). The
+   character that follows the "&" symbol will be displayed underlined, and
+   if a user presses that key along with the Alt key, the control will be
+   triggered (e.g. the checkbox will be toggled). For example, if you
+   change a checkbox's text to "Ca&t", "t" will be underlined and you can
+   toggle the checkbox by pressing Alt-T.
+
+8. The following files MUST each be a maximum of 64 bytes long:
+   - All instrument names (files in the "instname" folder).
+   - All files in the "message" folder whose alternative names begin with
+     "MInst". As of revision 122, these are message files 043, 044, 045 and
+     088. Please check "lang\English\message\message names.txt" to see all
+     message names if you're using a newer version of Bawami.

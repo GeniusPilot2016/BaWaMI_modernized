@@ -1,0 +1,1 @@
+Bulk Tuning Dump: The default pitch of all 128 MIDI notes can be individually set to precise values, for all MIDI channels, using a SysEx message.

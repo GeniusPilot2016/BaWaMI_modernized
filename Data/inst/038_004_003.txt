@@ -1,0 +1,22 @@
+//JP-8 Bass (based on Synth Bass 2)
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.0055
+DecayStyle 2
+SustainLevel 0.25
+ReleaseSpeed 0.95
+ReleaseIsLin 0
+OscWave 3
+LPUsing 1
+LPFreqNote 1
+LPFreqMax 1120
+LPFreqMin 0
+LPResonance 1.75
+LPEnvLink 1
+LPVelRatio 1.0
+LPVelCurve 0.0
+VolBoost 2.97
+
+DistLevel 0.6
+DistAfterVol 1.0

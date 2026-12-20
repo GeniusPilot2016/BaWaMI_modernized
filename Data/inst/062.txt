@@ -1,0 +1,17 @@
+//Synth Brass 1
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.9975
+DecayStyle 0
+SustainLevel 0.6
+ReleaseSpeed 0.975
+ReleaseIsLin 0
+OscWave 2
+LPUsing 1
+LPFreqMax 8200
+LPResonance 1
+HPUsing 0
+HPResonance 0.5
+HPFreqMax 1000
+VolBoost 1.9

@@ -1,0 +1,6 @@
+Failed to initialise the selected sound driver + device:
+%a
+
+Perhaps the selected sound device is not actually connected to the computer anymore.
+
+Please choose a different sound driver + device from the "Sound system" tab of the configuration window.

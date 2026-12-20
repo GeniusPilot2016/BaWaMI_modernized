@@ -1,0 +1,1 @@
+Skins affect the appearance of the main window. Currently, the title bar, background, playback position bar and config window icons can be customised by a skin. Skins are stored in '\image\skin'. To edit or create one, please copy the 'Default' skin folder and then modify the images inside it. The skin's name is the folder name.

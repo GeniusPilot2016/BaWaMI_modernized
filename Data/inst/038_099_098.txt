@@ -1,0 +1,23 @@
+//[Bawami] Hardstyle Reverse Bass 2 (strong, low, slow)
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+//DecaySpeed 0.993
+//DecayStyle 0
+DecaySpeed 0.0085
+DecayStyle 2
+SustainLevel 0.3
+ReleaseSpeed 0.93
+ReleaseIsLin 0
+OscWave 2
+
+LPUsing 1
+LPFreqMax 85
+LPFreqMin 320
+LPFreqNote 0.5
+LPResonance 3.75
+LPEnvLink 1
+VolBoost 4.8
+
+DistLevel 0.992
+DistAfterVol 1.53

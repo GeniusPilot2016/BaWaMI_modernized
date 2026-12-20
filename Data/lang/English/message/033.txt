@@ -1,0 +1,3 @@
+The "%a" message is a SysEx message. If the sending of SysEx messages is disabled, then that "Reset" message can't be sent.
+
+So, the sending of the "Reset" message has been automatically disabled, too.

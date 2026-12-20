@@ -1,0 +1,1 @@
+Single Note Tuning: The default pitch of one or more of the 128 MIDI notes can be individually set to precise value(s), for all MIDI channels, using a SysEx message.

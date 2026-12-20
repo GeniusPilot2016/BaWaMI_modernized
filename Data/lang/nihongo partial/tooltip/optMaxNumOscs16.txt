@@ -1,0 +1,1 @@
+16 - For many MIDIs, this may be enough to avoid having playing notes get cut. However, it's likely that notes being released will be cut before they fully fade out. With slow CPUs (e.g. Intel Atom), higher settings than this may cause slow-downs.

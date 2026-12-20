@@ -1,0 +1,18 @@
+//[GS] Scratch
+AttackSpeed 0.012
+AttackStart 0
+AttackIsLin 1
+DecaySpeed 1
+DecayStyle 1
+SustainLevel 0
+ReleaseSpeed 1
+ReleaseIsLin 1
+OscWave 5
+VolBoost 6.8
+
+LPUsing 1
+LPFreqMax 700
+LPFreqMin 0
+LPFreqNote 0.55
+LPEnvLink 1
+LPResonance 1

@@ -1,0 +1,23 @@
+//Orchestra hit
+AttackSpeed 0.03
+AttackStart 0.1
+AttackIsLin 1
+DecaySpeed 0.990
+DecayStyle 0
+SustainLevel 0
+ReleaseSpeed 0.990
+ReleaseIsLin 0
+OscWave 1
+
+LPUsing 1
+LPFreqMax 12000
+LPFreqMin 90
+LPEnvLink 1
+LPFreqNote 0.5
+LPResonance 1.95
+VolBoost 1.5
+
+MultiNote1 0.4985
+MultiVol1 1
+//MultiNote2 2.01
+//MultiVol2 0.5

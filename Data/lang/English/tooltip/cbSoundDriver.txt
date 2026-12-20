@@ -1,0 +1,4 @@
+Not all soundcards support all drivers.
+- [DSound] DirectSound - Default, most stable. Has some delay.
+- [WinMM] Windows Multimedia - Warning: Doesn't support 8-bit audio.
+- [ASIO] - Low-latency. Install ASIO4ALL to give ASIO support to soundcards that don't normally support ASIO.

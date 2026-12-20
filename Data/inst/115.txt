@@ -1,0 +1,11 @@
+//Woodblock
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.93
+DecayStyle 0
+SustainLevel 0
+ReleaseSpeed 0.93
+ReleaseIsLin 0
+OscWave 0
+VolBoost 5.4

@@ -1,0 +1,1 @@
+Minimum note frequency: Notes with a frequency lower than this will be shifted up by an octave until they are not lower than this. Low notes can sound messy on the PC speaker, cause higher-frequency playing notes to become very short, and seriously slow down the cycling of notes.

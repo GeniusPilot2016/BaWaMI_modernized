@@ -1,0 +1,19 @@
+//[GS] Beef FM Bass
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.99
+DecayStyle 0
+SustainLevel 0.74
+ReleaseSpeed 0.97
+ReleaseIsLin 0
+OscWave 3
+LPUsing 1
+LPFreqNote 2.5
+LPFreqMax 350
+LPFreqMin 0
+LPResonance 1.25
+LPEnvLink 1
+LPVelRatio 0.6
+LPVelCurve 0.0
+VolBoost 4.8

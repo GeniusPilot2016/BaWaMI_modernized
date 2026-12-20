@@ -1,0 +1,1 @@
+Couldn't load image file "%a" for skin "%b":

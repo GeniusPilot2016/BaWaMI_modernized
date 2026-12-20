@@ -1,0 +1,1 @@
+Play all MIDI channels on DC motors (auto)

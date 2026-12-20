@@ -1,0 +1,21 @@
+//Pizzicato strings
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.986
+DecayStyle 0
+SustainLevel 0
+ReleaseSpeed 0.986
+ReleaseIsLin 0
+OscWave 1
+
+LPUsing 1
+LPFreqMin 0
+LPFreqMax 6000
+LPVelRatio 1.0
+LPVelCurve 0.0
+LPEnvLink 1
+LPFreqNote 3.2
+LPResonance 0.5
+
+VolBoost 1.48

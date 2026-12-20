@@ -1,0 +1,3 @@
+//Electric Kick 1
+//Play as Kick 2
+REMAP 036

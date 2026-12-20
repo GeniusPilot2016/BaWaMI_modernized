@@ -1,0 +1,18 @@
+//Electric Guitar (Clean)
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.0034
+DecayStyle 2
+SustainLevel 0.1
+ReleaseSpeed 0.99
+ReleaseIsLin 0
+OscWave 1
+
+LPUsing 1
+LPFreqMax 3800
+LPFreqMin 2500
+LPEnvLink 1
+LPFreqNote 5.2
+LPResonance 1.8
+VolBoost 1.1

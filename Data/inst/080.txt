@@ -1,0 +1,11 @@
+//Simple square
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 1
+DecayStyle 1
+SustainLevel 1
+ReleaseSpeed 1
+ReleaseIsLin 1
+OscWave 1
+VolBoost 0.9

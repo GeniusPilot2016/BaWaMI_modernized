@@ -1,0 +1,2 @@
+Decay time: MIDI channel's decay time can be made shorter or longer than is normal for the instrument by using CC #75, NRPN H001.L100, or SysEx messages.
+Allowing MIDIs to change the decay time of some instruments (especially ones that decay to a quiet level) can make things sound worse. In this case, please disable this option.

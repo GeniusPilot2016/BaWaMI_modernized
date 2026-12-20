@@ -1,0 +1,22 @@
+//Violin (originally Fiddle)
+AttackSpeed 0.028
+AttackStart 0
+AttackIsLin 1
+DecaySpeed 0.005
+DecayStyle 2
+SustainLevel 0.9
+ReleaseSpeed 0.97
+ReleaseIsLin 0
+OscWave 3
+
+LPUsing 1
+LPFreqMax 1500
+//LPFreqMin 0
+LPFreqMin 500
+LPEnvLink 0
+LPFreqNote 7.2
+LPResonance 1.35
+VolBoost 1.7
+
+ModAutoDepth 0.0245
+ModAutoDelay 0.75

@@ -1,0 +1,3 @@
+The "%a" message is a SysEx message.
+
+To be able to send it, please first tick "Send SysEx messages" above.

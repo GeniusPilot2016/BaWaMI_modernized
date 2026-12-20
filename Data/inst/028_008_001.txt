@@ -1,0 +1,19 @@
+//Funk Pop Guitar
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.02
+DecayStyle 2
+SustainLevel 0.05
+ReleaseSpeed 0.95
+ReleaseIsLin 0
+OscWave 1
+
+LPUsing 1
+LPFreqMax 5950
+LPFreqMin 0
+LPVelRatio 1.0
+LPVelCurve 2.0
+LPFreqNote 4
+LPResonance 2.4
+VolBoost 1.45

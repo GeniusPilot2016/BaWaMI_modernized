@@ -1,0 +1,1 @@
+Multiple volume bars: For each MIDI channel, a volume bar for each playing sound channel is drawn (often, this is one per note, but some instruments use more than one per note). As more sounds play, more bars are squeezed into the space where one bar would otherwise be drawn. Uses more CPU time than 'Single volume bar'.

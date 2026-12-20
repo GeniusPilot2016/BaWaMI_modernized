@@ -1,0 +1,21 @@
+//Harp (orchestral strings)
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.994
+DecayStyle 0
+SustainLevel 0
+ReleaseSpeed 0.9925
+ReleaseIsLin 0
+OscWave 1
+
+LPUsing 1
+LPFreqMax 10000
+LPFreqMin 0
+LPVelRatio 0.8
+LPVelCurve 0.0
+LPEnvLink 1
+LPFreqNote 4
+LPResonance 1.0
+
+VolBoost 1.33

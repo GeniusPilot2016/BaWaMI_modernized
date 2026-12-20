@@ -1,0 +1,4 @@
+Minimum waveform cycles: Another limit for how little time any one note may be played for. It only has an effect with notes low enough to actually take several milliseconds for their waveforms to cycle.
+The minimum duration of a note = 1000 / (NoteHz x ThisValue) ms.
+
+Default: 2 cycles

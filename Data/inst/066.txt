@@ -1,0 +1,25 @@
+//Tenor Saxophone
+AttackSpeed 1.1
+//AttackSpeed 1.2
+AttackStart 0.18
+AttackIsLin 0
+DecaySpeed 0.9975
+DecayStyle 0
+SustainLevel 0.6
+//SustainLevel 0.9
+ReleaseSpeed 0.975
+//ReleaseSpeed 0.9
+ReleaseIsLin 0
+OscWave 2
+
+LPUsing 1
+LPFreqMax 3050
+LPFreqNote 2.5
+LPResonance 1.9
+
+VolBoost 2.4
+
+ModToFreq 1
+ModToVol 0.25
+ModAutoDepth 0.04
+ModAutoDelay 0.65

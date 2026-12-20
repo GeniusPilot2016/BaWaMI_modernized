@@ -1,0 +1,23 @@
+//Seashore
+AttackSpeed 1.0022
+AttackStart 0.1
+AttackIsLin 0
+DecaySpeed 0.0002
+DecayStyle 1
+SustainLevel 0.1
+ReleaseSpeed 0.997
+ReleaseIsLin 0
+OscWave 5
+
+//LPUsing 1
+//LPEnvLink 1
+//LPFreqMax 3600
+//LPFreqMin 1350
+//LPFreqNote 1.2
+//LPResonance 1.1
+
+//NoiseBaseFreq 400
+VolBoost 1.90
+
+ModToFreq 1
+ModToVol 1

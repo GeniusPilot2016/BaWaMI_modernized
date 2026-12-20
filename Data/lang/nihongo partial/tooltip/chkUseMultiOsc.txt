@@ -1,0 +1,1 @@
+Some instruments use multiple oscillators (i.e. sound channels) per playing note to improve their sound. You can disable this if it exhausts available sound channels too quickly but your CPU speed does not allow you to increase the maximum playing notes at once. You might also want to untick this while using the PC speaker.

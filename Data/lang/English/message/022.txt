@@ -1,0 +1,3 @@
+Either couldn't open or couldn't recognize file format of this MIDI file...
+
+%a

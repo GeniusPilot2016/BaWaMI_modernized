@@ -1,0 +1,1 @@
+Some MIDIs may use effects such as reverb and chorus. Ticking this uses a little more CPU time (even if reverb or chorus are not used by the MIDI file).

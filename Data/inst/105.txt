@@ -1,0 +1,17 @@
+//Banjo
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.989
+DecayStyle 0
+SustainLevel 0
+ReleaseSpeed 0.989
+ReleaseIsLin 0
+OscWave 2
+
+LPUsing 1
+LPEnvLink 0
+LPFreqMax 200
+LPFreqNote 3
+LPResonance 3.5
+VolBoost 1.6

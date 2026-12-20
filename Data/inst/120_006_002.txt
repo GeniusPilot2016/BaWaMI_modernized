@@ -1,0 +1,21 @@
+//[GS] Pick scrape
+AttackSpeed 0.0087
+AttackStart 0.5
+AttackIsLin 1
+DecaySpeed 0.0024
+DecayStyle 2
+SustainLevel 0.05
+ReleaseSpeed 1
+ReleaseIsLin 1
+OscWave 5
+
+LPUsing 1
+LPFreqMax 850
+LPFreqMin 120
+LPFreqNote 0.25
+LPEnvLink 1
+LPResonance 6.0
+
+VolBoost 4
+DistLevel 0.9835
+DistAfterVol 0.98

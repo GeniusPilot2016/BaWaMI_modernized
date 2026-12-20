@@ -1,0 +1,1 @@
+Pitch abruptly changes from upwards to downwards. However, less time is spent near the limits than when using sine, so the vibrato sounds less exaggerated.

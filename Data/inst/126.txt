@@ -1,0 +1,16 @@
+//Applause
+AttackSpeed 0.004
+AttackStart 0
+AttackIsLin 1
+DecaySpeed 0.02
+DecayStyle 1
+SustainLevel 0.9
+ReleaseSpeed 0.0017
+ReleaseIsLin 1
+OscWave 5
+
+NoiseBaseFreq 3500
+VolBoost 1.1
+
+ModToFreq 1
+ModToVol 1

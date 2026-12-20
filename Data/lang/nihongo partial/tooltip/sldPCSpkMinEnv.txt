@@ -1,0 +1,1 @@
+Minimum note volume: Only notes whose volume is louder than this will be played on the PC speaker. This lets the note only be audible when it is most important. Only has an effect if at least one checkbox below is ticked.

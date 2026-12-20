@@ -1,0 +1,16 @@
+//Metallic Pad
+AttackSpeed 0.015
+AttackStart 0
+AttackIsLin 1
+DecaySpeed 0.0015
+DecayStyle 2
+SustainLevel 0.75
+ReleaseSpeed 0.99
+ReleaseIsLin 0
+OscWave 1
+
+LPUsing 1
+LPFreqMax 0
+LPFreqNote 7
+LPResonance 2.2
+VolBoost 0.6

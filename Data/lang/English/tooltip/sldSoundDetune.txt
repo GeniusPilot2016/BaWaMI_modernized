@@ -1,0 +1,1 @@
+Maximum detune: Every note plays out-of-tune by a tiny (unnoticable) random amount. This prevents 2 notes at the same frequency from unintentionally cancelling each other out if their waveforms align in an unfortunate way. This number is the range of cents of a semitone that a note could play at. A range of 0 means the note will always play at the precise correct frequency.

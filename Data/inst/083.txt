@@ -1,0 +1,19 @@
+//Chiff
+AttackSpeed 0.02
+AttackStart 0
+AttackIsLin 1
+DecaySpeed 0.9975
+DecayStyle 0
+SustainLevel 1
+ReleaseSpeed 1
+ReleaseIsLin 1
+OscWave 1
+LPUsing 1
+LPFreqMax 2400
+LPFreqMin 12000
+LPEnvLink 1
+LPResonance 0.5
+HPUsing 0
+HPResonance 0.5
+HPFreqMax 1000
+VolBoost 1.7

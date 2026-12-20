@@ -1,0 +1,22 @@
+//[GS] Phono Noise
+AttackSpeed 0.004
+AttackStart 0
+AttackIsLin 1
+DecaySpeed 0.01
+DecayStyle 1
+SustainLevel 1
+ReleaseSpeed 0.004
+ReleaseIsLin 1
+OscWave 5
+
+NoiseBaseFreq 400000
+LPUsing 1
+LPFreqMax 12000
+LPFreqNote 0
+LPEnvLink 0
+LPResonance 1.5
+
+VolBoost 0.9
+
+ModToFreq 1
+ModToVol 1

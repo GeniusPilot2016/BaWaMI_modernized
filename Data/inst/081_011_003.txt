@@ -1,0 +1,22 @@
+//[GS] D-50 Fat Saw (based on Synth Brass 2)
+
+AttackSpeed 1.1
+AttackStart 0.065
+AttackIsLin 0
+
+DecaySpeed 0.006
+DecayStyle 2
+SustainLevel 0.35
+ReleaseSpeed 0.95
+ReleaseIsLin 0
+OscWave 2
+LPUsing 1
+LPEnvLink 1
+LPFreqMax 2600
+LPFreqMin 0
+LPFreqNote 0.9
+LPResonance 1.0
+VolBoost 1.4
+
+DistLevel 0.75
+DistAfterVol 1.8

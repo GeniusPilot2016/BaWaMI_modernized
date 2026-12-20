@@ -1,0 +1,4 @@
+Cannot write this WAV file:
+%a
+
+Perhaps the folder is read-only, or the file already exists and is in-use by another program.

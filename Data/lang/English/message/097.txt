@@ -1,0 +1,7 @@
+The position for "/seek" must be in one of the following formats:
+    MM:SS.CC
+    MessagePercent%
+    Ums
+(MM=minutes, SS=seconds, CC=hundredths, U=milliseconds)
+
+However, the position "%a" was given.

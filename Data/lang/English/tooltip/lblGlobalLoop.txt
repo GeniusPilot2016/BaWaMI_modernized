@@ -1,0 +1,1 @@
+Enable custom global loop: Some MIDI files mark their own loop start (CC #111 or #118) and end (CC #119) points. After a possible intro, playback will loop between these positions (ONLY if 'Loop' is ticked). Disabling custom global loop ignores these messages entirely, allowing playback to loop in the normal way (back to the beginning, only when the end is reached).

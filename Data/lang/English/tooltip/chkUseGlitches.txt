@@ -1,0 +1,1 @@
+Heavily downsamples all sound channels, creating a lo-fi effect similar to that of 'Use retro percussion' (but not limited to percussion). Has additional side-effects of making the start of notes glitch, and the pitch of notes be hard to hear.

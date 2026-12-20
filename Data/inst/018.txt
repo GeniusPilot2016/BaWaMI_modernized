@@ -1,0 +1,25 @@
+//Rock Organ (plays at -1 octave)
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.013
+DecayStyle 2
+SustainLevel 0.65
+ReleaseSpeed 0.9625
+ReleaseIsLin 0
+
+OscWave 2
+LPUsing 1
+LPFreqMax 0
+LPEnvLink 0
+LPFreqNote 2.0
+LPResonance 3.4
+VolBoost 0.60
+
+ModToFreq 1
+ModToVol 0.3
+ModAutoDepth 0.09
+ModAutoDelay 0.02
+
+MultiNote1 0.5
+MultiNoteVol 1.0

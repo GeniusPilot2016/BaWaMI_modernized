@@ -1,0 +1,3 @@
+//Kick Drum 2
+//Play as Kick 2
+REMAP 036

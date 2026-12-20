@@ -1,0 +1,21 @@
+//Tango Accordian
+AttackSpeed 1.045
+AttackStart 0.1
+AttackIsLin 0
+DecaySpeed 0.013
+DecayStyle 2
+SustainLevel 0.65
+ReleaseSpeed 0.9625
+ReleaseIsLin 0
+
+OscWave 2
+LPUsing 1
+LPFreqMax 0
+LPFreqMin 0
+LPEnvLink 0
+LPFreqNote 4
+LPResonance 2.5
+VolBoost 1.15
+
+ModToFreq 1
+ModToVol 0.3

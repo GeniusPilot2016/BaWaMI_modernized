@@ -1,0 +1,17 @@
+//Helicopter
+AttackSpeed 0.004
+AttackStart 0
+AttackIsLin 1
+DecaySpeed 0.02
+DecayStyle 1
+SustainLevel 0.9
+ReleaseSpeed 0.003
+ReleaseIsLin 1
+OscWave 5
+
+NoiseBaseFreq 3800
+
+ModToFreq 1
+ModToVol 1
+ModAutoDepth 0.2
+ModAutoDelay 0.02

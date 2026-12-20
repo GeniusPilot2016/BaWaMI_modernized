@@ -1,0 +1,21 @@
+//Tuba
+AttackSpeed 0.033
+AttackStart 0.1
+AttackIsLin 1
+DecaySpeed 0.996
+DecayStyle 0
+SustainLevel 0.2
+ReleaseSpeed 0.975
+ReleaseIsLin 0
+OscWave 2
+
+LPUsing 1
+LPFreqMax 1050
+LPFreqNote 0.2
+LPResonance 0.55
+
+VolBoost 4.0
+//Distortion to roughen the start of notes.
+//This also makes stronger notes harsher.
+DistLevel 0.64
+DistAfterVol 1.5

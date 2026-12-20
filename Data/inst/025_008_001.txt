@@ -1,0 +1,24 @@
+//12-string Guitar (based on Acoustic Guitar (Steel))
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.0035
+DecayStyle 2
+SustainLevel 0.08
+ReleaseSpeed 0.988
+ReleaseIsLin 0
+OscWave 1
+
+LPUsing 1
+LPFreqMax 12100
+LPFreqMin 2000
+LPEnvLink 1
+LPVelRatio 0.6
+LPVelCurve 0.0
+LPFreqNote 2
+LPResonance 1.25
+
+VolBoost 1.3
+
+MultiNote1 2.012
+MultiVol1 1

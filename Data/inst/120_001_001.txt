@@ -1,0 +1,14 @@
+//[GS] Guitar Cut Noise
+AttackSpeed 0.025
+AttackStart 0.8
+AttackIsLin 1
+DecaySpeed 0.01
+DecayStyle 1
+SustainLevel 0
+ReleaseSpeed 0.007
+ReleaseIsLin 1
+OscWave 5
+
+NoiseBaseFreq 8000
+
+VolBoost 1.5

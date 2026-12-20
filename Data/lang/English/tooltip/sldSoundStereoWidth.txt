@@ -1,0 +1,1 @@
+Stereo width: Controls how much of an effect panning has. A channel panned fully to the left or right can feel uncomfortable on headphones. In this case, decrease the stereo width. This will cause the sound to move towards the centre a bit (even if a channel is panned fully to the left, the right ear will still hear it a little).

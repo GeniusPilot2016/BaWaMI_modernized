@@ -1,0 +1,1 @@
+MIDIs can contain Roland GS SysEx messages to control the Sound Canvas's LCD. Text can be shown at the top, and graphics can be shown below (FrameDraw). Bawami is able to display this text (scrolling if there are more than 14 characters, like the Sound Canvas) and graphics. They will appear at the top-right of the main window.

@@ -1,0 +1,21 @@
+//Viola
+AttackSpeed 0.028
+AttackStart 0
+AttackIsLin 1
+DecaySpeed 0.005
+DecayStyle 2
+SustainLevel 0.9
+ReleaseSpeed 0.97
+ReleaseIsLin 0
+OscWave 3
+
+LPUsing 1
+LPFreqMax 1500
+LPFreqMin 0
+LPEnvLink 0
+LPFreqNote 3.5
+LPResonance 1.3
+VolBoost 1.5
+
+ModAutoDepth 0.0245
+ModAutoDelay 0.75

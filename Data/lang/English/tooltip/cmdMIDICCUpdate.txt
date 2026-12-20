@@ -1,0 +1,1 @@
+If a loaded MIDI file is playing, re-processes all MIDI messages which have played so far, taking the relevant new settings into account.

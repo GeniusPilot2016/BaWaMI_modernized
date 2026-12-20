@@ -1,0 +1,22 @@
+//New Taiko Drum attempt
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+SustainLevel 0
+LPUsing 1
+LPEnvLink 1
+
+DecaySpeed 0.9935
+DecayStyle 0
+ReleaseSpeed 0.9935
+ReleaseIsLin 0
+OscWave 5
+LPFreqMax 400
+LPFreqMin 10
+LPVelRatio 0.45
+LPVelCurve 0.0
+LPFreqNote 1.5
+LPEnvLink 1
+LPResonance 1.5
+
+VolBoost 6.8

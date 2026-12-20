@@ -1,0 +1,19 @@
+//[GS] Feline GR
+AttackSpeed 1.1
+AttackStart 0.1
+AttackIsLin 0
+DecaySpeed 0.0004
+DecayStyle 1
+SustainLevel 0.22
+ReleaseSpeed 0.5
+ReleaseIsLin 0
+OscWave 2
+
+LPUsing 1
+LPFreqNote 5
+LPFreqMax 0
+LPResonance 1.68
+
+VolBoost 1.4
+DistLevel 0.98
+DistAfterVol 1.38

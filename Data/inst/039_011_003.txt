@@ -1,0 +1,22 @@
+//[GS] Wire String Bass
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.988
+DecayStyle 0
+SustainLevel 0.43
+ReleaseSpeed 0.95
+ReleaseIsLin 0
+OscWave 1
+LPUsing 1
+LPEnvLink 1
+LPFreqNote 8
+LPFreqMax 200
+LPFreqMin -50
+LPResonance 2.95
+LPVelRatio 0.2
+LPVelCurve 0.0
+VolBoost 6.7
+
+DistLevel 0.6
+DistAfterVol 0.385

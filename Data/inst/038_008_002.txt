@@ -1,0 +1,25 @@
+//[GS, SC-88 and later] Acid Bass
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+//DecaySpeed 0.993
+//DecayStyle 0
+DecaySpeed 0.008
+DecayStyle 1
+SustainLevel 0.3
+ReleaseSpeed 0.96
+ReleaseIsLin 0
+OscWave 2
+
+LPUsing 1
+LPFreqMax 2400
+LPFreqMin 200
+LPFreqNote 0.5
+LPResonance 3.8
+LPEnvLink 1
+LPVelRatio 1.0
+LPVelCurve 0.1
+VolBoost 4.8
+
+DistLevel 0.75
+DistAfterVol 0.475

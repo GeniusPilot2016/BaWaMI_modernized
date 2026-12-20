@@ -1,0 +1,18 @@
+//[GS] OB2 Saw
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 1
+DecayStyle 1
+SustainLevel 1
+ReleaseSpeed 0.5
+ReleaseIsLin 0
+OscWave 3
+
+LPUsing 1
+LPFreqMax 8000
+LPFreqNote 0
+LPEnvLink 0
+LPResonance 0.5
+
+VolBoost 1.4

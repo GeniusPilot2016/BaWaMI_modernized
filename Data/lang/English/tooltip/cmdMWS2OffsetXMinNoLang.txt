@@ -1,0 +1,1 @@
+Resets the X offset to 0, making shape #2 perfectly aligned with shape #1.

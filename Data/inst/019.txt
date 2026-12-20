@@ -1,0 +1,24 @@
+//Church organ (plays at -1 octave)
+AttackStart 0.01
+//AttackSpeed 1.15
+//AttackIsLin 0
+AttackSpeed 0.02
+AttackIsLin 1
+DecaySpeed 0.01
+DecayStyle 2
+SustainLevel 0.9
+ReleaseSpeed 0.98
+ReleaseIsLin 0
+
+OscWave 2
+LPUsing 1
+LPFreqMax 0
+LPEnvLink 0
+LPFreqNote 4.5
+LPResonance 2.9
+VolBoost 0.7
+
+MultiNote1 0.5
+MultiVol1 0.7
+MultiNote2 4
+MultiVol2 0.33

@@ -1,0 +1,17 @@
+//Reversed cymbal
+AttackSpeed 1.0023
+AttackStart 0.12
+AttackIsLin 0
+DecaySpeed 0
+DecayStyle 1
+SustainLevel 1
+ReleaseSpeed 1
+ReleaseIsLin 1
+OscWave 5
+
+VolBoost 1.1
+
+NoiseBaseFreq 1800
+
+ModToFreq 1
+ModToVol 0.75

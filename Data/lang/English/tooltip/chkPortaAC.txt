@@ -1,0 +1,2 @@
+Portamento: Allow MIDIs to turn portamento on/off (CC #65), adjust portamento time (CC #5) and use portamento for the next note only (CC #84).
+Bawami currently sets the portamento time in a way that's incompatible with GS and XG MIDIs, so it might sound bad. If so, please disable portamento.

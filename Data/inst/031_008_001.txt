@@ -1,0 +1,23 @@
+//[GS] Guitar Feedback (1)
+//(Slowly fades in)
+AttackSpeed 1.0015
+AttackStart 0.008
+AttackIsLin 0
+DecaySpeed 1
+DecayStyle 1
+SustainLevel 1
+ReleaseSpeed 0.95
+ReleaseIsLin 0
+OscWave 2
+
+LPUsing 1
+LPFreqMax 280
+LPFreqMin 600
+LPEnvLink 1
+LPResonance 8
+LPFreqNote 1
+
+VolBoost 1
+
+DistLevel 0.998
+DistAfterVol 0.8

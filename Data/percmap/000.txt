@@ -1,0 +1,3 @@
+//Standard 1 Kick 1
+//Play as Kick 1
+REMAP 035

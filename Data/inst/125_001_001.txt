@@ -1,0 +1,21 @@
+//[GS] Car engine
+AttackSpeed 0.008
+AttackStart 0
+AttackIsLin 1
+DecaySpeed 0.002
+DecayStyle 2
+SustainLevel 0.4
+ReleaseSpeed 0.01
+ReleaseIsLin 1
+OscWave 5
+
+LPUsing 1
+LPFreqMax 135
+LPFreqMin 10
+LPFreqNote 0.05
+LPEnvLink 1
+LPResonance 5.5
+
+VolBoost 8.0
+DistLevel 0.92
+DistAfterVol 1.8

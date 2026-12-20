@@ -1,0 +1,1 @@
+Some MIDIs specify that a low-pass filter be applied to each MIDI channel. This can be used to muffle or add resonance to the sound of an instrument. As there is no official meaning to the values of cutoff frequency and resonance, Bawami may make bad interpretations and actually make things sound worse. In this case, please disable the filters.

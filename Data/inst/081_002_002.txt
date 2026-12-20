@@ -1,0 +1,21 @@
+//[GS] Pulse Saw (based on JP8 Pulse Lead 2)
+
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.02
+DecayStyle 2
+SustainLevel 0.75
+ReleaseSpeed 0.8
+ReleaseIsLin 0
+OscWave 2
+
+LPUsing 1
+LPEnvLink 0
+LPFreqMax 0
+LPFreqNote 3
+LPResonance 2
+
+VolBoost 2.2
+DistLevel 0.979
+DistAfterVol 1.024

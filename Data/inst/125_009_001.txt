@@ -1,0 +1,29 @@
+//[GS] Burst Noise (rising, high-pitched, downwards attack)
+AttackSpeed 0.0025
+AttackStart 0.5
+AttackIsLin 1
+DecaySpeed 0.99994
+DecayStyle 0
+SustainLevel 0
+ReleaseSpeed 0.9
+ReleaseIsLin 0
+OscWave 5
+
+LPUsing 1
+LPFreqMax 700
+LPFreqMin 15000
+LPFreqNote 1
+LPEnvLink 1
+LPResonance 8
+
+VolBoost 0.22
+
+MultiNote1 4
+MultiVol1 1.0
+MultiNote2 0.3
+MultiVol2 1.0
+
+ModToFreq 0.01
+ModToVol 1
+ModAutoDepth 0.2
+ModAutoDelay 0.25

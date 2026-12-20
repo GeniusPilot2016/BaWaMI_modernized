@@ -1,0 +1,26 @@
+//[GS] Power Guitar
+//(Long power chords)
+
+AttackSpeed 0.05
+AttackStart 0.5
+AttackIsLin 1
+DecaySpeed 0.0012
+DecayStyle 2
+SustainLevel 0.15
+ReleaseSpeed 0.96
+ReleaseIsLin 0
+OscWave 3
+
+LPUsing 1
+LPEnvLink 1
+LPFreqMax 400
+LPFreqMin 300
+LPFreqNote 1.05
+LPResonance 3.2
+VolBoost 2.0
+
+DistLevel 0.986
+DistAfterVol 1.40
+
+MultiNote1 1.5
+MultiVol1 1

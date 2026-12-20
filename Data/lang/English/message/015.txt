@@ -1,0 +1,2 @@
+The image file format is unrecognised.
+Bawami expects a 24-bit bitmap, JPEG or non-animated GIF image format.

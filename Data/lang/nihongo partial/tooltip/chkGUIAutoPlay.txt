@@ -1,0 +1,1 @@
+Start playing the newly-chosen MIDI file as soon as it has finished being loading.

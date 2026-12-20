@@ -1,0 +1,1 @@
+Channel Coarse/Fine Tuning: The default pitch of all notes on one MIDI channel can be raised or lowered together using RPN H000.L002 (for large adjustments in semitones) and RPN H000.L001 (for small adjustments in cents).

@@ -1,0 +1,20 @@
+//[GS] Power Stack
+AttackSpeed 1.0
+AttackStart 1.0
+AttackIsLin 1
+DecaySpeed 0.004
+DecayStyle 2
+SustainLevel 0.60
+ReleaseSpeed 0.975
+ReleaseIsLin 0
+OscWave 3
+LPUsing 1
+LPFreqMax 8100
+LPFreqMin -50
+LPEnvLink 1
+LPFreqNote 0.8
+LPResonance 1.06
+VolBoost 1.25
+
+MultiNote1 2.015
+MultiVol1 1.0

@@ -1,0 +1,1 @@
+Shows the actual waveform created based on the controls to the right. Modulation will follow this pattern. In other words, the pitch of vibrato and the volume of tremolo will rise and fall in this pattern. The horizontal axis represents time. The vertical axis represents pitch/volume. Vertically centred means normal pitch/volume.

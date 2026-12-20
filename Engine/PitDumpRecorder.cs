@@ -1,0 +1,35 @@
+using System.Diagnostics;
+using System.IO;
+namespace Bawami.Engine;
+
+// Opt-in runtime trace, compatible with the original /pitdump 4 600 1d00
+// representation. No I/O on the hardware thread until recording ends.
+// The elapsed clock starts on hardware output initialization; trim idle prefixes
+// separately before comparing with a reference run.
+public sealed class PitDumpRecorder : IDisposable
+{
+    const int MaxPairs=150000;
+    readonly string path;
+    readonly Stopwatch watch=Stopwatch.StartNew();
+    readonly byte[] data=new byte[MaxPairs*2];
+    int pairs;
+    public PitDumpRecorder(string path){this.path=path;}
+    public static PitDumpRecorder? FromEnvironment()
+    {
+        string? path=Environment.GetEnvironmentVariable("BAWAMI_PIT_DUMP");
+        return string.IsNullOrWhiteSpace(path)?null:new PitDumpRecorder(Path.GetFullPath(path));
+    }
+    public void Sample(int divisor)
+    {
+        int target=(int)Math.Min(MaxPairs,watch.ElapsedMilliseconds/4+1);
+        int d=divisor==0?PitMath.SilenceDivisor:divisor;
+        while(pairs<target){
+            data[pairs*2]=(byte)d;data[pairs*2+1]=(byte)(d>>8);pairs++;
+        }
+    }
+    public void Dispose()
+    {
+        using var file=File.Create(path);
+        file.Write(data,0,pairs*2);
+    }
+}

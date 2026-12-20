@@ -1,0 +1,6 @@
+These lines will cause a crash or other problem when trying to use the instrument:
+%a
+
+These are possible values%b
+
+Please correct the lines and then click "Reload instruments" on the Configuration window before using this instrument. Until you do, default.txt will be used for the instrument.

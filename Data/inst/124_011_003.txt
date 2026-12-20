@@ -1,0 +1,11 @@
+//[GS] MC-500 Beep
+AttackSpeed 0.7
+AttackStart 0
+AttackIsLin 1
+DecaySpeed 0.009
+DecayStyle 1
+SustainLevel 0
+ReleaseSpeed 0.011
+ReleaseIsLin 1
+OscWave 0
+VolBoost 4.3

@@ -1,0 +1,1 @@
+Uses characteristic, 8-bit-style percussion. Only affects kicks and snares. An unfiltered square waveform is used for the kick, and the noise at the heart of a snare is heavily downsampled. This uses no extra CPU time.

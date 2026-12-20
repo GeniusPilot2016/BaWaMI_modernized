@@ -1,0 +1,1 @@
+Restarts the sound system. This allows changes to the sound device and maximum number of playing notes to take effect. Any other changes take effect immediately.

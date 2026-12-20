@@ -1,0 +1,1 @@
+Colour text by message type

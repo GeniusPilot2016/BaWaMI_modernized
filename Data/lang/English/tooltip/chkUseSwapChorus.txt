@@ -1,0 +1,1 @@
+Plays the left channel of a chorus-processed sound on the right speaker and vice-versa. This makes a surround-like effect if the MIDI channel is panned off-centre (otherwise, it has no effect). This uses no extra CPU time.

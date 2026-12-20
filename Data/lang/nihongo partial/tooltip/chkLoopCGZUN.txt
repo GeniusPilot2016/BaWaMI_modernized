@@ -1,0 +1,1 @@
+Enable ZUN's custom global loop: ZUN's Touhou Project MIDI files use a non-standard way of marking loop start/end points using controllers #2 & #4. General MIDI already defines these as Breath Controller & Foot Controller, so interpreting these as loop markers may cause other MIDIs to play incorrectly if 'Loop' is ticked. Therefore, this is disabled by default.

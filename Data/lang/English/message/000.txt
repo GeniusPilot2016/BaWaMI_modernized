@@ -1,0 +1,6 @@
+Failed to initialise Windows's default sound device with default driver:
+%a
+
+For example, this can happen if another program is using ASIO4ALL.
+
+Please choose a different sound driver + device from the "Sound system" tab of the configuration window.

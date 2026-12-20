@@ -1,0 +1,23 @@
+//[GS] Fat Sync Lead (based on JP8 Pulse Lead 2)
+//Started off as a [GS] Pulse Saw attempt.
+
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.0050
+DecayStyle 2
+SustainLevel 0.50
+ReleaseSpeed 0.8
+ReleaseIsLin 0
+OscWave 2
+
+LPUsing 1
+LPEnvLink 1
+LPFreqMax 855
+LPFreqMin 100
+LPFreqNote 0.5
+LPResonance 2.26
+LPVelRatio 0.6
+VolBoost 2.2
+DistLevel 0.995
+DistAfterVol 0.974

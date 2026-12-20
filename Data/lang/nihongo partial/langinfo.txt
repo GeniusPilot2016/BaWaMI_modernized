@@ -1,0 +1,3 @@
+Name 日本語 （不完全）
+Revision 134
+Charset 128

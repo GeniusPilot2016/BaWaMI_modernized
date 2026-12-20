@@ -1,0 +1,1 @@
+Resets the custom velocity curve to linear. This means that the velocity won't be scaled, and notes received from MIDI input will play at their original velocity.

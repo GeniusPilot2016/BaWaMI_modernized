@@ -1,0 +1,2 @@
+Prevents sound system from updating mid-draw of the interface. This means that the display refresh rate should remain higher, at the expense of smoother sound (kicks may disappear, etc). Fixes any glitches with drop-down menus on this config window.
+WARNING: May stop responding on single-core CPUs!

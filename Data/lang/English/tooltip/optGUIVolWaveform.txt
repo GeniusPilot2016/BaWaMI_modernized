@@ -1,0 +1,2 @@
+Waveform: A vertical waveform is drawn in place of a note volume bar. This waveform represents the sound of all notes playing on that one MIDI channel (before it has been sent to the chorus/reverb effects).
+NOTE: This can use considerably more CPU time and can worsen sound quality as a result.

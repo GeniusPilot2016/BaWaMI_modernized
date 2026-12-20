@@ -1,0 +1,5 @@
+Cannot create this WAV file:
+%a
+
+The following directory doesn't exist:
+%b

@@ -1,0 +1,3 @@
+//Square Click
+//Play as Kick 1
+REMAP 035

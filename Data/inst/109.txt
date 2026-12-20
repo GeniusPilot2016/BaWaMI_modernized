@@ -1,0 +1,18 @@
+//Bagpipe
+AttackSpeed 1.1
+AttackStart 0.15
+AttackIsLin 0
+DecaySpeed 1
+DecayStyle 2
+SustainLevel 1
+ReleaseSpeed 0.9625
+ReleaseIsLin 0
+
+OscWave 3
+LPUsing 1
+LPFreqMax 0
+LPFreqMin 0
+LPEnvLink 0
+LPFreqNote 4
+LPResonance 3.45
+VolBoost 0.92

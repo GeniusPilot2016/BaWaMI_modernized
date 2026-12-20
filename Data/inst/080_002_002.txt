@@ -1,0 +1,18 @@
+//[GS] Hollow Mini
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 1
+DecayStyle 1
+SustainLevel 1
+ReleaseSpeed 0.93
+ReleaseIsLin 0
+OscWave 1
+
+LPUsing 1
+LPFreqMax 0
+LPFreqNote 5
+LPEnvLink 0
+LPResonance 0.5
+
+VolBoost 1.8

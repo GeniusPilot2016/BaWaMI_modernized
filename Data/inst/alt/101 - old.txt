@@ -1,0 +1,27 @@
+//Goblins (based on Sweep pad)
+//AttackSpeed 0.001
+//AttackStart 0
+//SustainLevel 0.75
+//DecaySpeed 0.005
+AttackSpeed 0.0005
+AttackStart 0.19
+AttackIsLin 1
+DecaySpeed 0.0005
+DecayStyle 2
+SustainLevel 0.3
+ReleaseSpeed 0.996
+ReleaseIsLin 0
+OscWave 1
+LPUsing 1
+LPFreqMax 800
+LPFreqMin 0
+LPFreqNote 1
+//LPResonance 1.35
+LPResonance 1.88
+LPEnvLink 1
+LPVelRatio 0.98
+LPVelCurve 0.8
+VolBoost 1.24
+
+ModAutoDepth 0.2
+ModAutoDelay 0.2

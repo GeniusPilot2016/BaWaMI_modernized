@@ -1,0 +1,11 @@
+//[GS] 2600 Sine (Simple sine)
+AttackSpeed 1
+AttackStart 0
+AttackIsLin 1
+DecaySpeed 1
+DecayStyle 1
+SustainLevel 1
+ReleaseSpeed 0.93
+ReleaseIsLin 0
+OscWave 0
+VolBoost 2.94

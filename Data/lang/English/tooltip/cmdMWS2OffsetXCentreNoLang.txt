@@ -1,0 +1,1 @@
+Sets the X offset of shape #2 to 50%. This makes it fully out-of-sync with shape #1 (when shape #1 is at its maximum point, shape #2 is at its minimum point).

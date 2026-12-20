@@ -1,0 +1,1 @@
+Higher speeds require more CPU time. This is merely a limit - to improve the sound, the display may be updated more slowly even if the CPU is not maxed out (unless the checkbox to the right is ticked).

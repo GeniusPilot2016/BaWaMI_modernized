@@ -1,0 +1,1 @@
+If  you are looking for the old controls to change a MIDI channel's instrument, you can now override (and lock!) the instrument by clicking the instrument name on the main window instead.

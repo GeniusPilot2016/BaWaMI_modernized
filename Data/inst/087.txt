@@ -1,0 +1,16 @@
+//Bass + Lead
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.9985
+DecayStyle 0
+SustainLevel 0.6
+ReleaseSpeed 0.975
+ReleaseIsLin 0
+OscWave 3
+LPUsing 1
+LPEnvLink 1
+LPFreqMax 12000
+LPFreqMin 200
+LPResonance 1.0
+VolBoost 2.2

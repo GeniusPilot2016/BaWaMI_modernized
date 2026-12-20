@@ -1,0 +1,1 @@
+Languages affect all text on this configuration window, message boxes, menus, and a couple of other places. Languages are stored in the 'lang' folder. To make a new language, please read 'instructions.txt' in the 'lang' folder for full information.

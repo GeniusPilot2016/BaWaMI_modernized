@@ -1,0 +1,19 @@
+//[GS] Round Glock
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.995
+DecayStyle 0
+SustainLevel 0
+ReleaseSpeed 0.995
+ReleaseIsLin 0
+OscWave 1
+
+LPUsing 1
+LPFreqMax 0
+LPFreqMin 0
+LPEnvLink 0
+LPFreqNote 5
+LPResonance 2.6
+
+VolBoost 0.85

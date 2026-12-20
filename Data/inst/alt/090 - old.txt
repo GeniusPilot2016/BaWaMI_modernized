@@ -1,0 +1,20 @@
+//Polysynth pad
+AttackSpeed 0.04
+AttackStart 0
+AttackIsLin 1
+DecaySpeed 0.9992
+DecayStyle 0
+SustainLevel 0.85
+ReleaseSpeed 0.975
+ReleaseIsLin 0
+OscWave 3
+LPUsing 1
+LPFreqMax 2050
+LPFreqMin 3750
+LPEnvLink 1
+LPFreqNote 2
+LPResonance 1.4
+VolBoost 1.7
+
+DistLevel 0.905
+DistAfterVol 1.05

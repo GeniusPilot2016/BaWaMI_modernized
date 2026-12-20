@@ -1,0 +1,12 @@
+//Bowed Glass
+AttackSpeed 0.0025
+AttackStart 0.03
+AttackIsLin 1
+DecaySpeed 0
+DecayStyle 1
+SustainLevel 1
+ReleaseSpeed 0.995
+ReleaseIsLin 0
+OscWave 0
+
+VolBoost 2

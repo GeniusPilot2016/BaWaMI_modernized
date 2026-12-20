@@ -1,0 +1,10 @@
+//Atmosphere
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.0031
+DecayStyle 2
+SustainLevel 0.26
+ReleaseSpeed 0.99
+ReleaseIsLin 0
+OscWave 1

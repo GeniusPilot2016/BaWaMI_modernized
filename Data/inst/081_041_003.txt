@@ -1,0 +1,16 @@
+//[GS] Sequence Saw 2 (based on Sequence Bass)
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.01
+DecayStyle 1
+SustainLevel 0
+ReleaseSpeed 0.01
+ReleaseIsLin 1
+OscWave 2
+LPUsing 1
+LPEnvLink 1
+LPFreqMax 15000
+LPFreqMin 8000
+LPResonance 0.5
+VolBoost 2.82

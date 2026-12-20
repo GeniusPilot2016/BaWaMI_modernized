@@ -1,0 +1,4 @@
+Couldn't open the MIDI output device which you chose to use.
+
+MIDI driver says:
+%a

@@ -1,0 +1,20 @@
+//Voice Lead
+AttackSpeed 0.03
+AttackStart 0.13
+AttackIsLin 1
+DecaySpeed 0.99
+DecayStyle 0
+SustainLevel 1
+ReleaseSpeed 0.03
+ReleaseIsLin 1
+OscWave 2
+LPUsing 1
+LPFreqMax 0
+LPFreqMin 2000
+LPEnvLink 1
+LPFreqNote 6
+LPResonance 1.25
+VolBoost 1.85
+
+DistLevel 0.76
+DistAfterVol 1.05

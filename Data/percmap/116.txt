@@ -1,0 +1,3 @@
+//Electric Snare 1
+//Play as Snare 1
+REMAP 038

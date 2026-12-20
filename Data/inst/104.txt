@@ -1,0 +1,19 @@
+//Sitar (with swell)
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.9973
+DecayStyle 0
+SustainLevel 0
+ReleaseSpeed 0.9973
+ReleaseIsLin 0
+OscWave 2
+
+LPUsing 1
+LPEnvLink 1
+LPFreqMax -700
+LPFreqMin 300
+LPFreqNote 6.6
+LPVelRatio 0.75
+LPResonance 2.2
+VolBoost 2.4

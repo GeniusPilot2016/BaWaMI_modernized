@@ -1,0 +1,3 @@
+Minimum note duration: Each note will never be played for less time than this, meaning that the cycle duration will become longer if too many notes are being played at once. This is an absolute minimum; the actual duration may be longer due to the setting below.
+
+Default: 4 ms

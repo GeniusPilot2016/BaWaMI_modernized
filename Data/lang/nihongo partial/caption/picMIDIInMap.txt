@@ -1,0 +1,3 @@
+Redirects live-input MIDI messages from one channel to a different channel. E.g. Allows a single-channel MIDI device to play on the 'voice' channel of a playing MIDI file. Left-click to change target channel. Right-click to set target channel to the default (same).
+
+|- Play input channel %a on channel %b

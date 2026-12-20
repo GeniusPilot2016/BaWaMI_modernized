@@ -1,0 +1,18 @@
+//Shamisen (based on Koto)
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.990
+DecayStyle 0
+SustainLevel 0
+ReleaseSpeed 0.990
+ReleaseIsLin 0
+OscWave 3
+
+LPUsing 1
+LPEnvLink 0
+LPFreqMax 0
+LPFreqMin 0
+LPFreqNote 3
+LPResonance 2.6
+VolBoost 1.87

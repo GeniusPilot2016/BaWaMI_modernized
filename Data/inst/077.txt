@@ -1,0 +1,21 @@
+//Shakuhachi
+AttackSpeed 0.04
+AttackStart 0.0
+AttackIsLin 1
+DecaySpeed 0
+DecayStyle 1
+SustainLevel 1
+ReleaseSpeed 0.96
+ReleaseIsLin 0
+OscWave 1
+
+LPUsing 1
+LPFreqNote 6.5
+LPResonance 1.2
+
+VolBoost 2.25
+
+ModToFreq 0.4
+ModToVol 0.70
+ModAutoDepth 0.10
+ModAutoDelay 0.72

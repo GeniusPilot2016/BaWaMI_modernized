@@ -1,0 +1,271 @@
+using Bawami.Engine;
+using Microsoft.Win32;
+using NAudio.Midi;
+using NAudio.Wave;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Threading;
+namespace Bawami;
+public partial class MainWindow : Window
+{
+    public Synth Synth {get;}=new();
+    readonly Output output=new();
+    DispatcherTimer timer=new(DispatcherPriority.Background);
+    bool timerStarted;
+    DateTime statusUntil;
+    AppSettings settings=AppSettings.Load();
+    MidiSong? song;
+    MidiIn? midiIn;
+    MidiOut? midiOut;
+    bool ready,drag,updating,closed,hardware,outputReady;
+    readonly object midiLock=new();
+    readonly object logLock=new();
+    readonly Queue<MessageRow> log=new(4096);
+    readonly MidiOutputQueue midiQueue;
+    volatile bool captureMessages;
+    ConfigWindow? config;MonitorWindow? monitor;MessagesWindow? messages;ScopeWindow? scope;OverrideWindow? overrides;InstrumentWindow? library;
+    public MainWindow()
+    {
+        InitializeComponent();
+        midiQueue=new MidiOutputQueue((message,generation)=>{
+            lock(midiLock){
+                if(generation!=midiQueue!.Generation)return;
+                if(message.HasValue)SendMidiNow(message.Value);else MidiPanicNow();
+            }
+        });
+        Player.ActionRequested+=SurfaceAction;Synth.Loop=settings.Loop;
+        Synth.MessagePlayed+=m=>{Log(m,"File");if(settings.SendFile)SendMidi(m);};Synth.PlaybackEnded+=()=>{if(Volatile.Read(ref midiOut)!=null)midiQueue.Panic(false);};
+        ready=true;try{ApplySettings(settings);}catch(Exception ex){Show(ex.Message);}
+        timer.Tick+=Tick;timer.Interval=TimeSpan.FromMilliseconds(1000.0/Math.Clamp(settings.Fps,10,60));timer.Start();timerStarted=true;Tick(null,EventArgs.Empty);
+        Closed+=(_,_)=>{closed=true;timer.Stop();output.Dispose();CloseInput();midiQueue.Dispose();CloseMidiOut();try{settings.Loop=Synth.Loop;settings.Save();}catch{}};
+    }
+    // Native Windows 11 DWM attributes; 36 is TEXT, not the border.
+    private const int DwmwaBorderColor = 34;
+    private const int DwmwaCaptionColor = 35;
+    private const int DwmwaTextColor = 36;
+    [DllImport("dwmapi.dll", PreserveSig = true)]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        ApplyNativeWindowColors();
+    }
+
+    private void ApplyNativeWindowColors()
+    {
+        var handle = new WindowInteropHelper(this).Handle;
+        // COLORREF is 0x00BBGGRR. Keep the navy chrome but make its title
+        // readable. On older Windows the unsupported color attributes are
+        // ignored and the OS draws its normal native caption.
+        int navy = 0x00550000;
+        int white = 0x00FFFFFF;
+        DwmSetWindowAttribute(handle, DwmwaBorderColor, ref navy, sizeof(int));
+        DwmSetWindowAttribute(handle, DwmwaCaptionColor, ref navy, sizeof(int));
+        DwmSetWindowAttribute(handle, DwmwaTextColor, ref white, sizeof(int));
+    }
+    void Show(string msg){Player.Status=msg;statusUntil=DateTime.UtcNow.AddSeconds(6);Player.InvalidateVisual();}
+    public bool HardwareActive=>hardware;
+    public void ApplySettings(AppSettings s)
+    {
+        var previous=settings;
+        bool restart=!outputReady||previous.Backend!=s.Backend||previous.SoundDevice!=s.SoundDevice||previous.Latency!=s.Latency||previous.Buffers!=s.Buffers||previous.Slice!=s.Slice||previous.Cycle!=s.Cycle||previous.Minimum!=s.Minimum||previous.Cutoff!=s.Cutoff||previous.MinWaveCycles!=s.MinWaveCycles;
+        if(restart){
+            outputReady=false;output.Stop();Synth.Panic();
+            try{StartOutput(s);}
+            catch{
+                if(!ReferenceEquals(previous,s))try{StartOutput(previous);}catch{}
+                throw;
+            }
+        }
+        Synth.Options=s.Engine;Synth.Gain=s.Gain;
+        if(previous.OutputDevice!=s.OutputDevice||midiOut==null&&s.OutputDevice!="Disabled"){
+            CloseMidiOut();try{for(int i=0;i<MidiOut.NumberOfDevices;i++)if(MidiOut.DeviceInfo(i).ProductName==s.OutputDevice){lock(midiLock)midiOut=new MidiOut(i);break;}}
+            catch(Exception ex){Show("MIDI output error: "+ex.Message);}
+        }
+        if(previous.InputDevice!=s.InputDevice||midiIn==null&&s.InputDevice!="Disabled"){
+            CloseInput();try{
+                for(int i=0;i<MidiIn.NumberOfDevices;i++)if(MidiIn.DeviceInfo(i).ProductName==s.InputDevice){
+                    midiIn=new MidiIn(i);midiIn.MessageReceived+=(_,a)=>{
+                        int m=a.RawMessage,status=m&255,velocity=(m>>16)&127;var cfg=settings;
+                        if(cfg.CustomMap&&status>=0x80&&status<0xf0&&cfg.ChannelMap.Length==16)status=(status&0xf0)|Math.Clamp(cfg.ChannelMap[status&15],0,15);
+                        if(cfg.CustomVelocity&&(status&0xf0)==0x90&&velocity>0)velocity=Math.Clamp((int)Math.Round(127*Math.Pow(velocity/127.0,Math.Pow(4,1-2*cfg.VelocityCurve))),1,127);
+                        var msg=new Engine.MidiMessage(Synth.Position,status,(m>>8)&127,velocity);
+                        Synth.Live(msg.Status,msg.A,msg.B);Log(msg,"Live");if(cfg.EchoInput)SendMidi(msg);
+                    };midiIn.SysexMessageReceived+=(_,a)=>{
+                        var bytes=a.SysexBytes;Synth.LiveSystem(bytes);var msg=new Engine.MidiMessage(Synth.Position,0xf0,0,0,bytes);Log(msg,"Live");if(settings.EchoInput)SendMidi(msg);
+                    };midiIn.CreateSysexBuffers(4,4096);midiIn.Start();break;
+                }
+            }catch(Exception ex){CloseInput();Show("MIDI input error: "+ex.Message);}
+        }
+        s.Loop=Synth.Loop;settings=s;
+        if(!settings.CpuWarning){output.ResetLoadMeter();Player.CpuLow=false;}
+        if(previous.PreferFps!=s.PreferFps||!timerStarted&&s.PreferFps){
+            timer.Stop();timer.Tick-=Tick;timer=new DispatcherTimer(s.PreferFps?DispatcherPriority.Render:DispatcherPriority.Background);
+            if(timerStarted){timer.Tick+=Tick;timer.Start();}
+        }
+        timer.Interval=TimeSpan.FromMilliseconds(1000.0/Math.Clamp(s.Fps,10,60));
+        settings.Save();
+    }
+    void StartOutput(AppSettings s){
+        hardware=false;
+        if(s.Backend==1){
+            output.Hardware(Synth,s.Slice,s.Minimum,s.Cutoff,e=>Dispatcher.BeginInvoke(new Action(()=>{outputReady=false;hardware=false;Show(e.Message);})),s.Cycle,s.MinWaveCycles);hardware=true;
+        }else{
+            int device=-1;for(int i=0;i<WaveOut.DeviceCount;i++)if(WaveOut.GetCapabilities(i).ProductName==s.SoundDevice){device=i;break;}
+            output.SoundCard(Synth,device,s.Latency,s.Buffers,e=>Dispatcher.BeginInvoke(new Action(()=>{if(closed)return;outputReady=false;Show("Audio output: "+e.Message);})));
+        }
+        outputReady=true;
+    }
+    void StartPlayback(){
+        if(settings.ResetAtStart&&Synth.Position<.001){
+            byte[][] resets={new byte[]{0xf0,0x7e,0x7f,0x09,0x01,0xf7},new byte[]{0xf0,0x7e,0x7f,0x09,0x03,0xf7},new byte[]{0xf0,0x41,0x10,0x42,0x12,0x40,0,0x7f,0,0x41,0xf7},new byte[]{0xf0,0x43,0x10,0x4c,0,0,0x7e,0,0xf7}};
+            var bytes=resets[Math.Clamp(settings.ResetType,0,3)];SendMidi(new Engine.MidiMessage(0,0xf0,0,0,bytes),true);
+        }
+        Synth.Play();
+    }
+    public void ResetMidi(){Synth.Stop();ClearCpuWarning();MidiPanic();Show("All notes off; transport reset.");}
+    void ClearCpuWarning(){output.ResetLoadMeter();Player.CpuLow=false;Player.InvalidateVisual();}
+    void ApplyChannels(int ch,Action<int> action){if(Keyboard.Modifiers.HasFlag(ModifierKeys.Shift)){for(int i=0;i<16;i++)action(i);}else action(ch);}
+    void ToggleMute(int ch){bool muted=!Synth.Snapshot()[ch].Muted;ApplyChannels(ch,i=>Synth.Mute(i,muted));}
+    void ToggleDrum(int ch){bool drummer=!Synth.Snapshot()[ch].Drum;ApplyChannels(ch,i=>{var old=Synth.Overrides()[i];Synth.SetOverride(i,old with{Drum=drummer});});}
+    void ChangeControl(int ch,string key,int value)
+    {
+        value=Math.Clamp(value,0,127);ApplyChannels(ch,i=>{var old=Synth.Overrides()[i];Synth.SetOverride(i,key switch{"volume"=>old with{Volume=value},"expression"=>old with{Expression=value},"pan"=>old with{Pan=value},_=>old});});
+    }
+    void PickInstrument(int ch)
+    {
+        var d=new InstrumentWindow(this,Synth,true);if(d.ShowDialog()==true&&d.Selected!=null){
+            var choice=d.Selected;ApplyChannels(ch,i=>{var old=Synth.Overrides()[i];Synth.SetOverride(i,old with{Program=choice.Program,Msb=choice.Msb,Lsb=choice.Lsb,Drum=false});});
+        }
+    }
+    void Open_Click(object s,RoutedEventArgs e)=>OpenFile();
+    void OpenFile(){var d=new OpenFileDialog{Filter="MIDI files (*.mid;*.midi)|*.mid;*.midi|All files|*.*"};if(d.ShowDialog()==true)Load(d.FileName);}
+    void OnDrop(object s,DragEventArgs e){if(e.Data.GetData(DataFormats.FileDrop) is string[] paths&&paths.Length>0)Load(paths[0]);}
+    void Load(string path)
+    {
+        try{var loaded=MidiSong.Load(path);MidiPanic();song=loaded;if(settings.ClearOverrides)Synth.ClearOverrides();if(settings.ClearMute)Synth.ClearMute();Synth.Load(song);ClearCpuWarning();ClearLog();Title=$"BaWaMI - {System.IO.Path.GetFileName(path)}";Show($"Loaded {song.Messages.Count:N0} MIDI events");if(settings.AutoPlay&&outputReady)StartPlayback();}
+        catch(Exception ex){Show(ex.Message);}
+    }
+    void Exit_Click(object s,RoutedEventArgs e)=>Close();
+    void Rewind_Click(object s,RoutedEventArgs e){Seek(0);}
+    void Play_Click(object s,RoutedEventArgs e)=>PlayPause();
+    void PlayPause(){if(Synth.Playing){Synth.Pause();ClearCpuWarning();MidiPanic();}else if(song==null)Show("Open a MIDI file first.");else if(!outputReady)Show("Select a working output in Configuration.");else StartPlayback();}
+    void Stop_Click(object s,RoutedEventArgs e)=>ResetMidi();
+    void Panic_Click(object s,RoutedEventArgs e){Synth.Panic();MidiPanic();Show("All notes off.");}
+    void Seek(double pos){MidiPanic();Synth.Seek(pos);ClearCpuWarning();}
+    void Tick(object? sender,EventArgs e)
+    {
+        if(closed)return;
+        // Rev134 measured the sound thread; GUI delays, modal dialogs and
+        // the system's total CPU usage must never generate this graphic.
+        if(!Synth.TryReadDisplay(()=>{
+        Player.CpuLow=settings.CpuWarning&&outputReady&&!hardware&&Synth.HasPlaybackActivity&&output.SoundThreadOverloaded;
+        Player.Channels=Synth.Snapshot(settings.DisplayMode==2&&!hardware);Player.Stabilize=settings.Stabilize;Player.Mode=settings.DisplayMode;Player.Hardware=hardware;Player.Position=Synth.Position;Player.Duration=Synth.Duration;
+        Player.Progress=Synth.Progress;Player.Playing=Synth.Playing;Player.Loop=Synth.Loop;var voiceUse=Synth.VoiceUsage();Player.HeldVoices=voiceUse.Held;Player.ReleasingVoices=voiceUse.Releasing;Player.PercussionVoices=voiceUse.Percussion;Player.VoiceLimit=Synth.Options.Polyphony;
+        var lcd=Synth.Lcd();Player.LcdText=settings.ShowScope?lcd.Item1:"";Player.LcdGraphic=settings.ShowScope?lcd.Item2:null;
+        }))return;
+        if(statusUntil<DateTime.UtcNow)Player.Status="";Player.InvalidateVisual();
+    }
+    void SurfaceAction(string action,int ch,double value)
+    {
+        switch(action){
+            case "open":OpenFile();break;case "config":OpenConfig();break;case "play":PlayPause();break;case "stop":ResetMidi();break;
+            case "rewind":Seek(0);break;case "loop":Synth.Loop=!Synth.Loop;settings.Loop=Synth.Loop;break;case "seek":Seek(Synth.Duration*value);break;
+            case "mute":ToggleMute(ch);break;
+            case "volume":case "expression":case "pan":ChangeControl(ch,action,(int)Math.Round(value));break;
+            case "unlockvolume":case "unlockexpression":case "unlockpan":
+                ApplyChannels(ch,i=>{var o=Synth.Overrides()[i];Synth.SetOverride(i,action=="unlockvolume"?o with{Volume=null}:action=="unlockexpression"?o with{Expression=null}:o with{Pan=null});});break;
+            case "instrument":InstrumentMenu(ch);break;case "channelmenu":ChannelMenu(ch);break;case "menu":GeneralMenu();break;
+        }
+    }
+    static MenuItem Menu(string label,Action action,bool? check=null){
+        var item=new MenuItem{Header=label};if(check.HasValue){item.IsCheckable=true;item.IsChecked=check.Value;}item.Click+=(_,_)=>action();return item;
+    }
+    void OpenMenu(ContextMenu menu){menu.FontFamily=new System.Windows.Media.FontFamily("Tahoma");menu.FontSize=11;menu.Background=new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(212,208,200));menu.PlacementTarget=Player;menu.Placement=System.Windows.Controls.Primitives.PlacementMode.MousePoint;menu.IsOpen=true;}
+    void SetInstrument(int ch,InstrumentChoice choice){ApplyChannels(ch,i=>{var old=Synth.Overrides()[i];Synth.SetOverride(i,old with{Program=choice.Program,Msb=choice.Msb,Lsb=choice.Lsb,Drum=false});});}
+    void InstrumentMenu(int ch)
+    {
+        var state=Synth.Snapshot()[ch];var menu=new ContextMenu();
+        menu.Items.Add(Menu("Lock instrument",()=>{if(state.Override.Program.HasValue)ApplyChannels(ch,i=>{var o=Synth.Overrides()[i];Synth.SetOverride(i,o with{Program=null,Msb=null,Lsb=null});});else{var selection=Synth.CurrentInstrument(ch);SetInstrument(ch,selection);}},state.Override.Program.HasValue));
+        menu.Items.Add(Menu("Percussion mode",()=>ToggleDrum(ch),state.Drum));menu.Items.Add(new Separator());
+        var groups=new[]{"Piano","Chromatic Percussion","Organ","Guitar","Bass","Strings","Ensemble","Brass","Reed","Pipe","Synth Lead","Synth Pad","Synth Effects","Ethnic","Percussive","Sound Effects"};
+        var choices=Synth.Instruments();
+        for(int g=0;g<16;g++){
+            var group=new MenuItem{Header=$"{g*8,3}  →  {g*8+7,3}       {groups[g]}"};
+            foreach(var c in choices.Where(v=>v.Program/8==g&&v.Msb==0&&v.Lsb==0)){
+                var item=Menu($"[{c.Program:D3}]  {c.Name}",()=>SetInstrument(ch,c));var variants=choices.Where(v=>v.Program==c.Program&&(v.Msb!=0||v.Lsb!=0)).ToArray();
+                if(variants.Length>0){item.Items.Add(Menu("Default",()=>SetInstrument(ch,c)));foreach(var variation in variants)item.Items.Add(Menu($"[H{variation.Msb:D3}.L{variation.Lsb:D3}] {variation.Name}",()=>SetInstrument(ch,variation)));}
+                group.Items.Add(item);
+            }
+            menu.Items.Add(group);
+        }
+        OpenMenu(menu);
+    }
+    void ChannelMenu(int ch)
+    {
+        var c=Synth.Snapshot()[ch];var menu=new ContextMenu();menu.Items.Add(Menu("Unmuted (new notes can start)",()=>ToggleMute(ch),!c.Muted));menu.Items.Add(Menu("Override instrument…",()=>InstrumentMenu(ch)));
+        menu.Items.Add(Menu("Override volume",()=>ApplyChannels(ch,i=>{var o=Synth.Overrides()[i];Synth.SetOverride(i,o with{Volume=o.Volume.HasValue?null:c.Volume});}),c.Override.Volume.HasValue));
+        menu.Items.Add(Menu("Override expression",()=>ApplyChannels(ch,i=>{var o=Synth.Overrides()[i];Synth.SetOverride(i,o with{Expression=o.Expression.HasValue?null:c.Expression});}),c.Override.Expression.HasValue));
+        menu.Items.Add(Menu("Override other controls…",()=>OpenOverrides(ch)));menu.Items.Add(Menu("Clear overrides",()=>ApplyChannels(ch,i=>Synth.SetOverride(i,new()))));OpenMenu(menu);
+    }
+    void GeneralMenu()
+    {
+        var menu=new ContextMenu();
+        menu.Items.Add(Menu("Open MIDI file…",OpenFile));menu.Items.Add(Menu("Convert this MIDI file to WAV…",()=>{if(song!=null)new ExportWindow(this,song,Synth).ShowDialog();}));
+        menu.Items.Add(new Separator());menu.Items.Add(Menu("Override other controls…",()=>OpenOverrides()));
+        var all=new MenuItem{Header="All overrides"};all.Items.Add(Menu("Disable for all channels",Synth.ClearOverrides));all.Items.Add(Menu("Unmute all MIDI channels",Synth.ClearMute));menu.Items.Add(all);
+        menu.Items.Add(Menu("Sound + MIDI Channels",OpenMonitor));menu.Items.Add(Menu("MIDI Messages",OpenMessages));menu.Items.Add(Menu("Waveform / level display",OpenScope));menu.Items.Add(Menu("Configuration…",OpenConfig));OpenMenu(menu);
+    }
+    void Keys(object s,KeyEventArgs e)
+    {
+        if(e.Key==Key.O&&Keyboard.Modifiers.HasFlag(ModifierKeys.Control)){OpenFile();e.Handled=true;}
+        else if(e.Key==Key.Z){Seek(0);e.Handled=true;}
+        else if(e.Key==Key.X){if(outputReady)StartPlayback();e.Handled=true;}
+        else if(e.Key==Key.C||e.Key==Key.MediaPlayPause){PlayPause();e.Handled=true;}
+        else if(e.Key==Key.V||e.Key==Key.MediaStop){ResetMidi();e.Handled=true;}
+        else if(Keyboard.Modifiers.HasFlag(ModifierKeys.Control)&&(e.Key==Key.Left||e.Key==Key.Right)){Seek(Synth.Position+(e.Key==Key.Left?-10:10));e.Handled=true;}
+    }
+    public async Task TestTone(){if(Synth.Playing){Show("Stop playback before the test.");return;}if(!outputReady)return;Synth.Live(0x90,69,110);await Task.Delay(450);Synth.Live(0x80,69,0);Synth.Panic();}
+    void CloseInput(){if(midiIn==null)return;try{midiIn.Stop();}catch{}midiIn.Dispose();midiIn=null;Synth.Panic();}
+    void SendMidi(Engine.MidiMessage m,bool forceSysex=false){
+        if(Volatile.Read(ref midiOut)==null)return;
+        if(m.Status is 0xf0 or 0xf7){if((!settings.SendSysEx&&!forceSysex)||m.Data==null)return;}
+        else if((m.Status&0xf0)<0x80||(m.Status&0xf0)>0xe0)return;
+        midiQueue.Submit(m);
+    }
+    // Invoked only on the external MIDI worker, with midiLock held.
+    void SendMidiNow(Engine.MidiMessage m){
+        try{
+            if(m.Status is 0xf0 or 0xf7){
+                if(m.Data==null)return;var bytes=m.Data;
+                if(bytes.Length>0&&bytes[0]!=0xf0&&m.Status==0xf0)bytes=new byte[]{0xf0}.Concat(bytes).ToArray();
+                if(bytes.Length>=2&&bytes[0]==0xf0&&bytes[^1]==0xf7)midiOut?.SendBuffer(bytes);
+            }else midiOut?.Send(m.Status|(m.A<<8)|(m.B<<16));
+        }catch(Exception ex){Dispatcher.BeginInvoke(new Action(()=>{if(!closed)Show(ex.Message);}));}
+    }
+    void MidiPanic(){if(Volatile.Read(ref midiOut)!=null)midiQueue.Panic();}
+    void MidiPanicNow(){if(midiOut==null)return;try{for(int i=0;i<16;i++)midiOut.Send(0xB0|i|(120<<8));}catch{}}
+    void CloseMidiOut(){midiQueue.Discard();lock(midiLock){MidiPanicNow();midiOut?.Dispose();midiOut=null;}}
+    void Log(Engine.MidiMessage m,string source){
+        if(!captureMessages||(m.Status&0xf0)<0x80)return;
+        lock(logLock){if(log.Count>=4096)log.Dequeue();log.Enqueue(new(m.Time,source,(m.Status&0xf0)==0xf0?0:(m.Status&15)+1,m.Status,m.A,m.B,m.Data));}
+    }
+    public MessageRow[] ReadLog(){lock(logLock)return log.ToArray();}
+    public void ClearLog(){lock(logLock)log.Clear();}
+    void OpenConfig(){if(config!=null){config.Activate();return;}config=new ConfigWindow(this,settings);config.Closed+=(_,_)=>config=null;config.Show();}
+    void Monitor_Click(object s,RoutedEventArgs e)=>OpenMonitor();
+    public void OpenMonitor(){if(monitor!=null){monitor.Activate();return;}monitor=new MonitorWindow(this,Synth);monitor.Closed+=(_,_)=>monitor=null;monitor.Show();}
+    void Messages_Click(object s,RoutedEventArgs e)=>OpenMessages();
+    public void OpenMessages(){if(messages!=null){messages.Activate();return;}messages=new MessagesWindow(this);captureMessages=true;messages.Closed+=(_,_)=>{captureMessages=false;messages=null;};messages.Show();}
+    void Scope_Click(object s,RoutedEventArgs e)=>OpenScope();
+    public void OpenScope(){if(scope!=null){scope.Activate();return;}scope=new ScopeWindow(this,Synth);scope.Closed+=(_,_)=>scope=null;scope.Show();}
+    void Overrides_Click(object s,RoutedEventArgs e)=>OpenOverrides();
+    public void OpenOverrides(int ch=0){if(overrides!=null){overrides.Select(ch);overrides.Activate();return;}overrides=new OverrideWindow(this,Synth,ch);overrides.Closed+=(_,_)=>overrides=null;overrides.Show();}
+    void Library_Click(object s,RoutedEventArgs e)=>OpenLibrary();
+    public void OpenLibrary(){if(library!=null){library.Activate();return;}library=new InstrumentWindow(this,Synth,false);library.Closed+=(_,_)=>library=null;library.Show();}
+    void Export_Click(object s,RoutedEventArgs e){if(song==null){Show("Open a MIDI file first.");return;}new ExportWindow(this,song,Synth).ShowDialog();}
+}

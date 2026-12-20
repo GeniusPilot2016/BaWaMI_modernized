@@ -1,0 +1,22 @@
+//Dulcimer (based on Harpsichord)
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.997
+DecayStyle 0
+SustainLevel 0
+ReleaseSpeed 0.990
+ReleaseIsLin 0
+OscWave 2
+
+LPUsing 1
+LPFreqMax 3500
+LPFreqMin 0
+LPEnvLink 0
+LPFreqNote 8
+LPResonance 1.49
+
+VolBoost 1.95
+
+MultiNote1 0.9965
+MultiNote2 1.0035

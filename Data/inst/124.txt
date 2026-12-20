@@ -1,0 +1,13 @@
+//Telephone Ring (ringing tone: 440+480 Hz at A4)
+AttackSpeed 1.2
+AttackStart 0.1
+AttackIsLin 0
+SustainLevel 1
+ReleaseSpeed 0.8333333
+ReleaseIsLin 0
+
+OscWave 0
+VolBoost 2.1
+
+MultiNote1 1.090909
+MultiVol1 1

@@ -1,0 +1,22 @@
+//Voice Oohs
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.993
+DecayStyle 0
+SustainLevel 0.6
+ReleaseSpeed 0.975
+ReleaseIsLin 0
+OscWave 1
+LPUsing 1
+//LPFreqMax 3500
+//LPFreqMin 1200
+//LPResonance 0.5
+//LPEnvLink 1
+//LPFreqNote 0
+LPEnvLink 1
+LPFreqMin 50
+LPFreqNote 4
+LPResonance 1
+
+VolBoost 2.2

@@ -1,0 +1,1 @@
+|サウンド・システム|U&I|MIDIパラメタ|変調形|MIDI入力|MIDI出力|楽器|P&Cスピーカー|Arduino

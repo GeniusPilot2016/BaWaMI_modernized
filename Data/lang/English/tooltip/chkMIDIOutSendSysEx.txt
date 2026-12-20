@@ -1,0 +1,1 @@
+Allows System-Exclusive messages (either received from live MIDI input, or played from a MIDI file) to be transmitted to the MIDI output device.

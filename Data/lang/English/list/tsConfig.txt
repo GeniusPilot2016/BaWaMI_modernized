@@ -1,0 +1,1 @@
+|&Sound system|&Interface|MIDI &params|Mod s&hape|&MIDI in|MIDI &out|I&nstruments|P&C speaker|Arduino

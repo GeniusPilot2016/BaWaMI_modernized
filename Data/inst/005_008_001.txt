@@ -1,0 +1,20 @@
+//[GS] Detuned Electric Piano 2
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.002
+DecayStyle 2
+SustainLevel 0.08
+
+ReleaseSpeed 0.99
+ReleaseIsLin 0
+OscWave 2
+LPUsing 1
+LPFreqNote 3
+LPResonance 1.5
+VolBoost 1.45
+
+MultiNote1 0.9955
+MultiVol1 0.65
+MultiNote2 1.0045
+MultiVol2 0.65

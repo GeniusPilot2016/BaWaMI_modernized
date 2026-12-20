@@ -1,0 +1,1 @@
+Scale/Octave Tuning (1-byte): The default pitch of each of the 12 notes of the octave can be raised or lowered individually, for one or more MIDI channels, using a SysEx message.

@@ -1,0 +1,19 @@
+//[GS] Pink noise
+AttackSpeed 0.2
+AttackStart 0
+AttackIsLin 1
+DecaySpeed 1
+DecayStyle 1
+SustainLevel 1
+ReleaseSpeed 0.02
+ReleaseIsLin 1
+OscWave 5
+
+LPUsing 1
+LPFreqNote 5
+LPEnvLink 0
+LPResonance 0.5
+VolBoost 1.6
+
+ModToFreq 1
+ModToVol 1

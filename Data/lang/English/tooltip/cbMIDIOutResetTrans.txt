@@ -1,0 +1,3 @@
+Ensures that the external MIDI synth starts with its default settings, as expected, when a MIDI starts playing on Bawami. It prevents e.g. pitch-bends or volumes being left over from a previously-played MIDI.
+|
+'%a' SysEx: %b|'CCs & insts': Sends 'Reset All Controllers', volume, pan, bend & sensitivity, reverb, chorus, Grand Piano on bank H000.L000.

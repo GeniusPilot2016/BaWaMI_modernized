@@ -1,0 +1,1 @@
+Default pitch-bend sensitivity: This is the number of semitones that the pitch of a note will be bent up by when the pitch-bend wheel is at the maximum position (pitch can be bent either down or up by this much). Use a negative number to invert the bend (down = up and vice-versa). MIDIs can change this using RPN H000.L000 or SysEx messages.

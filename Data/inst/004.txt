@@ -1,0 +1,23 @@
+//Electric Piano 1
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+//DecaySpeed 0.0031
+//DecayStyle 2
+//SustainLevel 0.26
+
+DecaySpeed 0.002
+DecayStyle 2
+SustainLevel 0.08
+
+ReleaseSpeed 0.99
+ReleaseIsLin 0
+OscWave 2
+LPUsing 1
+//LPFreqMax 3400
+//LPFreqMin 750
+LPFreqMax 0
+LPEnvLink 1
+LPFreqNote 2
+LPResonance 1.7
+VolBoost 1.525

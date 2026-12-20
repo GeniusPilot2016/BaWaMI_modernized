@@ -1,0 +1,26 @@
+//Overdriven Guitar
+
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.002
+DecayStyle 2
+SustainLevel 0.2
+ReleaseSpeed 0.912
+ReleaseIsLin 0
+OscWave 3
+
+LPUsing 1
+LPEnvLink 1
+LPFreqMax 700
+LPFreqMin 630
+LPFreqNote 1.15
+//LPEnvLink 0
+//LPFreqMax 0
+//LPFreqMin 0
+//LPFreqNote 4.5
+LPResonance 3.8
+
+VolBoost 1.1
+DistLevel 0.9916
+DistAfterVol 0.83

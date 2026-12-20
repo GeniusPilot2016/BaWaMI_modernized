@@ -1,0 +1,1 @@
+You can lock and override volume, expression or instrument for a MIDI channel by left-clicking it on the main window, turning it green. If this is ticked, the overrides will automatically be disabled when you load a new MIDI file. This avoids having to right-click every overridden control to unlock it.

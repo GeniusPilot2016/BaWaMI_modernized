@@ -1,0 +1,1 @@
+A baud rate above 40,000 is highly recommended to avoid Bawami freezing due to a build-up of data that needs sending.

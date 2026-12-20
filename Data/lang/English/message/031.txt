@@ -1,0 +1,5 @@
+This language was created for a different version of Bawami.
+- Language: revision %a
+- This version of Bawami: revision %b
+
+So, some translations may be missing or inappropriate for this version of Bawami.

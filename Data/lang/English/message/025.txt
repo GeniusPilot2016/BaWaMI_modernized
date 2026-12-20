@@ -1,0 +1,1 @@
+Logging of MIDI messages is too slow!

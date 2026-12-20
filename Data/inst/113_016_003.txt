@@ -1,0 +1,22 @@
+//[GS] Tambourine
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+//DecaySpeed 0.98
+DecaySpeed 0.9775
+DecayStyle 0
+SustainLevel 0
+//ReleaseSpeed 0.9795
+ReleaseSpeed 0.9775
+ReleaseIsLin 0
+OscWave 5
+
+LPUsing 1
+LPEnvLink 0
+//LPFreqMax 8800
+//LPFreqNote 1.8
+LPFreqMax 10200
+LPFreqNote 1
+LPResonance 7.2
+
+VolBoost 0.66

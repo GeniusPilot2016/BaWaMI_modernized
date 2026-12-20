@@ -1,0 +1,18 @@
+//Choir
+AttackSpeed 0.03
+AttackStart 0.1
+AttackIsLin 1
+DecaySpeed 0.9975
+DecayStyle 0
+SustainLevel 0.9
+ReleaseSpeed 0.975
+ReleaseIsLin 0
+OscWave 2
+LPUsing 1
+LPFreqMax 0
+LPResonance 2.8
+LPFreqNote 2
+HPUsing 0
+HPResonance 0.5
+HPFreqMax 1000
+VolBoost 0.85

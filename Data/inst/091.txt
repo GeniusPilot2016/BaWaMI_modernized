@@ -1,0 +1,22 @@
+//Choir pad
+AttackSpeed 0.016
+AttackStart 0.2
+AttackIsLin 1
+DecaySpeed 0.9975
+DecayStyle 0
+SustainLevel 0.9
+ReleaseSpeed 0.987
+ReleaseIsLin 0
+OscWave 3
+LPUsing 1
+LPFreqMax 1600
+LPFreqNote 1.2
+LPResonance 0.5
+LPFreqNote 2
+HPUsing 0
+HPResonance 0.5
+HPFreqMax 1000
+VolBoost 1.38
+
+ModAutoDepth 0.02
+ModAutoDelay 0.65

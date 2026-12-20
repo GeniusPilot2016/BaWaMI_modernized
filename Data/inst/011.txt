@@ -1,0 +1,21 @@
+//Vibraphone
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.991
+DecayStyle 0
+SustainLevel 0
+ReleaseSpeed 0.991
+ReleaseIsLin 0
+OscWave 1
+
+LPUsing 1
+LPFreqMax 1200
+LPFreqMin 0
+LPEnvLink 1
+LPFreqNote 8
+LPResonance 1
+LPVelRatio 1.0
+LPVelCurve 0.0
+
+VolBoost 2

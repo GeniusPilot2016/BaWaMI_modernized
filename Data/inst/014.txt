@@ -1,0 +1,18 @@
+//Tubular bells
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.9962
+DecayStyle 0
+SustainLevel 0
+ReleaseSpeed 0.9962
+ReleaseIsLin 0
+OscWave 1
+
+LPUsing 1
+LPFreqMin 0
+LPFreqMax 0
+LPFreqNote 5
+LPResonance 3.5
+
+VolBoost 0.7

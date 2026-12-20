@@ -1,0 +1,1 @@
+Unticking this will cause all text to be shown in white.

@@ -1,0 +1,20 @@
+//Synth Drum
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.972
+DecayStyle 0
+SustainLevel 0
+ReleaseSpeed 0.972
+ReleaseIsLin 0
+OscWave 5
+LPUsing 1
+LPFreqMax 450
+LPFreqMin 0
+LPFreqNote 0.5
+LPResonance 8
+LPEnvLink 1
+VolBoost 3.2
+
+DistLevel 0.97
+DistAfterVol 0.9

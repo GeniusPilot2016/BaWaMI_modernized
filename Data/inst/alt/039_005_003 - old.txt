@@ -1,0 +1,16 @@
+//[GS] Mg Octave Bass 1 (Lowercase "g" is not a typo)
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.00998
+DecayStyle 2
+SustainLevel 0.70
+ReleaseSpeed 0.96
+ReleaseIsLin 0
+OscWave 2
+LPUsing 1
+LPFreqNote 8
+LPFreqMax 0
+LPResonance 1.95
+VolBoost 3.6
+DistLevel 0.2

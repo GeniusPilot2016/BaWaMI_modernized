@@ -1,0 +1,1 @@
+Master Coarse/Fine Tuning: The default pitch of all notes on all MIDI channels can be raised or lowered together using SysEx messages.

@@ -1,0 +1,21 @@
+//Acoustic Guitar (Steel)
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.0038
+DecayStyle 2
+SustainLevel 0.12
+ReleaseSpeed 0.99
+ReleaseIsLin 0
+OscWave 1
+
+LPUsing 1
+LPFreqMax 9700
+LPFreqMin 0
+LPEnvLink 1
+LPVelRatio 0.75
+LPVelCurve 0.0
+LPFreqNote 2
+LPResonance 1.0
+
+VolBoost 1.4

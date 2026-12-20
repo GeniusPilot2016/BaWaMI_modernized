@@ -1,0 +1,12 @@
+//Warm PAD
+AttackSpeed 1.004
+AttackStart 0.13
+AttackIsLin 0
+DecaySpeed 0.005
+DecayStyle 2
+SustainLevel 0.9
+ReleaseSpeed 0.992
+ReleaseIsLin 0
+OscWave 0
+
+VolBoost 1.6

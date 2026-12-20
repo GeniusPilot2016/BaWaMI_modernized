@@ -1,0 +1,127 @@
+    'P = Prompt
+    'T = Title
+    'M = Miscellaneous (e.g. part of message)
+    
+'Message boxes on main window:
+    PFMODInitDefaultFailed = 0
+    TFMODInitFailed = 1
+    PInstErrorInvalid = 2
+    TInstErrorInvalid = 3
+    PMIDIInListChanged = 4
+    TMIDIInListChanged = 5
+    PMIDIIOError = 6
+    TMIDIInCanNotUse = 7
+    PMIDIInInitFailed = 8
+    PMIDIOutListChanged = 9
+    TMIDIOutListChanged = 10
+    TMIDIOutCanNotUse = 11
+    PMIDIOutDMOError = 12
+    
+    TFundamentalErrFMOD = 13
+    _Reserved_03 = 14
+    
+    MSkinLoadErrFormat = 15
+    MSkinLoadErrNoFile = 16
+    MSkinLoadErrUnexpected = 17
+    PSkinLoadErrFile = 18
+    TSkinLoadErrFile = 19
+    
+    PDebugLogFailLast = 20
+    TDebugLogFailLast = 21
+    PMIDILoadErrFormat = 22
+    TMIDILoadErrFormat = 23
+    PMIDIMsgLogSlow = 24
+    TMIDIMsgLogSlow = 25
+    PFMODInitSelectedFailed = 26
+    PPCSpkNotPossible = 27
+    TPCSpkNotPossible = 28
+    PDebugLogFailFirst = 29
+    TDebugLogFailFirst = 30
+    PLangVersionDifferent = 31
+    TLangVersionDifferent = 32
+    
+'Message boxes on configuration window:
+    PSysexDisablesReset = 33
+    TSysexDisablesReset = 34
+    PResetDisablesSysex = 35
+    TResetDisablesSysex = 36
+    
+'Message boxes (other):
+    PConsiderReboot = 37
+    TOutOfResources = 38
+    
+'Message box BUTTONS:
+    MButOK = 39
+    MButCancel = 40
+    MButYes = 41
+    MButNo = 42
+    
+'Other stuff
+    MInstUnsupportedPerc = 43
+    MInstSameAs = 44
+    MInstDefaultNoFile = 45
+    TDialogChooseFile = 46
+    
+'Controls (captions, tooltips) on main window:
+    MContRewindTT = 47
+    MContPlayTT = 48
+    MContStopTT = 49
+    MContLoopCap = 50
+    MContSettingsCap = 51
+    MContSettingsTT = 52
+    MContBrowseCap = 53
+    MContBrowseTT = 54
+    MContLoopTT = 55
+    
+    TDialogCreateWAVFilename = 56
+    MDialogFilterWAVType = 57
+    MToAdjustInstVolUse = 58
+    MGUIPanPosRandom = 59
+    MGUIPerc = 60
+    MGUIPercOverride = 61
+    MGUIPercBankSelect = 62
+    TInternalsFormCaption = 63
+    MProgContainsVariations = 64
+    MTitlebarNoFileLoaded = 65
+    MDialogFilterMIDType = 66
+    
+    PPercMapErrorIncomp = 67
+    TPercMapErrorIncomp = 68
+    
+    PCmdNoCloseSpeech = 69
+    TCmdInvalid = 70
+    PFileNotSeen = 71
+    TCanNotOpen = 72
+    PWAVDirNotSeen = 73
+    PWAVNoWriteAccess = 74
+    TWAVCreateErrorStart = 75
+    PCmdNoMIDIInvis = 76
+    TCmdNoMIDI = 77
+    PCmdNoBrackets = 78
+    MWAVFilename = 79
+    MFolderName = 80
+    MCanOnlyExit = 81
+    
+    _Reserved_01 = 82
+    _Reserved_02 = 83
+    MDialogFilterOGGType = 84
+    TOGGQuality = 85
+    POGGQuality = 86
+    MWritingWAVFile = 87
+    MInstDefaultBadFile = 88
+
+'PIT interval byte-dumping:
+    PPITMaxSecsReached = 89
+    TPITMaxSecsReached = 90
+    PPITInitSettings = 91
+    TPITInitSettings = 92
+    PPITDumpOnExit = 93
+    TPITDumpOnExit = 94
+
+    MFMODNoSoundOutput = 95
+    MSeeCmdInfo = 96
+    PSeekPosFormat = 97
+    TSeekPosFormat = 98
+    PCmdUnrecognised = 99
+    TCmdUnrecognised = 100
+    MCmdMissingParam = 101

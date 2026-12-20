@@ -1,0 +1,1 @@
+Auto modulation: Allow MIDIs to change the depth (NRPN H001.L009) and delay (NRPN H001.L010) of any automatic modulation which the instrument normally uses (e.g. a flute), or to add some if the instrument does not normally use automatic modulation (e.g. Bass & Lead). MIDIs can also change these using SysEx messages.

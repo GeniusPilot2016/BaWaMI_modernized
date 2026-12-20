@@ -1,0 +1,1 @@
+Master volume: Allows you to scale down the entire volume of Bawami. Decrease this to avoid clipping/distortion on extremely loud MIDI files.

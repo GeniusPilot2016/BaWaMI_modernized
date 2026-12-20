@@ -1,0 +1,27 @@
+//Honkey-Tonk (based on piano)
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+//DecaySpeed 0.0031
+//DecayStyle 2
+//SustainLevel 0.26
+
+DecaySpeed 0.002
+DecayStyle 2
+SustainLevel 0.08
+
+ReleaseSpeed 0.99
+ReleaseIsLin 0
+OscWave 2
+LPUsing 1
+LPFreqMax 4400
+LPFreqMin 550
+LPEnvLink 1
+LPVelRatio 0.83
+LPVelCurve 0.5
+LPFreqNote 1.5
+LPResonance 0.5
+VolBoost 1.84
+
+MultiNote1 0.9896
+MultiVol1 1

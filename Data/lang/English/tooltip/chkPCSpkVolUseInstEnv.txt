@@ -1,0 +1,3 @@
+Allows a note to stop playing when its envelope has faded away enough. Avoids e.g. messy sound caused by piano notes that are being held for a long time. To avoid notes appearing to start too late, the attack period is ignored.
+
+Default: Enabled

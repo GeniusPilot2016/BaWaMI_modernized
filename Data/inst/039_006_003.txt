@@ -1,0 +1,25 @@
+//[GS] MG Octave Bass 2 (Uppercase "G" is not a typo)
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.9975
+DecayStyle 0
+SustainLevel 0.28
+ReleaseSpeed 0.98
+ReleaseIsLin 0
+OscWave 2
+
+LPUsing 1
+LPFreqNote 0.5
+LPEnvLink 1
+LPFreqMax 4100
+LPFreqMin 0
+LPVelRatio 0.90
+LPVelCurve 1
+LPResonance 1.45
+VolBoost 3.0
+DistLevel 0.55
+DistAfterVol 1.0
+
+MultiNote1 0.5
+MultiVol1 0.82

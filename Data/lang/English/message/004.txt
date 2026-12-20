@@ -1,0 +1,4 @@
+Available MIDI input devices have changed since Bawami started!
+(A device has been connected or disconnected at some point.)
+
+The list of MIDI input devices will now be refreshed. Please re-choose the device.

@@ -1,0 +1,17 @@
+//Choir Aahs
+//AttackSpeed 1
+//AttackStart 1
+AttackSpeed 0.03
+AttackStart 0.1
+AttackIsLin 1
+DecaySpeed 0.9975
+DecayStyle 0
+SustainLevel 0.9
+ReleaseSpeed 0.975
+ReleaseIsLin 0
+OscWave 2
+LPUsing 1
+LPFreqMax 800
+LPFreqNote 1.15
+LPResonance 1.15
+VolBoost 2.3

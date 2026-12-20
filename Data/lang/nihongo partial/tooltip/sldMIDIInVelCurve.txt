@@ -1,0 +1,1 @@
+Move the slider towards the top to boost the velocity (volume) of notes received from MIDI input. This allows you to hear yourself playing along with a MIDI file even if your MIDI device transmits notes at a low velocity. You can also reduce velocity by moving the slider to the bottom. Click the button to the right to quickly reset the slider to the middle.

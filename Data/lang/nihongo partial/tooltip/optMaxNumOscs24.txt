@@ -1,0 +1,1 @@
+24 - For many MIDIs, this is enough to avoid any noticable note cuts. This is the default setting.

@@ -1,0 +1,1 @@
+Unticking this causes only control changes, pitch-bends and data entry to be shown.

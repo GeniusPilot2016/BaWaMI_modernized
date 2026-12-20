@@ -1,0 +1,2 @@
+Default chorus mix: MIDIs with no 'set chorus mix' messages (CC #93) will use this value. Make sure 'Use effects' (on the 'Sound system' tab) is ticked to hear chorus.
+To lock this parameter, right-click the main window, "Override Other Controls" and Shift-Alt-click on a Chorus slider.

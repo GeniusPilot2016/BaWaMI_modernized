@@ -1,0 +1,2 @@
+//[XG] Sine Lead (Simple sine)
+LOAD 080_008_001

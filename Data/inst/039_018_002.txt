@@ -1,0 +1,18 @@
+//[GS] SH101 Bass 2
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.991
+DecayStyle 0
+SustainLevel 0.55
+ReleaseSpeed 0.9
+ReleaseIsLin 0
+OscWave 3
+LPUsing 1
+LPFreqNote 1.8
+LPFreqMax 500
+LPFreqMin 0
+LPResonance 0.7
+LPEnvLink 1
+VolBoost 5.0
+DistLevel 0.28

@@ -1,0 +1,1 @@
+Transmits MIDI messages to a separate MIDI device, in addition to playing them. For example, if you select '(No sound output)' on the 'Sound system' tab, you can listen to a MIDI file on a different synth while watching Bawami's visualisations.

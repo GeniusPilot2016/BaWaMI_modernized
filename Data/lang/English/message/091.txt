@@ -1,0 +1,9 @@
+During playback while "Use PC speaker" is ticked, pairs of PIT interval bytes will be recorded every %a ms. There is enough memory for %b minutes of continuous playback. It is recommended to mute any percussion channels.
+
+If recording space runs out, a message will be displayed and PIT interval bytes will no longer be recorded until Bawami is restarted. When the program exits, the recorded bytes will be dumped to "pitdump.bin" in the same folder as this EXE.
+
+Recommended settings for recording PIT messages are:
+Disable looping, use "(No sound output)" sound device, max of 16 notes at once, use PC speaker.
+
+Use these settings? (Settings won't be saved when exiting.)
+"Cancel" closes Bawami now.

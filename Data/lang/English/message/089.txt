@@ -1,0 +1,1 @@
+Maximum number of PIT interval bytes has been recorded (%a minutes' worth). Recording has stopped until you restart Bawami.

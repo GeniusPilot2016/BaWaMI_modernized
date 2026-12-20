@@ -1,0 +1,23 @@
+//[GS] Double Hit
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.988
+DecayStyle 0
+SustainLevel 0
+ReleaseSpeed 0.988
+ReleaseIsLin 0
+OscWave 2
+
+LPUsing 1
+LPFreqMax 9000
+LPFreqMin 60
+LPEnvLink 1
+LPFreqNote 1
+LPResonance 2.65
+VolBoost 2.9
+
+MultiNote1 4.001
+MultiVol1 0.5
+MultiNote2 0.4985
+MultiVol2 1.0

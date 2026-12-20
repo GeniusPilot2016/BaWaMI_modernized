@@ -1,0 +1,23 @@
+//[GS] Door creaking
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+//DecaySpeed 1.0005
+//DecayStyle 1
+DecaySpeed 0.00063
+DecayStyle 1
+SustainLevel 0
+ReleaseSpeed 1
+ReleaseIsLin 1
+OscWave 5
+
+LPUsing 1
+LPFreqMax -10
+LPFreqMin 1100
+LPFreqNote 0.2
+LPEnvLink 1
+LPResonance 8
+
+VolBoost 1
+DistLevel 0.985
+DistAfterVol 0.5

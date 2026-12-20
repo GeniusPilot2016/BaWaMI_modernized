@@ -1,0 +1,24 @@
+//[GS] Church organ 2 (plays at -2 octaves)
+AttackStart 0.01
+//AttackSpeed 1.15
+//AttackIsLin 0
+AttackSpeed 0.02
+AttackIsLin 1
+DecaySpeed 0.01
+DecayStyle 2
+SustainLevel 0.9
+ReleaseSpeed 0.98
+ReleaseIsLin 0
+
+OscWave 2
+LPUsing 1
+LPFreqMax 0
+LPEnvLink 0
+LPFreqNote 4.6
+LPResonance 1.5
+VolBoost 1.65
+
+MultiNote1 0.25
+MultiVol1 0.45
+MultiNote2 6
+MultiVol2 0.08

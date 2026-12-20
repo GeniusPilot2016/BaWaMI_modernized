@@ -1,0 +1,19 @@
+//Breath Noise
+AttackSpeed 0.004
+AttackStart 0.37
+AttackIsLin 1
+DecaySpeed 0.035
+DecayStyle 1
+SustainLevel 0
+ReleaseSpeed 0.88
+ReleaseIsLin 0
+OscWave 5
+
+LPUsing 1
+LPFreqMax 50
+LPFreqMin 350
+LPFreqNote 5
+LPEnvLink 1
+LPResonance 1.8
+
+VolBoost 1.78

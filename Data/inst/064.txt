@@ -1,0 +1,22 @@
+//Soprano Saxophone
+AttackSpeed 1.15
+AttackStart 0.22
+AttackIsLin 0
+DecaySpeed 0.9975
+DecayStyle 0
+SustainLevel 0.65
+ReleaseSpeed 0.96
+ReleaseIsLin 0
+OscWave 3
+
+LPUsing 1
+LPFreqMax 1220
+LPFreqNote 1.6
+LPResonance 2.5
+
+VolBoost 1.05
+
+ModToFreq 1
+ModToVol 0.25
+ModAutoDepth 0.04
+ModAutoDelay 0.65

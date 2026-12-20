@@ -1,0 +1,15 @@
+//Blown bottle
+AttackSpeed 0.1
+AttackStart 0
+AttackIsLin 1
+DecaySpeed 0
+DecayStyle 1
+SustainLevel 1
+ReleaseSpeed 0.9
+ReleaseIsLin 0
+OscWave 0
+
+VolBoost 2.2
+
+ModToFreq 1
+ModToVol 0.5

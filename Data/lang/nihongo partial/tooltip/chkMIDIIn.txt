@@ -1,0 +1,1 @@
+Plays MIDI messages received from a MIDI input device, such as a keyboard connected via a USB-to-MIDI interface. By installing a virtual MIDI device such as MIDI Yoke, you can use Bawami to generate the sound while a MIDI file plays on a media player, a game, or a MIDI file editor, for example. You can also tick 'Enable MIDI output' to forward the messages to another MIDI device.

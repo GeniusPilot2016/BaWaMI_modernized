@@ -1,0 +1,20 @@
+//Oboe
+AttackSpeed 1.06
+AttackStart 0.12
+AttackIsLin 0
+DecaySpeed 0.987
+DecayStyle 0
+SustainLevel 1
+ReleaseSpeed 0.987
+ReleaseIsLin 0
+OscWave 3
+LPUsing 1
+LPFreqMax 1500
+LPResonance 1.8
+
+ModToFreq 1
+ModToVol 0.5
+ModAutoDepth 0.14
+ModAutoDelay 0.73
+
+VolBoost 1.61

@@ -1,0 +1,23 @@
+//[Bawami] Hardstyle (Forward) Bass 1
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+//DecaySpeed 0.993
+//DecayStyle 0
+DecaySpeed 0.006
+DecayStyle 2
+SustainLevel 0.03
+ReleaseSpeed 0.93
+ReleaseIsLin 0
+OscWave 2
+
+LPUsing 1
+LPFreqMax 270
+LPFreqMin 205
+LPFreqNote 0.6
+LPResonance 3.42
+LPEnvLink 1
+VolBoost 4.8
+
+DistLevel 0.9955
+DistAfterVol 1.25

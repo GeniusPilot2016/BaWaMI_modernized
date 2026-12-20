@@ -1,0 +1,20 @@
+//Timpani (FM-style)
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.994
+DecayStyle 0
+SustainLevel 0
+ReleaseSpeed 0.994
+ReleaseIsLin 0
+OscWave 1
+LPUsing 1
+LPFreqMax 350
+LPFreqMin 0
+LPFreqNote 0.5
+LPResonance 2.5
+LPEnvLink 1
+VolBoost 2.3
+
+MultiNote1 0.5
+MultiVol1 1.0

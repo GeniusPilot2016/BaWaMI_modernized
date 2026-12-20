@@ -1,0 +1,21 @@
+//Guitar Fret Noise
+AttackSpeed 0.0057
+AttackStart 0.2
+AttackIsLin 1
+DecaySpeed 0.022
+DecayStyle 1
+SustainLevel 0
+ReleaseSpeed 1
+ReleaseIsLin 1
+OscWave 5
+
+LPUsing 1
+LPFreqMax 3000
+LPFreqMin 1000
+LPFreqNote 5
+LPEnvLink 1
+LPResonance 5.4
+
+VolBoost 0.7
+DistLevel 0.35
+DistAfterVol 0.21

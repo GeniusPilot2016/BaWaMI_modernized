@@ -1,0 +1,2 @@
+Also known as 'MIDI-thru'.
+If 'Enable MIDI input' is also ticked, messages received from that MIDI input device will also be transmitted to this MIDI output device. Even messages that Bawami doesn't support are transmitted.

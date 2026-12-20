@@ -1,0 +1,2 @@
+//Claves (play as extra-high woodblock)
+TONE 115 97

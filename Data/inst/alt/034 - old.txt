@@ -1,0 +1,14 @@
+//Electric bass (pick)
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.008
+DecayStyle 2
+SustainLevel 0.3
+ReleaseSpeed 0.96
+ReleaseIsLin 0
+OscWave 2
+LPUsing 1
+LPFreqMax 580
+LPResonance 1
+VolBoost 3.4

@@ -1,0 +1,2 @@
+Couldn't open debuglog.txt for writing to.
+Logging has been disabled.

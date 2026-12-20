@@ -1,0 +1,28 @@
+//Timpani
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+//DecaySpeed 0.0025
+//DecayStyle 1
+SustainLevel 0
+//ReleaseSpeed 0.0025
+//ReleaseIsLin 1
+//OscWave 3
+LPUsing 1
+//LPFreqMax 200
+//LPFreqMin 60
+//LPResonance 2
+LPEnvLink 1
+
+DecaySpeed 0.995
+DecayStyle 0
+ReleaseSpeed 0.995
+ReleaseIsLin 0
+OscWave 5
+LPFreqMax 400
+LPFreqMin 0
+LPFreqNote 0.5
+LPEnvLink 1
+LPResonance 2
+
+VolBoost 12.3

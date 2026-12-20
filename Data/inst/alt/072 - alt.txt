@@ -1,0 +1,24 @@
+//Piccolo
+AttackSpeed 0.1
+AttackStart 0
+AttackIsLin 1
+DecaySpeed 0
+DecayStyle 1
+SustainLevel 1
+ReleaseSpeed 0.9
+ReleaseIsLin 0
+OscWave 2
+
+LPUsing 1
+LPFreqMax 0
+LPFreqMin 0
+//LPFreqNote 2.5
+//LPResonance 0.5
+//Use filter to massively emphasize the
+//second harmonic (double the frequency),
+//to make a sine wave at +1 octave.
+LPFreqNote 2
+LPResonance 8
+
+//VolBoost 1.4
+VolBoost 0.075

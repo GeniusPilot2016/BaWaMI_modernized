@@ -1,0 +1,1 @@
+A mix of sine and sawtooth. Pitch smoothly changes from upwards to downwards, and abruplty changes from downwards to upwards.

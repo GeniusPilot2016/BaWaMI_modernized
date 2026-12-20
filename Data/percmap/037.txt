@@ -1,0 +1,3 @@
+//Side stick
+//For now, use Castanets
+TONE 115_008_001 0

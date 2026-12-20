@@ -1,0 +1,3 @@
+//[GS] Sine Lead
+//Use [GS] 2600 Sine
+LOAD 080_008_001

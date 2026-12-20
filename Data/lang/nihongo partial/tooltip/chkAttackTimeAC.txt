@@ -1,0 +1,1 @@
+Attack time: MIDI channel's attack time can be made shorter or longer than is normal for the instrument by using CC #73, NRPN H001.L099, or SysEx messages.

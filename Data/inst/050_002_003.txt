@@ -1,0 +1,28 @@
+//[GS] Stack Strings
+AttackSpeed 0.0019
+AttackStart 0.06
+AttackIsLin 1
+DecaySpeed 0.005
+DecayStyle 2
+SustainLevel 0.9
+ReleaseSpeed 0.9965
+ReleaseIsLin 0
+OscWave 2
+
+LPUsing 1
+LPFreqMax 6200
+LPFreqMin 1000
+LPEnvLink 0
+LPFreqNote 3.2
+LPResonance 0.5
+LPVelRatio 0.71
+
+VolBoost 0.82
+
+ModAutoDepth 0.005
+ModAutoDelay 0.3
+ModToFreq 0.5
+ModToVol 0.5
+
+MultiNote1 2.0005
+MultiVol1 0.7

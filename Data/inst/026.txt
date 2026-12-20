@@ -1,0 +1,18 @@
+//Electric Guitar (Jazz)
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.0035
+DecayStyle 2
+SustainLevel 0.2
+ReleaseSpeed 0.99
+ReleaseIsLin 0
+OscWave 1
+
+LPUsing 1
+LPFreqMax 1700
+LPFreqMin 0
+LPEnvLink 1
+LPFreqNote 5.9
+LPResonance 1.0
+VolBoost 1.55

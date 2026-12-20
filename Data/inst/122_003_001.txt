@@ -1,0 +1,22 @@
+//[GS] Wind
+AttackSpeed 1.00278
+AttackStart 0.1
+AttackIsLin 0
+DecaySpeed 0.00015
+DecayStyle 1
+SustainLevel 0.15
+ReleaseSpeed 0.997
+ReleaseIsLin 0
+OscWave 5
+
+LPUsing 1
+LPEnvLink 1
+LPFreqMax 1300
+LPFreqMin 250
+LPFreqNote 0.7
+LPResonance 3.5
+
+VolBoost 1.00
+
+ModToFreq 1
+ModToVol 0.18

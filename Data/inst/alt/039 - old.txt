@@ -1,0 +1,16 @@
+//Synth bass 2
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.985
+DecayStyle 0
+SustainLevel 0.3
+ReleaseSpeed 0.96
+ReleaseIsLin 0
+OscWave 3
+LPUsing 1
+LPFreqMax 1650
+LPFreqMin 500
+LPResonance 1.7
+LPEnvLink 1
+VolBoost 3.7

@@ -1,0 +1,1 @@
+Single note volume bar: The volumes of all notes playing on a single MIDI channel are added together and the total volume is shown as one volume bar. Uses the least CPU time.

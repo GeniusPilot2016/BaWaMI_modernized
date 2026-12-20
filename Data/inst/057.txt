@@ -1,0 +1,19 @@
+//Trombone
+AttackSpeed 0.04
+AttackStart 0.13
+AttackIsLin 1
+DecaySpeed 0.9943
+DecayStyle 0
+SustainLevel 0.3
+ReleaseSpeed 0.975
+ReleaseIsLin 0
+OscWave 2
+
+LPUsing 1
+LPFreqMax 1250
+LPResonance 0.7
+
+VolBoost 1.5
+//Distortion to roughen the start of notes
+DistLevel 0.70
+DistAfterVol 2.4

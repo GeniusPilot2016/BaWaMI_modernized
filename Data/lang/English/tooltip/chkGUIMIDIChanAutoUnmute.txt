@@ -1,0 +1,1 @@
+If you have muted MIDI channels by clicking their red note volume bar on the main window, this option will automatically undo that when you load a new MIDI file, making all channels audible again.

@@ -1,0 +1,22 @@
+//Strings 1
+AttackSpeed 0.018
+AttackStart 0
+AttackIsLin 1
+DecaySpeed 0.003
+DecayStyle 2
+SustainLevel 0.88
+ReleaseSpeed 0.992
+ReleaseIsLin 0
+OscWave 2
+
+LPUsing 1
+//LPFreqMax 2530
+LPFreqMax 1900
+LPFreqNote 4.2
+LPResonance 0.5
+VolBoost 1.29
+
+//ModAutoDepth 0.011
+//ModAutoDelay 0.8
+
+MultiNote1 1.002

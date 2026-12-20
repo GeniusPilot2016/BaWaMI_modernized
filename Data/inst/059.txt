@@ -1,0 +1,20 @@
+//Muted Trumpet
+AttackSpeed 0.04
+AttackStart 0.12
+AttackIsLin 1
+DecaySpeed 0.991
+DecayStyle 0
+SustainLevel 0.42
+ReleaseSpeed 0.93
+ReleaseIsLin 0
+OscWave 2
+
+LPUsing 1
+LPFreqNote 0.5
+LPFreqMax 1450
+LPResonance 2.4
+
+VolBoost 1.5
+//Distortion to roughen most of the note
+DistLevel 0.96
+DistAfterVol 1.0

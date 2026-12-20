@@ -1,0 +1,1 @@
+Can't log to text file

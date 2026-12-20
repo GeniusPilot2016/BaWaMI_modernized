@@ -1,0 +1,25 @@
+//[GS] Rock Rhythm Guitar
+//(Power chords, based on Rock Rhythm Guitar 2)
+
+AttackSpeed 0.05
+AttackStart 0.5
+AttackIsLin 1
+DecaySpeed 0.004
+DecayStyle 2
+SustainLevel 0.05
+ReleaseSpeed 0.96
+ReleaseIsLin 0
+OscWave 3
+
+LPUsing 1
+LPFreqMax 0
+LPFreqMin 0
+LPFreqNote 2
+LPResonance 3
+VolBoost 1.8
+
+DistLevel 0.973
+DistAfterVol 1.39
+
+MultiNote1 1.5
+MultiVol1 0.8

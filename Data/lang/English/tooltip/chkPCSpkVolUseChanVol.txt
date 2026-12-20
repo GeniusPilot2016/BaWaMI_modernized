@@ -1,0 +1,3 @@
+Prevents notes from playing if the MIDI channel's volume is too low. The idea is to avoid insignificant notes from cluttering up the PC speaker's sound. However, depending on the MIDI, it could end up completely silencing important channels.
+
+Default: Disabled

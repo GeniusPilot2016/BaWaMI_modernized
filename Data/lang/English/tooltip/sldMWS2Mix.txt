@@ -1,0 +1,1 @@
+Morphs between the two shapes. At the left, the waveform will be shape #1. At the right, the waveform will be shape #2. Between these positions, the waveform will be a mix of the shapes.

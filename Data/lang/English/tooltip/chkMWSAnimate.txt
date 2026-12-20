@@ -1,0 +1,1 @@
+Tick this to scroll the above preview to the left. This allows you to easily see how the waveform loops back to its start position.

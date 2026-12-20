@@ -1,0 +1,20 @@
+//[GS] Footsteps
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.027
+DecayStyle 1
+SustainLevel 0
+ReleaseSpeed 0.027
+ReleaseIsLin 1
+OscWave 5
+
+LPUsing 1
+LPFreqMax 1600
+LPFreqMin 2900
+LPEnvLink 1
+LPFreqNote 2.5
+LPResonance 0.5
+
+NoiseBaseFreq 1000
+VolBoost 2.5

@@ -1,0 +1,3 @@
+This info will be shown in a separate 'Internal' window.
+
+NOTE: This can use a lot of CPU time. Therefore, it is almost certain to worsen the sound. (Can also cause glitchiness with 'Instrument' drop-down menus.) For the best sound, this should be kept to 'None', but it's here for curious people (like myself).

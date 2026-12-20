@@ -1,0 +1,17 @@
+//Clarinet
+AttackSpeed 0.07
+AttackStart 0
+AttackIsLin 1
+DecaySpeed 0.985
+DecayStyle 0
+SustainLevel 1
+ReleaseSpeed 0.94
+ReleaseIsLin 0
+OscWave 1
+LPUsing 1
+LPFreqMax 2160
+LPResonance 1.2
+VolBoost 1.4
+
+ModToFreq 1
+ModToVol 0.3

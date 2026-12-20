@@ -1,0 +1,21 @@
+//Synth Brass 2
+
+//AttackSpeed 0.02
+//AttackStart 0.1
+//AttackIsLin 1
+AttackSpeed 1.032
+AttackStart 0.165
+AttackIsLin 0
+
+DecaySpeed 0.9975
+DecayStyle 0
+SustainLevel 0.68
+ReleaseSpeed 0.975
+ReleaseIsLin 0
+OscWave 2
+LPUsing 1
+LPEnvLink 1
+LPFreqMax 6200
+LPFreqMin 200
+LPResonance 1
+VolBoost 2.1

@@ -1,0 +1,3 @@
+//Gated Snare
+//Play as Snare 2
+REMAP 040

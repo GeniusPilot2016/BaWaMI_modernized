@@ -1,0 +1,19 @@
+//[GS] Modular Bass (based on Synth Bass 2)
+AttackSpeed 1
+AttackStart 1
+AttackIsLin 1
+DecaySpeed 0.992
+DecayStyle 0
+SustainLevel 0.44
+ReleaseSpeed 0.96
+ReleaseIsLin 0
+OscWave 3
+LPUsing 1
+LPFreqNote 4.5
+LPFreqMax 550
+LPFreqMin 0
+LPResonance 0.98
+LPEnvLink 1
+LPVelRatio 0.8
+LPVelCurve 0.0
+VolBoost 6.73

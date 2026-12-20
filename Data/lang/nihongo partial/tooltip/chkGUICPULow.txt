@@ -1,0 +1,1 @@
+If CPU usage by the sound thread (FMOD) reaches 100%, sound is extremely likely to stutter. In this case, a warning can be shown at the top-right of the main window (it will disappear after 10 seconds).
