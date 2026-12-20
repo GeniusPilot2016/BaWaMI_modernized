@@ -408,7 +408,7 @@ public sealed class Synth : ISampleProvider
             double firstHz=0,nextHz=0;int firstSlot=-1,nextSlot=-1;
             foreach(var v in voices.OrderBy(v=>v.Slot)){
                 if(v.Drum||(options.SpeakerEnvelope?v.Env:1)*(options.SpeakerVolume?Volume(v.Channel)/127.0:1)*(options.SpeakerExpression?Expression(v.Channel)/127.0:1)<cutoff)continue;
-                var hz=PitMath.Fold(Freq(v,false),minimum);
+                var hz=PitMath.Fold(Freq(v,false) * 2,minimum);
                 int divisor=PitMath.Divisor(hz);if(divisor==0||!seen.Add(divisor))continue;
                 if(firstSlot<0){firstSlot=v.Slot;firstHz=hz;}
                 if(nextSlot<0&&v.Slot>lastSpeakerSlot){nextSlot=v.Slot;nextHz=hz;}
