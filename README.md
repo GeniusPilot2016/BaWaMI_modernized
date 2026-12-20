@@ -11,7 +11,7 @@
 
 ## About
 
-**BaWaMI Modernized** is an independent, modern reimplementation of [BaWaMI (Basic Waveform MIDI Software Synthesizer)](https://github.com/GeniusPilot2016/BaWaMI_modernized), originally created by **Robbi-985**, also known as **SomethingUnreal**.
+**BaWaMI Modernized** is an independent, modern reimplementation of BaWaMI (Basic Waveform MIDI Software Synthesizer), originally created by **Robbi-985**, also known as **SomethingUnreal**.
 
 The goal of this project is to bring the original BaWaMI experience to modern Windows systems while preserving its distinctive interface, recognizable visual identity, and MIDI synthesizer functionality.
 
