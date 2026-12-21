@@ -7,7 +7,7 @@ var defaults=new AppSettings();
 Expect(defaults.Gain==.88&&defaults.Loop&&defaults.Engine.Detune==.04&&defaults.Engine.Polyphony==24&&
        defaults.Engine.Stereo==1&&!defaults.Engine.Mix8Bit&&!defaults.Engine.Glitches&&!defaults.Engine.RetroPercussion&&
        defaults.Engine.Filters&&defaults.Engine.Effects&&defaults.Fps==30,"Rev134 factory defaults");
-var synth=new Synth{Loop=false};
+var synth=new Synth{Loop=false,Options=new EngineOptions{Effects=false}};
 var events=new List<MidiMessage>();
 for(int i=0;i<16;i++)events.Add(new(0,0xb0+i,64,127));
 for(int i=0;i<3200;i++)events.Add(new(0,0x90+(i%16),36+(i%60),100));
@@ -86,3 +86,89 @@ lcd.Handle([0x41,16,0x45,0x12,16,1,0,..dots,0],10);
 Expect(lcd.View(11).Item2 is { } bits&&bits[0,0]&&bits[15,15]&&!bits[1,0],"LCD corners");
 Expect(lcd.View(13).Item2==null&&lcd.View(13).Item1.Length==16,"Independent LCD expiry");
 Console.WriteLine("Rev134 parameter, tuning and display checks passed.");
+
+// Speaker percussion tables are prepared asynchronously so hardware-output
+// startup never builds their reference waveforms on the UI thread.
+var speakerPreparation=SpeakerPercussion.PrepareAsync();
+speakerPreparation.GetAwaiter().GetResult();
+Expect(SpeakerPercussion.Track(35,false).Length>0&&SpeakerPercussion.Track(35,true).Length>0,"Both speaker percussion banks prepared");
+
+// Sound-card percussion must remain audible at the standard master gain,
+// including the narrow resonant snare filters and fast-decaying hats.
+static float[] DrumRender(int note,int velocity=100,int volume=127,int expression=127,
+    int pan=64,bool retro=false,bool filters=true,bool mix8=false)
+{
+    var drums=new Synth{Gain=.88,Options=new EngineOptions{
+        Effects=false,RetroPercussion=retro,Filters=filters,Mix8Bit=mix8
+    }};
+    drums.Live(0xb9,7,volume);
+    drums.Live(0xb9,11,expression);
+    drums.Live(0xb9,10,pan);
+    drums.Live(0x99,note,velocity);
+    var samples=new float[Synth.Rate/5]; // 100 ms of stereo output.
+    drums.Read(samples,0,samples.Length);
+    return samples;
+}
+static double Rms(float[] samples)=>Math.Sqrt(samples.Average(x=>(double)x*x));
+static double Peak(float[] samples)=>samples.Max(x=>Math.Abs(x));
+foreach(bool retro in new[]{false,true})
+foreach(bool filters in new[]{false,true})
+foreach(int key in new[]{35,36,38,39,40,41,42,43,44,45,46,47,48,49,50,51,53,55,57,59,67,68,69,70,80,81,82}){
+    var samples=DrumRender(key,retro:retro,filters:filters);
+    Expect(samples.All(float.IsFinite),$"Finite percussion {key}");
+    Expect(Peak(samples)>.065&&Rms(samples)>.012,$"Audible percussion {key}, retro={retro}, filters={filters}");
+}
+var fullHit=DrumRender(38);
+Expect(DrumRender(35,filters:true).SequenceEqual(DrumRender(35,filters:false)),"Kick sweep is not filtered");
+Expect(Rms(DrumRender(38,velocity:50))<Rms(fullHit)*.6,"Drum velocity");
+Expect(Rms(DrumRender(38,volume:64))<Rms(fullHit)*.6,"Drum channel volume");
+Expect(Rms(DrumRender(38,expression:64))<Rms(fullHit)*.6,"Drum channel expression");
+Expect(Peak(DrumRender(38,volume:0))==0,"Drum volume zero");
+Expect(Peak(DrumRender(38,expression:0))==0,"Drum expression zero");
+var leftHit=DrumRender(38,pan:0);
+Expect(leftHit.Where((_,i)=>i%2==1).All(x=>x==0),"Drum hard-left pan");
+Expect(Peak(DrumRender(42,mix8:true))>.065,"Audible 8-bit hi-hat");
+Console.WriteLine("Sound-card percussion levels checked.");
+
+// Channel 10 defaults to percussion, but manual and explicit part-mode
+// changes are supported. Bank/program initialization alone leaves drums on.
+var selectableDrums=new Synth{Options=new EngineOptions{Effects=false}};
+Expect(selectableDrums.Snapshot(false)[9].Drum,"Channel 10 starts as percussion");
+selectableDrums.Live(0xb9,0,0);
+selectableDrums.Live(0xb9,32,0);
+selectableDrums.Live(0xc9,0,0);
+Expect(selectableDrums.Snapshot(false)[9].Drum,"Ordinary bank/program setup preserves default percussion");
+selectableDrums.SetOverride(9,new ChannelOverride(Program:1,Drum:false,Volume:100));
+Expect(!selectableDrums.Snapshot(false)[9].Drum&&selectableDrums.Snapshot(false)[9].Volume==100,"Channel 10 can become melodic");
+selectableDrums.Live(0x99,60,100);
+Expect(selectableDrums.VoiceUsage().Held>0&&selectableDrums.VoiceUsage().Percussion==0,"Channel 10 allocates tone in melodic mode");
+selectableDrums.SetOverride(9,new ChannelOverride(Drum:true));
+Expect(selectableDrums.ActiveCount==0,"Mode change clears previous tone voices");
+selectableDrums.Live(0x99,36,100);
+Expect(selectableDrums.VoiceUsage().Percussion>0,"Channel 10 allocates drums after switching back");
+var chokeDrums=new Synth{Options=new EngineOptions{Effects=false}};
+chokeDrums.Live(0x99,38,100);chokeDrums.Live(0x99,40,100);
+Expect(chokeDrums.ActiveCount==1,"Snare variants share a choke group");
+chokeDrums.Live(0x99,49,100);chokeDrums.Live(0x99,57,100);
+Expect(chokeDrums.ActiveCount==2,"Crash variants share a choke group");
+var drumBuffer=new float[2048];
+selectableDrums.Read(drumBuffer,0,drumBuffer.Length);
+Expect(Peak(drumBuffer)>.065,"Channel 10 sound-card output");
+selectableDrums.Stop();
+selectableDrums.ClearOverrides();
+selectableDrums.Live(0x99,36,100);
+var speakerHit=selectableDrums.SpeakerStep(44,130.8,.1);
+Expect(speakerHit.Frequency>0&&speakerHit.Count==-1,"Channel 10 PC speaker percussion");
+selectableDrums.LiveSystem([0x41,16,0x42,0x12,0x40,0x10,0x15,0,0]);
+Expect(!selectableDrums.Snapshot(false)[9].Drum,"Explicit GS tone mode");
+selectableDrums.LiveSystem([0x43,16,0x4c,8,9,7,1]);
+Expect(selectableDrums.Snapshot(false)[9].Drum,"Explicit XG drum mode");
+selectableDrums.LiveSystem([0x43,16,0x4c,8,9,7,0]);
+Expect(!selectableDrums.Snapshot(false)[9].Drum,"Explicit XG tone mode");
+selectableDrums.LiveSystem([0x7e,127,9,1]);
+Expect(selectableDrums.Snapshot(false)[9].Drum,"Reset restores channel 10 default");
+selectableDrums.SetOverride(0,new ChannelOverride(Drum:true));
+Expect(selectableDrums.Snapshot(false)[0].Drum,"Other channels can enable percussion");
+selectableDrums.SetOverride(0,new ChannelOverride(Drum:false));
+Expect(!selectableDrums.Snapshot(false)[0].Drum&&selectableDrums.Snapshot(false)[9].Drum,"Channel modes remain independent");
+Console.WriteLine("Selectable channel 10 percussion checked.");

@@ -14,12 +14,14 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+using Bawami.Engine;
+using Microsoft.Win32;
+using NAudio.Wave;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
-using NAudio.Wave;
-using Microsoft.Win32;
-using Bawami.Engine;
+using System.Windows.Interop;
 namespace Bawami;
 public sealed class ExportWindow:Window
 {
@@ -48,6 +50,30 @@ public sealed class ExportWindow:Window
         var buttons=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};start=new Button{Content="Export WAV",IsDefault=true};cancel=new Button{Content="Close"};buttons.Children.Add(start);buttons.Children.Add(cancel);panel.Children.Add(buttons);
         start.Click+=async(_,_)=>await Run();cancel.Click+=(_,_)=>{if(cancellation!=null)cancellation.Cancel();else Close();};
         Closing+=(_,e)=>{if(cancellation!=null){cancellation.Cancel();e.Cancel=true;}};
+    }
+
+    private const int DwmwaBorderColor = 34;
+    private const int DwmwaCaptionColor = 35;
+    private const int DwmwaTextColor = 36;
+    [DllImport("dwmapi.dll", PreserveSig = true)]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        ApplyNativeWindowColors();
+    }
+
+    private void ApplyNativeWindowColors()
+    {
+        var handle = new WindowInteropHelper(this).Handle;
+        // COLORREF is 0x00BBGGRR. Keep the navy chrome but make its title
+        // readable. On older Windows the unsupported color attributes are
+        // ignored and the OS draws its normal native caption.
+        int black = 0x00000000;
+        int white = 0x00FFFFFF;
+        DwmSetWindowAttribute(handle, DwmwaBorderColor, ref black, sizeof(int));
+        DwmSetWindowAttribute(handle, DwmwaCaptionColor, ref black, sizeof(int));
+        DwmSetWindowAttribute(handle, DwmwaTextColor, ref white, sizeof(int));
     }
     async Task Run()
     {

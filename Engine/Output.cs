@@ -60,7 +60,6 @@ public sealed class Output : IDisposable
     }
     public void Hardware(Synth synth,int sliceMs,double min,double cutoff,Action<Exception> failed,int cycleMs=0,int minCycles=1,(int Interval,int Seconds,int Silence)? dump=null)
     {
-        _=SpeakerPercussion.Track(35,false); // Prepare both banks before timing starts.
         Stop();var c=new CancellationTokenSource();cancel=c;
         var started=new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         thread=new Thread(()=>{
@@ -70,6 +69,10 @@ public sealed class Output : IDisposable
                     new PitDumpRecorder(Path.Combine(AppContext.BaseDirectory,"pitdump.bin"),d.Interval,d.Seconds,d.Silence):
                     PitDumpRecorder.FromEnvironment();
                 started.TrySetResult(true);
+                var percussion=SpeakerPercussion.PrepareAsync();
+                while(!percussion.IsCompleted&&!c.IsCancellationRequested)c.Token.WaitHandle.WaitOne(10);
+                c.Token.ThrowIfCancellationRequested();
+                percussion.GetAwaiter().GetResult();
                 var clock=Stopwatch.StartNew();long last=clock.ElapsedTicks;double remainder=0;
                 long next=last,rotate=last;int previousCount=0;
                 while(!c.IsCancellationRequested){
@@ -88,7 +91,8 @@ public sealed class Output : IDisposable
                     if(count<=0){rotate=now;continue;}
                     double actual=cycleMs>0&&count>1?Math.Max(sliceMs,cycleMs/(double)count):sliceMs;if(hz>0)actual=Math.Max(actual,minCycles*1000.0/hz);rotate=now+(long)(actual/1000.0*Stopwatch.Frequency);
                 }
-            }catch(Exception e){if(!started.TrySetException(e))failed(e);}
+            }catch(OperationCanceledException) when(c.IsCancellationRequested){}
+            catch(Exception e){if(!started.TrySetException(e))failed(e);}
             finally{if(timed)timeEndPeriod(1);}
         }){IsBackground=true,Name="Physical PC speaker",Priority=ThreadPriority.AboveNormal};
         thread.Start();

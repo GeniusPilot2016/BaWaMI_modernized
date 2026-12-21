@@ -8,6 +8,8 @@ public record ChannelView(int Number,string Instrument,int Volume,int Pan,int Ac
 public sealed partial class Synth : ISampleProvider
 {
     public const int Rate=44100;
+    // MIDI channels are zero-indexed internally. Channel 10 defaults to drums.
+    internal const int PercussionChannel=9;
     public event Action<MidiMessage>? MessagePlayed;
     public event Action? PlaybackEnded;
     readonly object sync=new();
@@ -103,13 +105,20 @@ public sealed partial class Synth : ISampleProvider
     EngineOptions options=new();
     readonly float[,] channelScope=new float[16,128];
     readonly double[] drumLeft=new double[16],drumRight=new double[16];
+    readonly double[] percussionGain=new double[16];
+    // The drum generator already has its own envelope and strike level.
+    // A separate mix gain keeps filtered noise audible beside pitched voices.
+    const double ToneMixGain=.18, PercussionMixGain=.50;
     uint drumSeed=134;
     readonly double[] toneRight=new double[16],channelMix=new double[16],distortionLevels=new double[16],distortionAfter=new double[16];
     readonly double[] expressionGain=new double[16],volumeGain=new double[16],leftPan=new double[16],rightPan=new double[16],reverbGain=new double[16],chorusGain=new double[16];
     int chorusDelay;
     void UpdateChannelMix(){
         for(int ch=0;ch<16;ch++){
-            expressionGain[ch]=Expression(ch)/127.0;volumeGain[ch]=Volume(ch)/127.0*.18;
+            expressionGain[ch]=Expression(ch)/127.0;
+            double volume=Volume(ch)/127.0;
+            volumeGain[ch]=volume*ToneMixGain;
+            percussionGain[ch]=volume*PercussionMixGain;
             double pan=Math.Clamp(.5+(Pan(ch)/127.0-.5)*options.Stereo,0,1);
             leftPan[ch]=Math.Sqrt(1-pan);rightPan[ch]=Math.Sqrt(pan);
             reverbGain[ch]=(overrides[ch].Reverb??channels[ch].Reverb)/127.0;
@@ -123,8 +132,24 @@ public sealed partial class Synth : ISampleProvider
     long lastEffectFrame=-1000000;
     public EngineOptions Options {get {lock(sync)return options;} set {lock(sync)options=value;}}
     public ChannelOverride[] Overrides(){lock(sync)return overrides.ToArray();}
-    public void SetOverride(int ch,ChannelOverride value){lock(sync){if(overrides[ch].Drum!=value.Drum)voices.RemoveAll(v=>v.Channel==ch);overrides[ch]=value;}}
-    public void ClearOverrides(){lock(sync)overrides=Enumerable.Range(0,16).Select(_=>new ChannelOverride()).ToArray();}
+    public void SetOverride(int ch,ChannelOverride value)
+    {
+        lock(sync){
+            bool wasDrum=Drum(ch);
+            overrides[ch]=value;
+            if(wasDrum!=Drum(ch))voices.RemoveAll(v=>v.Channel==ch);
+        }
+    }
+    public void ClearOverrides()
+    {
+        lock(sync){
+            for(int ch=0;ch<16;ch++){
+                bool wasDrum=Drum(ch);
+                overrides[ch]=new ChannelOverride();
+                if(wasDrum!=Drum(ch))voices.RemoveAll(v=>v.Channel==ch);
+            }
+        }
+    }
     public void ClearMute(){lock(sync)foreach(var c in channels)c.Muted=false;}
     public InstrumentChoice[] Instruments(){lock(sync)return presets.Choices().ToArray();}
     public void ReloadPresets(){var loaded=new Presets();lock(sync){voices.Clear();presets=loaded;}}
@@ -150,7 +175,10 @@ public sealed partial class Synth : ISampleProvider
     readonly bool[] receiveDrumOff=new bool[128];
     bool Drum(int i){
         var c=channels[i];
-        return overrides[i].Drum??c.Rhythm??(c.BankSelected?c.Msb==127&&(c.Lsb is 0 or 64):i==9);
+        // Explicit user overrides and GS/XG part modes take precedence.
+        // Ordinary bank/program setup must not accidentally disable GM drums.
+        return overrides[i].Drum??c.Rhythm??(i==PercussionChannel||
+            (c.BankSelected&&c.Msb==127&&(c.Lsb is 0 or 64)));
     }
     // Fast path: individual effective values avoid allocating a Channel in the audio callback.
     int Volume(int i)=>overrides[i].Volume??channels[i].Volume;
@@ -265,7 +293,11 @@ public sealed partial class Synth : ISampleProvider
         if(cc==10&&value==0){c.RandomPan=true;c.Pan=64;}
         else if(cc>=0)Apply(0xb0|ch,cc,value);
         else if(!gs&&id==3)c.Program=value;
-        else if(id==(gs?0x15:7)&&value<=(gs?2:3))c.Rhythm=value!=0;
+        else if(id==(gs?0x15:7)&&value<=(gs?2:3)){
+            bool wasDrum=Drum(ch);
+            c.Rhythm=value!=0;
+            if(wasDrum!=Drum(ch))voices.RemoveAll(v=>v.Channel==ch);
+        }
         else if(id==(gs?0x13:5)&&value<=1)Apply(0xb0|ch,value==0?126:127,0);
     }
     void SystemMessage(byte[] bytes)
@@ -592,7 +624,7 @@ public sealed partial class Synth : ISampleProvider
             }
             // Expression is before distortion, volume after it, as in Rev134.
             sample*=volumeGain[ch];
-            dl*=volumeGain[ch];dr*=volumeGain[ch];
+            dl*=percussionGain[ch];dr*=percussionGain[ch];
             channelMix[ch]=sample+(dl+dr)*.7071067811865476;
             double sl=(split?sample:sample*leftPan[ch])+dl;
             double sr=(split?other*volumeGain[ch]:sample*rightPan[ch])+dr;
@@ -647,7 +679,7 @@ public sealed partial class Synth : ISampleProvider
         }
     }
     static int ChokeGroup(int key)=>key switch{
-        42 or 44 or 46=>42,80 or 81=>80,38 or 40 or 49 or 57=>key,_=>-1
+        38 or 40=>38,42 or 44 or 46=>42,49 or 57=>49,80 or 81=>80,_=>-1
     };
     internal int SpeakerSlot {get;private set;}=-1;
     int lastDrumSlot=-1;

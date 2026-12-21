@@ -1,10 +1,11 @@
+using Bawami.Engine;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
-
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
-using Bawami.Engine;
 namespace Bawami;
 
 // Compact black, fixed-column diagnostic windows matching the Rev134 internal monitors.
@@ -26,6 +27,30 @@ public sealed class MonitorWindow:Window
             }))board.InvalidateVisual();
         }
         Refresh();timer.Tick+=(_,_)=>Refresh();timer.Start(); Closed+=(_,_)=>timer.Stop();
+    }
+
+    private const int DwmwaBorderColor = 34;
+    private const int DwmwaCaptionColor = 35;
+    private const int DwmwaTextColor = 36;
+    [DllImport("dwmapi.dll", PreserveSig = true)]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        ApplyNativeWindowColors();
+    }
+
+    private void ApplyNativeWindowColors()
+    {
+        var handle = new WindowInteropHelper(this).Handle;
+        // COLORREF is 0x00BBGGRR. Keep the navy chrome but make its title
+        // readable. On older Windows the unsupported color attributes are
+        // ignored and the OS draws its normal native caption.
+        int black = 0x00000000;
+        int white = 0x00FFFFFF;
+        DwmSetWindowAttribute(handle, DwmwaBorderColor, ref black, sizeof(int));
+        DwmSetWindowAttribute(handle, DwmwaCaptionColor, ref black, sizeof(int));
+        DwmSetWindowAttribute(handle, DwmwaTextColor, ref white, sizeof(int));
     }
 }
 sealed class MonitorBoard:FrameworkElement
@@ -103,6 +128,7 @@ sealed class MonitorBoard:FrameworkElement
             }
         }
         T(dc,1145,619,"System mode:",14,Grey); T(dc,1235,619,"◆",15,Brushes.DeepSkyBlue); dc.Pop();
+        
     }
     static string Note(int n){string[] names={"C","C#","D","D#","E","F","F#","G","G#","A","A#","B"};return names[Math.Clamp(n,0,127)%12]+(n/12-1);}
     static void T(DrawingContext d,double x,double y,string s,double size,Brush b,bool bold=false){var ft=new FormattedText(s,CultureInfo.InvariantCulture,FlowDirection.LeftToRight,new Typeface(new FontFamily("Consolas"),FontStyles.Normal,bold?FontWeights.Bold:FontWeights.Normal,FontStretches.Normal),size*.78,b,1.0);d.DrawText(ft,new Point(x,y));}
@@ -154,6 +180,29 @@ public sealed class MessagesWindow:Window
           board.Colour=col.IsChecked==true;board.InvalidateVisual();
       };
       timer.Start();Closed+=(_,_)=>{timer.Stop();StopLog();};
+    }
+    private const int DwmwaBorderColor = 34;
+    private const int DwmwaCaptionColor = 35;
+    private const int DwmwaTextColor = 36;
+    [DllImport("dwmapi.dll", PreserveSig = true)]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        ApplyNativeWindowColors();
+    }
+
+    private void ApplyNativeWindowColors()
+    {
+        var handle = new WindowInteropHelper(this).Handle;
+        // COLORREF is 0x00BBGGRR. Keep the navy chrome but make its title
+        // readable. On older Windows the unsupported color attributes are
+        // ignored and the OS draws its normal native caption.
+        int black = 0x00000000;
+        int white = 0x00FFFFFF;
+        DwmSetWindowAttribute(handle, DwmwaBorderColor, ref black, sizeof(int));
+        DwmSetWindowAttribute(handle, DwmwaCaptionColor, ref black, sizeof(int));
+        DwmSetWindowAttribute(handle, DwmwaTextColor, ref white, sizeof(int));
     }
 }
 sealed class MessageBoard:FrameworkElement

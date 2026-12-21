@@ -6,9 +6,14 @@ namespace Bawami.Engine;
 internal static class SpeakerPercussion
 {
     internal readonly record struct Pulse(double Hz,double Envelope,bool Gate=true);
-    static readonly Pulse[][] normal=Build(false),retro=Build(true);
-    internal static Pulse[] Track(int note,bool useRetro)=>
-        (useRetro?retro:normal)[note];
+    static readonly Lazy<Task<(Pulse[][] Normal,Pulse[][] Retro)>> banks=new(
+        ()=>Task.Run(()=> (Build(false),Build(true))),LazyThreadSafetyMode.ExecutionAndPublication);
+    internal static Task<(Pulse[][] Normal,Pulse[][] Retro)> PrepareAsync()=>banks.Value;
+    internal static Pulse[] Track(int note,bool useRetro)
+    {
+        var prepared=PrepareAsync().GetAwaiter().GetResult();
+        return (useRetro?prepared.Retro:prepared.Normal)[note];
+    }
 
     static Pulse[][] Build(bool old)
     {

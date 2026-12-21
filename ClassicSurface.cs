@@ -44,6 +44,7 @@ public sealed class ClassicSurface:FrameworkElement
     public double Progress {get;set;}
     static readonly Brush Yellow=Brushes.Yellow, Red=new SolidColorBrush(Color.FromRgb(220,0,0)), Blue=Brushes.Blue, LightBlue=new SolidColorBrush(Color.FromRgb(64,127,255)), Cyan=Brushes.Cyan, Locked=Brushes.Lime, Navy=new SolidColorBrush(Color.FromRgb(0,0,85)), Green=new SolidColorBrush(Color.FromRgb(0,192,0));
     static readonly Pen Frame=new(Yellow,1);
+    static readonly Pen MutedCross=new(Brushes.Red,1);
     static readonly Brush InstrumentCyan=new SolidColorBrush(Color.FromRgb(112,255,255)), ReleaseOrange=new SolidColorBrush(Color.FromRgb(255,128,0)), PercussionOrange=new SolidColorBrush(Color.FromRgb(255,192,32));
     static readonly Typeface Font=new(new FontFamily(new Uri(Path.Combine(AppContext.BaseDirectory,"Data","fonts")+Path.DirectorySeparatorChar),"./#mikachan-puchi"),FontStyles.Normal,FontWeights.Normal,FontStretches.Normal);
     static readonly Typeface ControlFont=new("Microsoft Sans Serif");
@@ -194,8 +195,15 @@ public sealed class ClassicSurface:FrameworkElement
         if(Math.Abs(c.BendSemitones)>.05)Text(dc,$"{c.BendSemitones:+0.0;-0.0}",x+1,y+15,w-3,9,Cyan,TextAlignment.Center);
         var bottom=y+r.Height-1;var hh=r.Height-48;
         void VBar(double bx,double bw,double v,Brush brush){var height=Math.Clamp(v,0,1)*hh;Rect(dc,bx,bottom-height,bw,height,brush);}
-        if(c.Muted){dc.DrawLine(new Pen(Red,1.6),new Point(x+1,y+48),new Point(x+w-1,bottom));dc.DrawLine(new Pen(Red,1.6),new Point(x+w-1,y+48),new Point(x+1,bottom));}
-        else if(Mode==2&&!Hardware&&c.Waveform.Length>1){
+        if(c.Muted){
+            // Rev134 replaces the entire lower meter with a red X. Leave the
+            // instrument name, modulation, pitch and pan displays intact.
+            // Return before drawing any of the blue controller bars.
+            dc.DrawLine(MutedCross,new Point(x+1.5,y+48.5),new Point(x+w-1.5,bottom-.5));
+            dc.DrawLine(MutedCross,new Point(x+w-1.5,y+48.5),new Point(x+1.5,bottom-.5));
+            return;
+        }
+        if(Mode==2&&!Hardware&&c.Waveform.Length>1){
             int offset=0;if(Stabilize){for(int k=1;k<c.Waveform.Length;k++)if(c.Waveform[k-1]<=0&&c.Waveform[k]>0){offset=k;break;}}var geo=new StreamGeometry();using(var g=geo.Open()){g.BeginFigure(new Point(x+10+c.Waveform[offset]*9,y+50),false,false);for(int j=1;j<c.Waveform.Length;j++)g.LineTo(new Point(x+10+Math.Clamp(c.Waveform[(j+offset)%c.Waveform.Length],-1,1)*9,y+50+hh*j/(c.Waveform.Length-1)),true,false);}dc.DrawGeometry(null,new Pen(Yellow,1),geo);
         }else if(Mode==1&&c.NoteLevels.Length>0){double bw=21.0/c.NoteLevels.Length;for(int j=0;j<c.NoteLevels.Length;j++){double h=hh*Math.Clamp(c.NoteLevels[j],0,1);if(h>0)Rect(dc,x+1+j*bw,bottom-h,Math.Max(1,bw-1),h,Red,Frame);}}
         else VBar(x+2,18,c.Level,Red);
