@@ -697,6 +697,7 @@ public sealed partial class Synth : ISampleProvider
     long drumUntil;
     double speakerNoiseProbability;
     readonly Voice?[] drumSlots=new Voice?[256];
+    readonly Voice?[] drumSlots=new Voice?[256];
     readonly HashSet<int> speakerDivisors=new();
     readonly Voice?[] speakerSlots=new Voice?[256];
     public (double Frequency,int Count) SpeakerStep(int frames,double minimum,double cutoff,bool advance=true)
