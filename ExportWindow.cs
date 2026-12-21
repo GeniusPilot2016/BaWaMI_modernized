@@ -54,29 +54,13 @@ public sealed class ExportWindow:Window
         string path;try{path=Path.GetFullPath(destination.Text);}catch(Exception e){info.Text=e.Message;return;}
         if(File.Exists(path)&&MessageBox.Show(this,"Replace the existing WAV file?","WAV export",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
         var outChannels=channels.SelectedIndex==0?2:1;bool floating=depth.SelectedIndex==1;
-        var opts=source.Options with{Polyphony=128,SectionLoop=false,GlobalLoop=false};var locks=source.Overrides();var current=source.Snapshot();var useLocks=overrides.IsChecked==true;var useMute=mutes.IsChecked==true;var speed=tempo.IsChecked==true?source.Speed:1.0;var gain=source.Gain;double tail=release.Value;
+        var useLocks=overrides.IsChecked==true;var useMute=mutes.IsChecked==true;var speed=tempo.IsChecked==true?source.Speed:1.0;double tail=release.Value;
         var cts=new CancellationTokenSource();cancellation=cts;start.IsEnabled=false;cancel.Content="Cancel";progress.Value=0;
-        string tmp=path+".partial-"+Guid.NewGuid().ToString("N");
         try{
             var report=new Progress<double>(p=>{progress.Value=p;info.Text=$"Rendering… {p:F1}%";});
-            await Task.Run(()=>{
-                var synth=new Synth{Options=opts,Gain=gain,Speed=speed,Loop=false};synth.Load(song);
-                for(int i=0;i<16;i++){if(useLocks)synth.SetOverride(i,locks[i]);if(useMute&&current[i].Muted)synth.Mute(i,true);}synth.Play();
-                long remaining=(long)Math.Ceiling((song.Duration/speed+tail)*Synth.Rate);long total=remaining;
-                long bytes=remaining*outChannels*(floating?4:2);if(bytes>uint.MaxValue-128)throw new InvalidOperationException("WAV would exceed the RIFF size limit.");
-                var format=floating?WaveFormat.CreateIeeeFloatWaveFormat(Synth.Rate,outChannels):new WaveFormat(Synth.Rate,16,outChannels);
-                using(var writer=new WaveFileWriter(tmp,format)){
-                    var buffer=new float[2048];var pcm=new byte[2048*4];long blocks=0;
-                    while(remaining>0){cts.Token.ThrowIfCancellationRequested();int frames=(int)Math.Min(1024,remaining);synth.Read(buffer,0,frames*2);int off=0;
-                        void Write(float sample){if(floating){var b=BitConverter.GetBytes(sample);Buffer.BlockCopy(b,0,pcm,off,4);off+=4;}else{short v=(short)Math.Clamp(Math.Round(sample*32767),short.MinValue,short.MaxValue);pcm[off++]=(byte)v;pcm[off++]=(byte)(v>>8);}}
-                        for(int i=0;i<frames;i++){if(outChannels==1)Write((buffer[i*2]+buffer[i*2+1])/2);else{Write(buffer[i*2]);Write(buffer[i*2+1]);}}
-                        writer.Write(pcm,0,off);remaining-=frames;if(++blocks%16==0) ((IProgress<double>)report).Report((total-remaining)*100.0/Math.Max(1,total));
-                    }
-                }
-                cts.Token.ThrowIfCancellationRequested();File.Move(tmp,path,true);
-            });
+            await AudioExport.Render(song,source,path,null,report,cts.Token,outChannels,floating,useLocks,useMute,speed,tail);
             progress.Value=100;info.Text="WAV exported: "+path;
-        }catch(OperationCanceledException){info.Text="Export cancelled; destination left unchanged.";}catch(Exception e){info.Text=e.Message;}
-        finally{if(File.Exists(tmp))try{File.Delete(tmp);}catch{} cancellation=null;cts.Dispose();start.IsEnabled=true;cancel.Content="Close";}
+        }catch(OperationCanceledException){info.Text="Export cancelled. Destination left unchanged.";}catch(Exception e){info.Text=e.Message;}
+        finally{cancellation=null;cts.Dispose();start.IsEnabled=true;cancel.Content="Close";}
     }
 }

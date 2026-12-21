@@ -20,6 +20,7 @@ using Bawami.Engine;
 namespace Bawami;
 public sealed record AppSettings
 {
+    public MotorConfig Motors {get;set;}=new();
     public int Backend {get;set;}
     public string SoundDevice {get;set;}="Default sound device";
     public string InputDevice {get;set;}="Disabled";
@@ -55,4 +56,31 @@ public sealed record AppSettings
     static string FilePath=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"BaWaMI-WPF","settings.rev134.json");
     public static AppSettings Load(){try{var s=JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath))??new();if(s.ChannelMap==null||s.ChannelMap.Length!=16)s.ChannelMap=Enumerable.Range(0,16).ToArray();s.Minimum=PitMath.CanonicalMinimum(s.Minimum);return s;}catch{return new();}}
     public void Save(){Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);File.WriteAllText(FilePath,JsonSerializer.Serialize(this,new JsonSerializerOptions{WriteIndented=true}));}
+}
+
+public sealed record MotorCalibration(int Low=90,int High=480,int LowHz=219,int HighHz=1364)
+{
+    public bool Valid=>Low>=0&&Low<High&&High<=511&&LowHz>0&&LowHz<HighHz&&HighHz<=20000;
+    public int Frequency(int speed)=>speed==0||!Valid?0:(int)Math.Round(LowHz+(speed-Low)*(HighHz-LowHz)/(double)(High-Low));
+    public int Speed(double hz){
+        if(!Valid||hz<=0||!double.IsFinite(hz))return 0;
+        while(hz<LowHz)hz*=2;
+        while(hz>HighHz)hz/=2;
+        return Math.Clamp((int)Math.Round(Low+(hz-LowHz)*(High-Low)/(HighHz-LowHz)),Low,High);
+    }
+}
+public sealed record MotorConfig
+{
+    public string Port {get;init;}="";
+    public MotorCalibration A {get;init;}=new();
+    public MotorCalibration B {get;init;}=new();
+    // 0 = off, -1 = automatic, 1..16 = MIDI channel.
+    public int Dc0 {get;init;}
+    public int Dc1 {get;init;}
+    public int Step0 {get;init;}
+    public int Step1 {get;init;}
+    public int Route(int i)=>i switch{0=>Dc0,1=>Dc1,2=>Step0,_=>Step1};
+    public MotorConfig Assign(int i,int channel)=>i switch{
+        0=>this with{Dc0=channel},1=>this with{Dc1=channel},
+        2=>this with{Step0=channel},_=>this with{Step1=channel}};
 }

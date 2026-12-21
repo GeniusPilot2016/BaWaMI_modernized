@@ -53,7 +53,7 @@ public sealed class OverrideWindow:Window
     public void Select(int ch){if(ch>=0&&ch<16){rowBorders[ch].BringIntoView();rowBorders[ch].BorderThickness=new Thickness(2);rowBorders[ch].BorderBrush=Brushes.Teal;}}
     static int? Get(ChannelOverride o,int j)=>j==0?o.Reverb:o.Chorus;
     static ChannelOverride Set(ChannelOverride o,int j,int? value)=>j==0?o with{Reverb=value}:o with{Chorus=value};
-    void Change(int row,int col,int? value){var state=synth.Overrides();for(int i=0;i<16;i++)if(i==row||all.IsChecked==true)synth.SetOverride(i,Set(state[i],col,value));Refresh();}
+    void Change(int row,int col,int? value){var state=synth.Overrides();for(int i=0;i<16;i++)if(i==row||all.IsChecked==true||System.Windows.Input.Keyboard.Modifiers.HasFlag(System.Windows.Input.ModifierKeys.Shift))synth.SetOverride(i,Set(state[i],col,value));Refresh();}
     void Refresh()
     {
         syncing=true;var state=synth.Snapshot();

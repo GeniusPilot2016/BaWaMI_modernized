@@ -31,8 +31,8 @@ public sealed class ConfigWindow:Window
     static readonly Brush Face=new SolidColorBrush(Color.FromRgb(240,240,240));
     readonly MainWindow owner;
     AppSettings draft;
-    readonly Canvas root=new(){Width=520,Height=400,ClipToBounds=true,Background=Face};
-    readonly Canvas[] pages=Enumerable.Range(0,9).Select(_=>new Canvas{Width=520,Height=400}).ToArray();
+    readonly Canvas root=new(){Width=650,Height=500,ClipToBounds=true,Background=Face};
+    readonly Canvas[] pages=Enumerable.Range(0,9).Select(_=>new Canvas{Width=650,Height=500}).ToArray();
     readonly Button[] tabs=new Button[9];
     readonly TextBlock help=new(){Text="(Move mouse over any item for more information.)",TextWrapping=TextWrapping.Wrap,TextAlignment=TextAlignment.Center,VerticalAlignment=VerticalAlignment.Center};
     readonly DispatcherTimer previewTimer=new(){Interval=TimeSpan.FromMilliseconds(60)};
@@ -46,7 +46,7 @@ public sealed class ConfigWindow:Window
         this.owner=owner;draft=settings with{ChannelMap=(int[])settings.ChannelMap.Clone()};
         Owner=owner;Icon=owner.Icon;Title="Configuration";ResizeMode=ResizeMode.NoResize;SizeToContent=SizeToContent.WidthAndHeight;WindowStartupLocation=WindowStartupLocation.CenterOwner;
         ClassicTheme.Apply(this);var classicControls=new ResourceDictionary{Source=new Uri("ConfigurationControls.xaml",UriKind.Relative)}; foreach(var key in classicControls.Keys) Resources[key]=classicControls[key];Background=Face;FontFamily=new FontFamily("Microsoft Sans Serif");FontSize=11;Content=root;
-        foreach(var p in pages){root.Children.Add(p);p.Visibility=Visibility.Collapsed;Outline(p,1,84,650,279);}
+        foreach(var p in pages){root.Children.Add(p);p.Visibility=Visibility.Collapsed;Outline(p,0,84,650,279);}
         BuildSound(pages[0]);BuildInterface(pages[1]);BuildParams(pages[2]);BuildMod(pages[3]);BuildInput(pages[4]);BuildOutput(pages[5]);BuildInstruments(pages[6]);BuildSpeaker(pages[7]);BuildArduino(pages[8]);
         for(int i=0;i<9;i++){int index=i;var panel=new StackPanel{Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Center};panel.Children.Add(new Image{Source=ClassicSurface.Asset("icon/config/"+icons[i]+".bmp",true),Width=17,Height=17,Margin=new Thickness(0,0,4,0)});panel.Children.Add(new TextBlock{Text=names[i],VerticalAlignment=VerticalAlignment.Center});
             var b=new Button{Content=panel,Padding=new Thickness(1),MinHeight=0,Background=Face,Margin=new Thickness(0)};tabs[i]=b;root.Children.Add(b);b.Click+=(_,_)=>Select(index);}
@@ -55,12 +55,12 @@ public sealed class ConfigWindow:Window
         arduinoWarning=Btn(root,170,372,302,42,"These controls are incomplete/buggy! Use\nat your own risk.",()=>{},Brushes.Red);arduinoWarning.Foreground=Brushes.Yellow;arduinoWarning.FontWeight=FontWeights.Bold;arduinoWarning.IsHitTestVisible=false;
         Put(root,new Border{BorderBrush=Brushes.Gray,BorderThickness=new Thickness(1),Child=help},241,423,400,101);
         MouseMove+=(_,e)=>{if(e.OriginalSource is FrameworkElement el){while(el!=null){if(el.ToolTip is string t){Message(t);break;}el=VisualTreeHelper.GetParent(el) as FrameworkElement;}}};
-        previewTimer.Tick+=(_,_)=>{if(current==3&&animate?.IsChecked==true){phase+=.025;Preview();}};previewTimer.Start();
+        previewTimer.Tick+=(_,_)=>{if(current==3&&animate?.IsChecked==true){phase=(phase+.025)%1;Preview();}};previewTimer.Start();
         Closing+=(_,e)=>{if(dirty&&!Commit()){var choice=MessageBox.Show(this,"The settings could not be applied. Close and discard the unapplied changes?","Configuration",MessageBoxButton.YesNo,MessageBoxImage.Warning);e.Cancel=choice!=MessageBoxResult.Yes;}};Closed+=(_,_)=>previewTimer.Stop();
         building=false;Select(0);
     }
     static void Put(Canvas c,FrameworkElement e,double x,double y,double w,double h)
-    {e.Width=w*.8;e.Height=h*.8;e.Margin=new Thickness(0);if(e is Control ctl){ctl.FontFamily=new FontFamily("Microsoft Sans Serif");ctl.FontSize=11;ctl.MinHeight=0;ctl.MinWidth=0;}Canvas.SetLeft(e,x*.8);Canvas.SetTop(e,(y-33)*.8);c.Children.Add(e);}
+    {e.Width=w;e.Height=h;e.Margin=new Thickness(0);if(e is Control ctl){ctl.FontFamily=new FontFamily("Microsoft Sans Serif");ctl.FontSize=11;ctl.MinHeight=0;ctl.MinWidth=0;}Canvas.SetLeft(e,x);Canvas.SetTop(e,y-33);c.Children.Add(e);}
     static void Outline(Canvas c,double x,double y,double w,double h)=>Put(c,new Border{BorderBrush=Brushes.Gray,BorderThickness=new Thickness(1)},x,y,w,h);
     static void Group(Canvas c,double x,double y,double w,double h,string title)
     {Outline(c,x,y,w,h);Put(c,new TextBlock{Text=title,Background=Face,Padding=new Thickness(3,0,3,0)},x+8,y-8,Math.Min(w-15,Math.Max(45,title.Length*7.4)),17);}
@@ -97,9 +97,9 @@ public sealed class ConfigWindow:Window
     }
     void Changed(){if(building)return;dirty=true;Preview();if(current==0){if(apply!=null)apply.IsEnabled=true;}else if(current!=2)Commit();}
     bool Commit(){if(building)return true;try{owner.ApplySettings(draft with{ChannelMap=(int[])draft.ChannelMap.Clone()});dirty=false;if(apply!=null)apply.IsEnabled=false;return true;}catch(Exception ex){Message(ex.Message);return false;}}
-    void Select(int index){if(!building&&dirty&&!Commit())return;current=index;for(int i=0;i<9;i++){pages[i].Visibility=i==index?Visibility.Visible:Visibility.Collapsed;tabs[i].Background=i==index?Brushes.WhiteSmoke:Face;}
+    void Select(int index){if(!building&&dirty&&!Commit())return;current=index;if(index==3)phase=0;for(int i=0;i<9;i++){pages[i].Visibility=i==index?Visibility.Visible:Visibility.Collapsed;tabs[i].Background=i==index?Brushes.WhiteSmoke:Face;}
         int[] positions1={2,178,324,491,650},positions2={2,120,247,388,530,650};
-        for(int i=0;i<9;i++){bool first=i<4;int j=first?i:i-4;var positions=first?positions1:positions2;var b=tabs[i];b.Width=(positions[j+1]-positions[j])*.8;b.Height=24*.8;Canvas.SetLeft(b,positions[j]*.8);Canvas.SetTop(b,((first==(index<4)?59:35)-33)*.8);}
+        for(int i=0;i<9;i++){bool first=i<4;int j=first?i:i-4;var positions=first?positions1:positions2;var b=tabs[i];b.Width=positions[j+1]-positions[j];b.Height=24;Canvas.SetLeft(b,positions[j]);Canvas.SetTop(b,(first==(index<4)?59:35)-33);}
         if(arduinoWarning!=null)arduinoWarning.Visibility=index==8?Visibility.Visible:Visibility.Collapsed;Message("(Move mouse over any item for more information.)");Preview();}
     static string[] Devices(bool input)=>Enumerable.Range(0,input?MidiIn.NumberOfDevices:MidiOut.NumberOfDevices).Select(i=>input?MidiIn.DeviceInfo(i).ProductName:MidiOut.DeviceInfo(i).ProductName).ToArray();
     void BuildSound(Canvas c)
@@ -136,7 +136,7 @@ public sealed class ConfigWindow:Window
         Check(c,391,263,245,"Start playing immediately",draft.AutoPlay,x=>draft.AutoPlay=x);
         Label(c,72,290,42,23,"Skin:");Combo(c,112,290,167,new[]{"Default"},0,_=>{});
         Label(c,38,316,75,23,"Language:");Combo(c,112,318,167,new[]{"English (UK)"},0,_=>{});
-        Label(c,319,317,134,25,"Internal info to show:");Combo(c,451,318,178,new[]{"None","Sound + MIDI Channels","MIDI Messages","Waveform / levels"},0,i=>{if(i==1)owner.OpenMonitor();if(i==2)owner.OpenMessages();if(i==3)owner.OpenScope();});
+        Label(c,319,317,134,25,"Internal info to show:");Combo(c,451,318,178,new[]{"None","Sound + MIDI Channels","MIDI Messages"},owner.InternalView,owner.SelectInternalView);
     }
     void BuildParams(Canvas c)
     {
@@ -147,48 +147,34 @@ public sealed class ConfigWindow:Window
         Check(c,21,192,150,"Auto modulation",draft.Engine.AutoModChanges,v=>E(o=>o with{AutoModChanges=v}));
         Check(c,21,212,150,"Section loop points",draft.Engine.SectionLoop,v=>E(o=>o with{SectionLoop=v}));Check(c,171,212,156,"Only if 'Loop' is ticked",draft.Engine.SectionRequiresLoop,v=>E(o=>o with{SectionRequiresLoop=v}));
         Check(c,21,232,150,"Global loop points",draft.Engine.GlobalLoop,v=>E(o=>o with{GlobalLoop=v}));Check(c,171,232,150,"Also use ZUN's",draft.Engine.ZunLoops,v=>E(o=>o with{ZunLoops=v}));
-        Label(c,341,132,145,20,"— Reverb mix");Num(c,491,129,39,0,null);Label(c,535,132,75,20,"/ 127");Label(c,341,152,145,20,"— Chorus mix");Num(c,491,149,39,0,null);Label(c,535,152,75,20,"/ 127");
+        Label(c,341,132,145,20,"— Reverb mix");Num(c,491,129,39,draft.Engine.DefaultReverb,v=>E(o=>o with{DefaultReverb=(int)v}),0,127);Label(c,535,132,75,20,"/ 127");Label(c,341,152,145,20,"— Chorus mix");Num(c,491,149,39,draft.Engine.DefaultChorus,v=>E(o=>o with{DefaultChorus=(int)v}),0,127);Label(c,535,152,75,20,"/ 127");
         Check(c,341,173,145,"Attack time",draft.Engine.AttackChanges,v=>E(o=>o with{AttackChanges=v}));Check(c,491,173,143,"Decay time",draft.Engine.DecayChanges,v=>E(o=>o with{DecayChanges=v}));Check(c,341,193,145,"Release time",draft.Engine.ReleaseChanges,v=>E(o=>o with{ReleaseChanges=v}));Check(c,491,193,143,"Portamento",draft.Engine.Portamento,v=>E(o=>o with{Portamento=v}));
-        Label(c,464,213,80,20,"Tuning:");string[] tuning={"Master","Channel","S/O","SN","Bulk"};for(int i=0;i<5;i++){int j=i;Check(c,361+i*60,231,20,"",true,j==1?v=>E(o=>o with{Tuning=v}):null);Label(c,347+i*60,251,50,20,tuning[i],true);}
+        Label(c,464,213,80,20,"Tuning:");string[] tuning={"Master","Channel","S/O","SN","Bulk"};for(int i=0;i<5;i++){int j=i;var o=draft.Engine;
+            bool enabled=j switch{0=>o.MasterTuning,1=>o.Tuning,2=>o.ScaleTuning,3=>o.SingleTuning,_=>o.BulkTuning};
+            Check(c,361+i*60,231,20,"",enabled,v=>E(x=>j switch{
+                0=>x with{MasterTuning=v},1=>x with{Tuning=v},2=>x with{ScaleTuning=v},
+                3=>x with{SingleTuning=v},_=>x with{BulkTuning=v}}));Label(c,347+i*60,251,50,20,tuning[i],true);}
         Check(c,21,282,300,"Scale small bends exponentially",draft.Engine.ExponentialBend,v=>E(o=>o with{ExponentialBend=v}));
         Btn(c,331,324,150,21,"Update playback",()=>Commit(),Brushes.LightGreen);
-        Btn(c,482,324,150,21,"Standard defaults",()=>{E(o=>o with{PitchBend=true,Modulation=true,ModSpeedChanges=true,AutoModChanges=true,AttackChanges=true,DecayChanges=true,ReleaseChanges=true,ZunLoops=false,BendRange=2,ModDepth=1,ModSpeed=6,SectionLoop=true,GlobalLoop=true,SectionRequiresLoop=true,Tuning=true,ExponentialBend=false});c.Children.Clear();Outline(c,1,84,650,279);BuildParams(c);Commit();},Brushes.LightCoral);
+        Btn(c,482,324,150,21,"Standard defaults",()=>{E(o=>o with{PitchBend=true,Modulation=true,ModSpeedChanges=true,AutoModChanges=true,AttackChanges=true,DecayChanges=true,ReleaseChanges=true,ZunLoops=false,BendRange=2,ModDepth=1,ModSpeed=6,SectionLoop=true,GlobalLoop=true,SectionRequiresLoop=true,Tuning=true,MasterTuning=true,ScaleTuning=true,SingleTuning=true,BulkTuning=true,DefaultReverb=32,DefaultChorus=0,ExponentialBend=false});c.Children.Clear();Outline(c,0,84,650,279);BuildParams(c);Commit();},Brushes.LightCoral);
     }
     void BuildMod(Canvas c)
     {
         Group(c,11,101,629,252,"Modulation waveform shape");Label(c,60,133,100,20,"Preview:");modPreview=new ScopePlot{Classic=true};Put(c,modPreview,31,154,109,109);
-        animate=Check(c,31,266,110,"Animate",true,v=>{if(v)phase=0;Preview();});Group(c,161,131,229,152,"Basic shape #1");Group(c,400,131,230,212,"");
+        animate=Check(c,31,266,110,"Animate",true,v=>{phase=0;Preview();});Group(c,161,131,229,152,"Basic shape #1");Group(c,400,131,230,212,"");
         Check(c,410,122,190,"Mix with shape #2",draft.Engine.ModShape2Enabled,v=>{phase=0;E(o=>o with{ModShape2Enabled=v});Preview();});
         string[] ss={"Half-Sine","Sine","Square","Triangle Up","Triangle Down","Sawtooth"};int[] ids={5,0,1,2,3,4};for(int i=0;i<6;i++){int n=ids[i];Radio(c,172,153+i*20,208,ss[i],"shape1",draft.Engine.ModShape1==n,()=>{phase=0;E(o=>o with{ModShape1=n});Preview();});Radio(c,412,153+i*20,208,ss[i],"shape2",draft.Engine.ModShape2==n,()=>{phase=0;E(o=>o with{ModShape2=n});Preview();});}
         Label(c,118,322,50,20,"Mix:");var mix=Slide(c,171,322,216,0,1,draft.Engine.ModMix,v=>E(o=>o with{ModMix=v}));Btn(c,161,303,18,18,"1",()=>{mix.Value=0;Changed();});Btn(c,267,303,18,18,"v",()=>{mix.Value=.5;Changed();});Btn(c,372,303,18,18,"2",()=>{mix.Value=1;Changed();});
         Label(c,430,291,72,20,"X Offset:");var offset=Slide(c,500,292,115,0,1,draft.Engine.ModOffset,v=>E(o=>o with{ModOffset=v}));Btn(c,493,318,16,17,"~",()=>{offset.Value=0;Changed();});Btn(c,549,318,16,17,"~",()=>{offset.Value=.5;Changed();});Preview();
     }
-    // Half-Sine is one descending half-cycle: +1 at x=0, -1 at x=1.
-    // Keep its discontinuity at the right edge on selection; reset animation
-    // phase after shape edits so the preview always opens on that canonical arc.
-    static double PreviewWave(int shape,double phase)
-    {
-        phase-=Math.Floor(phase);
-        return shape switch{
-            1=>phase<.5?1:-1,
-            2=>2*phase-1,
-            3=>1-2*phase,
-            4=>1-4*Math.Abs(phase-.5),
-            5=>Math.Cos(Math.PI*phase),
-            _=>Math.Sin(2*Math.PI*phase)
-        };
-    }
     void Preview()
     {
         if(modPreview==null)return;
         var o=draft.Engine;
-        var samples=new float[256];
+        var samples=new float[257];
         for(int i=0;i<samples.Length;i++){
             double x=i/(double)(samples.Length-1)+phase;
-            double first=PreviewWave(o.ModShape1,x);
-            samples[i]=(float)(o.ModShape2Enabled
-                ?first*(1-o.ModMix)+PreviewWave(o.ModShape2,x+o.ModOffset)*o.ModMix
-                :first);
+            samples[i]=(float)Synth.ModulationSample(o,x);
         }
         modPreview.Update(samples);
     }
@@ -237,13 +223,77 @@ public sealed class ConfigWindow:Window
         Label(c,321,171,110,21,"Cutoff volume:");var cut=Label(c,571,171,64,22,$"{draft.Cutoff:P0}");Slide(c,427,172,130,0,1,draft.Cutoff,v=>{draft.Cutoff=v;cut.Text=$"{v:P0}";});
         Label(c,331,202,225,20,"Take into consideration...");Check(c,351,222,282,"Decay of volume envelope",draft.Engine.SpeakerEnvelope,v=>E(o=>o with{SpeakerEnvelope=v}));Check(c,351,242,282,"MIDI channel expression",draft.Engine.SpeakerExpression,v=>E(o=>o with{SpeakerExpression=v}));Check(c,351,262,282,"MIDI channel volume",draft.Engine.SpeakerVolume,v=>E(o=>o with{SpeakerVolume=v}));
     }
+    internal void UpdateMotorRoutes(MotorConfig value)=>draft.Motors=draft.Motors with{
+        Dc0=value.Dc0,Dc1=value.Dc1,Step0=value.Step0,Step1=value.Step1};
     void BuildArduino(Canvas c)
     {
-        Group(c,11,101,629,202,"");Check(c,21,92,290,"Arduino - DC motors",true);Label(c,126,122,30,23,"#");Label(c,180,122,150,22,"Speed:");
-        Btn(c,31,143,81,25,"Calibrate",()=>{}).IsEnabled=false;Combo(c,121,143,38,new[]{"0"},0);Slide(c,181,143,444,0,100,0,null,80);
-        foreach(var row in new[]{213,253})Put(c,new Border{BorderBrush=Brushes.Black,BorderThickness=new Thickness(0,1,0,0)},22,row,610,1);
-        Label(c,141,189,164,24,"Lower sync point",true).FontWeight=FontWeights.Bold;Label(c,304,189,150,24,"Current (calculated)",true).FontWeight=FontWeights.Bold;Label(c,494,189,144,24,"Upper sync point",true).FontWeight=FontWeights.Bold;
-        Label(c,39,220,94,24,"Motor speed:");Label(c,25,260,105,24,"Frequency (Hz):");Num(c,141,222,31,90,null);Btn(c,181,222,60,23,"< Set ^",()=>{}).IsEnabled=false;Num(c,351,222,49,0,null);Num(c,501,222,31,480,null);Btn(c,541,222,60,23,"< Set ^",()=>{}).IsEnabled=false;Num(c,141,262,40,219,null);Num(c,351,262,49,0,null);Num(c,501,262,40,1364,null);
+        var output=owner.Motors;
+        int motor=0,speed=0;
+        bool testing=false;
+        MotorCalibration Point()=>motor==0?draft.Motors.A:draft.Motors.B;
+        Group(c,11,101,629,202,"Arduino - DC motors");
+        Label(c,126,122,30,23,"#");Label(c,180,122,150,22,"Speed:");
+        var slider=Slide(c,181,143,444,0,511,0,null,80);
+        slider.IsSnapToTickEnabled=false;slider.SmallChange=1;
+        var button=Btn(c,31,143,81,25,"Calibrate",()=>{});
+        var selector=Combo(c,121,143,46,new[]{"0","1"},0,i=>{});
+        foreach(var row in new[]{213,253})Put(c,new Border{Background=Brushes.Black},22,row,610,1);
+        Put(c,new Border{Background=Brushes.Black},131,213,1,80);
+        Label(c,141,189,164,24,"Lower sync point",true).FontWeight=FontWeights.Bold;
+        Label(c,304,189,150,24,"Current (calculated)",true).FontWeight=FontWeights.Bold;
+        Label(c,494,189,144,24,"Upper sync point",true).FontWeight=FontWeights.Bold;
+        Label(c,39,220,94,24,"Motor speed:");Label(c,25,260,105,24,"Frequency (Hz):");
+        var low=Num(c,141,222,36,0,null);
+        var high=Num(c,501,222,36,0,null);
+        var now=Num(c,351,222,49,0,null);
+        var freq=Num(c,351,262,56,0,null);
+        Button setLow=null!,setHigh=null!;
+        TextBox lowHz=null!,highHz=null!;
+        lowHz=Num(c,141,262,52,Point().LowHz,v=>Save(Point() with{LowHz=(int)v}),1,20000);
+        highHz=Num(c,501,262,52,Point().HighHz,v=>Save(Point() with{HighHz=(int)v}),1,20000);
+        setLow=Btn(c,181,222,60,23,"< Set ^",()=>Save(Point() with{Low=speed}));
+        setHigh=Btn(c,541,222,60,23,"< Set ^",()=>Save(Point() with{High=speed}));
+        Label(c,24,316,48,21,"Port:");
+        var ports=System.IO.Ports.SerialPort.GetPortNames();
+        var port=Combo(c,72,312,95,ports,Math.Max(0,Array.IndexOf(ports,draft.Motors.Port)),i=>{});
+        Btn(c,173,312,66,24,"Refresh",()=>{port.ItemsSource=System.IO.Ports.SerialPort.GetPortNames();port.SelectedIndex=0;});
+        var connect=Btn(c,245,312,91,24,"Connect",()=>{
+            if(output.Active){testing=false;slider.Value=0;Refresh();output.Disconnect();}
+            else if(port.SelectedItem is string name){
+                draft.Motors=draft.Motors with{Port=name};dirty=true;
+                if(Commit())output.Connect(owner.Synth,name);
+            }else Message("Select the serial port for the BaWaMI Arduino sketch.");
+        });
+        var status=Label(c,345,313,286,42,"");
+        void Save(MotorCalibration value){
+            if(!value.Valid){Message("Both upper values must exceed their lower values.");Refresh();return;}
+            draft.Motors=motor==0?draft.Motors with{A=value}:draft.Motors with{B=value};
+            Changed();Refresh();
+        }
+        void Refresh(){
+            var point=Point();
+            low.Text=point.Low.ToString();high.Text=point.High.ToString();
+            lowHz.Text=point.LowHz.ToString();highHz.Text=point.HighHz.ToString();
+            speed=(int)Math.Round(slider.Value);
+            now.Text=speed.ToString();freq.Text=Math.Max(0,point.Frequency(speed)).ToString();
+            button.Content=testing?"Stop":"Calibrate";
+            slider.IsEnabled=setLow.IsEnabled=setHigh.IsEnabled=testing;
+            if(testing)output.Calibrate(motor,speed);else output.EndCalibration();
+        }
+        button.Click+=(_,_)=>{testing=!testing;slider.Value=0;Refresh();};
+        selector.SelectionChanged+=(_,_)=>{motor=selector.SelectedIndex;testing=false;slider.Value=0;Refresh();};
+        slider.ValueChanged+=(_,_)=>Refresh();
+        previewTimer.Tick+=(_,_)=>{
+            status.Text=output.Status;port.IsEnabled=!output.Active;
+            connect.Content=output.Active?"Disconnect":"Connect";
+            button.IsEnabled=output.Status.StartsWith("Connected to ")&&output.Active;
+            if(testing){
+                if(current!=8||!button.IsEnabled||!IsActive){testing=false;slider.Value=0;Refresh();}
+                else output.Calibrate(motor,speed);
+            }
+        };
+        Closed+=(_,_)=>output.EndCalibration();
+        button.IsEnabled=false;Refresh();
     }
 }
 sealed class ChannelMap:FrameworkElement

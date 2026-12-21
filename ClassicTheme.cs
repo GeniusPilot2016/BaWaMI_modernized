@@ -29,10 +29,17 @@ public static class ClassicTheme
         Style Small(Type type){var s=new Style(type);s.Setters.Add(new Setter(Control.FontFamilyProperty,new FontFamily("Tahoma")));s.Setters.Add(new Setter(Control.FontSizeProperty,11.0));return s;}
         var btn=Small(typeof(Button));btn.Setters.Add(new Setter(Control.BackgroundProperty,Face));btn.Setters.Add(new Setter(Control.PaddingProperty,new Thickness(6,2,6,2)));btn.Setters.Add(new Setter(FrameworkElement.MarginProperty,new Thickness(2)));btn.Setters.Add(new Setter(FrameworkElement.MinHeightProperty,21.0));btn.Setters.Add(new Setter(Control.BorderBrushProperty,Brushes.Gray));
         var template=new ControlTemplate(typeof(Button));
-        var outer=new FrameworkElementFactory(typeof(Border));outer.SetValue(Border.BorderBrushProperty,Brushes.White);outer.SetValue(Border.BorderThicknessProperty,new Thickness(1,1,0,0));outer.SetValue(Border.BackgroundProperty,new TemplateBindingExtension(Control.BackgroundProperty));
-        var inner=new FrameworkElementFactory(typeof(Border));inner.SetValue(Border.BorderBrushProperty,Brushes.DimGray);inner.SetValue(Border.BorderThicknessProperty,new Thickness(0,0,2,2));
-        var content=new FrameworkElementFactory(typeof(ContentPresenter));content.SetValue(FrameworkElement.HorizontalAlignmentProperty,HorizontalAlignment.Center);content.SetValue(FrameworkElement.VerticalAlignmentProperty,VerticalAlignment.Center);content.SetValue(FrameworkElement.MarginProperty,new TemplateBindingExtension(Control.PaddingProperty));inner.AppendChild(content);outer.AppendChild(inner);template.VisualTree=outer;
-        var down=new Trigger{Property=Button.IsPressedProperty,Value=true};down.Setters.Add(new Setter(Control.BackgroundProperty,Brushes.Silver));template.Triggers.Add(down);btn.Setters.Add(new Setter(Control.TemplateProperty,template));styles[typeof(Button)]=btn;
+        var outer=new FrameworkElementFactory(typeof(Border));outer.Name="outer";outer.SetValue(Border.BorderBrushProperty,Brushes.White);outer.SetValue(Border.BorderThicknessProperty,new Thickness(1,1,0,0));outer.SetValue(Border.BackgroundProperty,new TemplateBindingExtension(Control.BackgroundProperty));
+        var inner=new FrameworkElementFactory(typeof(Border));inner.Name="inner";inner.SetValue(Border.BorderBrushProperty,Brushes.DimGray);inner.SetValue(Border.BorderThicknessProperty,new Thickness(0,0,2,2));
+        var content=new FrameworkElementFactory(typeof(ContentPresenter));content.Name="content";content.SetValue(FrameworkElement.HorizontalAlignmentProperty,HorizontalAlignment.Center);content.SetValue(FrameworkElement.VerticalAlignmentProperty,VerticalAlignment.Center);content.SetValue(FrameworkElement.MarginProperty,new TemplateBindingExtension(Control.PaddingProperty));inner.AppendChild(content);outer.AppendChild(inner);template.VisualTree=outer;
+        // Reverse the bevel on the template parts so local button colors still work.
+        var down=new Trigger{Property=Button.IsPressedProperty,Value=true};
+        down.Setters.Add(new Setter(Border.BorderBrushProperty,Brushes.Black,"outer"));
+        down.Setters.Add(new Setter(Border.BorderBrushProperty,Brushes.White,"inner"));
+        down.Setters.Add(new Setter(Border.BackgroundProperty,new SolidColorBrush(Color.FromArgb(44,0,0,0)),"inner"));
+        down.Setters.Add(new Setter(UIElement.RenderTransformProperty,new TranslateTransform(1,1),"content"));
+        template.Triggers.Add(down);
+        btn.Setters.Add(new Setter(Control.TemplateProperty,template));styles[typeof(Button)]=btn;
         var cb=Small(typeof(CheckBox));cb.Setters.Add(new Setter(FrameworkElement.MarginProperty,new Thickness(2,2,2,2)));styles[typeof(CheckBox)]=cb;
         var radio=Small(typeof(RadioButton));radio.Setters.Add(new Setter(FrameworkElement.MarginProperty,new Thickness(2)));styles[typeof(RadioButton)]=radio;
         var combo=Small(typeof(ComboBox));combo.Setters.Add(new Setter(FrameworkElement.MarginProperty,new Thickness(2)));combo.Setters.Add(new Setter(Control.PaddingProperty,new Thickness(2)));combo.Setters.Add(new Setter(FrameworkElement.MinHeightProperty,20.0));styles[typeof(ComboBox)]=combo;

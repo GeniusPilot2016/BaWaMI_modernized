@@ -6,7 +6,7 @@
     <ApplicationIcon>Assets/BaWaMI.ico</ApplicationIcon>
     <AssemblyName>BaWaMI</AssemblyName><RootNamespace>Bawami</RootNamespace><SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion><Company>GeniusPilot2016</Company><Authors>GeniusPilot2016</Authors><Version>0.0.0</Version><ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
-  <ItemGroup><PackageReference Include="NAudio" Version="2.2.1" /></ItemGroup>
+  <ItemGroup><PackageReference Include="NAudio" Version="2.2.1" /><PackageReference Include="System.IO.Ports" Version="8.0.0" /></ItemGroup>
   <ItemGroup><None Update="Data/**/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" /></ItemGroup>
   <!-- Add the official signed binary at this exact project-relative path.
        It is embedded in the assembly, not copied beside the executable. -->

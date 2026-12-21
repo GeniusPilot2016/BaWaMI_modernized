@@ -63,7 +63,11 @@ public sealed class ClassicSurface:FrameworkElement
         for(int i=0;i<bytes.Length;i+=4)if(bytes[i]==255&&bytes[i+1]==0&&bytes[i+2]==255)bytes[i+3]=0;else bytes[i+3]=255;
         var result=BitmapSource.Create(f.PixelWidth,f.PixelHeight,96,96,PixelFormats.Bgra32,null,bytes,stride);result.Freeze();return cache[key]=result;
     }
-    public ClassicSurface(){RenderOptions.SetBitmapScalingMode(this,BitmapScalingMode.NearestNeighbor);TextOptions.SetTextRenderingMode(this,TextRenderingMode.Grayscale);TextOptions.SetTextFormattingMode(this,TextFormattingMode.Display);MouseLeftButtonDown+=Down;MouseMove+=Move;MouseLeftButtonUp+=Up;MouseRightButtonUp+=Right;}
+    public ClassicSurface(){RenderOptions.SetBitmapScalingMode(this,BitmapScalingMode.NearestNeighbor);TextOptions.SetTextRenderingMode(this,TextRenderingMode.Grayscale);TextOptions.SetTextFormattingMode(this,TextFormattingMode.Display);MouseLeftButtonDown+=Down;MouseMove+=Move;MouseLeftButtonUp+=Up;MouseRightButtonUp+=Right;
+        LostMouseCapture+=(_,_)=>ResetPress();
+        feedback.Tick+=(_,_)=>ClearFeedback();
+        Unloaded+=(_,_)=>ClearFeedback();
+    }
     void Send(string a,int ch=-1,double v=0)=>ActionRequested?.Invoke(a,ch,v);
     static Rect ChannelRect(int i)=>new((i%8)*56+1+(i>=8?168:0),i>=8?313:83,54,176);
     static Rect NameRect(int i){var r=ChannelRect(i);return new Rect(r.X,r.Y-43,r.Width,37);}
@@ -90,33 +94,84 @@ public sealed class ClassicSurface:FrameworkElement
         if(drums>0)Rect(dc,638-drums*unit,21,drums*unit,17,PercussionOrange);
         if(held>0&&releasing>0)dc.DrawLine(Frame,new Point(2+held*unit,21),new Point(2+held*unit,38));
         for(int i=0;i<Channels.Length&&i<16;i++)DrawChannel(dc,i,Channels[i]);
-        if(!string.IsNullOrWhiteSpace(LcdText)||LcdGraphic!=null){
-            Rect(dc,455,43,176,118,Brushes.Black,Frame);
-            string content=LcdText;if(content.Length>16){var t=content+"    ";var shift=(int)(Position*4)%t.Length;content=(t+t).Substring(shift,16);}
-            Text(dc,content,461,48,164,14,Green,TextAlignment.Center);
-            if(LcdGraphic!=null)for(int x=0;x<16;x++)for(int y=0;y<16;y++)Rect(dc,475+x*4,68+y*5,3,4,LcdGraphic[x,y]?Green:new SolidColorBrush(Color.FromRgb(0,34,0)));
-            else for(int i=0;i<Math.Min(Channels.Length,16);i++)for(int j=0;j<16;j++)Rect(dc,461+i*10,149-j*5,7,4,j<Channels[i].Level*16?Green:new SolidColorBrush(Color.FromRgb(0,34,0)));
-        }
         if(CpuLow)DrawBitmap(dc,"cpulow.bmp",544,45,94,94);
+        DrawCanvasLcd(dc);
         DrawBitmap(dc,"posback.bmp",5,491,372,27);dc.PushClip(new RectangleGeometry(new Rect(5,491,372*Math.Clamp(Duration>0?Position/Duration:1,0,1),27)));DrawBitmap(dc,"posfront.bmp",5,491,372,27);dc.Pop();
         Text(dc,Status,10,499,360,10,Cyan,TextAlignment.Center,control:true);
         Text(dc,TimeSpan.FromSeconds(Math.Max(0,Position)).ToString(@"mm\:ss\.ff").Replace('.',','),379,490,53,12,Cyan,TextAlignment.Center,control:true);
         Text(dc,$"{Progress*100:F2}%".Replace('.',','),379,505,53,12,Cyan,TextAlignment.Center,control:true);
-        ClassicButton(dc,434,498,24,16);DrawBitmap(dc,"icon/mwrewind_"+(Duration>0?"en":"dis")+".bmp",435,499,21,14,true);
-        ClassicButton(dc,458,498,16,16);DrawBitmap(dc,"icon/mwplay_"+(Duration>0&&!Playing?"en":"dis")+".bmp",459,499,14,14,true);
-        ClassicButton(dc,474,498,16,16);DrawBitmap(dc,"icon/mwstop_"+(Playing?"en":"dis")+".bmp",475,499,14,14,true);
-        Rect(dc,498,500,12,12,Brushes.White,new Pen(Brushes.Gray,1));if(Loop){dc.DrawLine(new Pen(Brushes.Black,1.5),new Point(500,505),new Point(503,509));dc.DrawLine(new Pen(Brushes.Black,1.5),new Point(503,509),new Point(508,502));}
-        Text(dc,"Loop",514,499,27,12,Cyan,control:true);
-        ClassicButton(dc,543,498,24,16,Brushes.LimeGreen);DrawBitmap(dc,"icon/mwconfig.bmp",544,499,21,14,true);
-        ClassicButton(dc,573,496,63,22);Text(dc,"Open...",574,500,61,11,Brushes.Black,TextAlignment.Center,true,true);
+        ClassicButton(dc,"rewind","icon/mwrewind_"+(Duration>0?"en":"dis")+".bmp");
+        ClassicButton(dc,"play","icon/mwplay_"+(Duration>0&&!Playing?"en":"dis")+".bmp");
+        ClassicButton(dc,"stop","icon/mwstop_"+(Playing?"en":"dis")+".bmp");
+        bool loopDown=Pressed("loop");
+        Rect(dc,498,500,12,12,loopDown?Brushes.Silver:Brushes.White,new Pen(loopDown?Brushes.Black:Brushes.Gray,1));
+        if(Loop){dc.DrawLine(new Pen(Brushes.Black,1.5),new Point(500,505),new Point(503,509));dc.DrawLine(new Pen(Brushes.Black,1.5),new Point(503,509),new Point(508,502));}
+        Text(dc,"Loop",514,499,27,12,loopDown?Brushes.White:Cyan,control:true);
+        ClassicButton(dc,"config","icon/mwconfig.bmp");
+        ClassicButton(dc,"open",null);
         dc.Pop(); // Legacy coordinate transform
         dc.Pop(); // Client clip
     }
-    void ClassicButton(DrawingContext dc,double x,double y,double w,double h,Brush? fill=null)
+    static readonly Typeface LcdFont=new("Courier New");
+    static readonly Brush LcdOff=new SolidColorBrush(Color.FromRgb(43,80,255));
+
+    void DrawCanvasLcd(DrawingContext dc)
     {
-        Rect(dc,x,y,w,h,fill??new SolidColorBrush(Color.FromRgb(2,185,194)),new Pen(Brushes.DimGray,1));
-        dc.DrawLine(new Pen(Brushes.White,1),new Point(x+.5,y+.5),new Point(x+w-1,y+.5));dc.DrawLine(new Pen(Brushes.White,1),new Point(x+.5,y+.5),new Point(x+.5,y+h-1));
-        dc.DrawLine(new Pen(Brushes.Gray,1),new Point(x+w-1,y+.5),new Point(x+w-1,y+h-1));dc.DrawLine(new Pen(Brushes.Gray,1),new Point(x+.5,y+h-1),new Point(x+w-1,y+h-1));
+        // The text strip and FrameDraw grid have separate, fixed positions.
+        if(!string.IsNullOrWhiteSpace(LcdText)){
+            dc.DrawRoundedRectangle(Brushes.Black,Frame,new Rect(454,83,172,24),3,3);
+            var line=new FormattedText(LcdText,CultureInfo.InvariantCulture,FlowDirection.LeftToRight,
+                LcdFont,16,Brushes.White,VisualTreeHelper.GetDpi(this).PixelsPerDip);
+            // Keep a ten-unit character pitch even at fractional desktop scaling.
+            double scale=10*LcdText.Length/line.WidthIncludingTrailingWhitespace;
+            dc.PushTransform(new TranslateTransform(460,95-line.Height/2));
+            dc.PushTransform(new ScaleTransform(scale,1));
+            dc.DrawText(line,new Point(0,0));
+            dc.Pop();
+            dc.Pop();
+        }
+        if(LcdGraphic is not { } dots)return;
+        dc.DrawRoundedRectangle(LightBlue,Frame,new Rect(454,115,172,102),12,12);
+        for(int y=0;y<16;y++)
+            for(int x=0;x<16;x++)
+                Rect(dc,460+x*10,118+y*6,9,5,dots[x,y]?Brushes.Black:LcdOff);
+    }
+
+    static readonly Dictionary<string,Rect> Buttons=new(){
+        ["rewind"]=new(434,498,24,16),["play"]=new(458,498,16,16),
+        ["stop"]=new(474,498,16,16),["loop"]=new(497,498,45,16),
+        ["config"]=new(543,498,24,16),["open"]=new(573,496,63,22)
+    };
+    readonly System.Windows.Threading.DispatcherTimer feedback=new(){Interval=TimeSpan.FromMilliseconds(115)};
+    string armed="",flash="";
+    bool inside;
+    static bool Hit(Rect r,Point p)=>p.X>=r.Left&&p.X<r.Right&&p.Y>=r.Top&&p.Y<r.Bottom;
+    bool Pressed(string action)=>flash==action||(armed==action&&inside);
+    void ClearFeedback(){feedback.Stop();flash="";InvalidateVisual();}
+    internal void FlashButton(string action){
+        feedback.Stop();flash=action;feedback.Start();InvalidateVisual();
+    }
+    void ResetPress(){
+        armed=held="";inside=false;heldChannel=-1;InvalidateVisual();
+    }
+    void ClassicButton(DrawingContext dc,string action,string? icon)
+    {
+        var r=Buttons[action];
+        bool down=Pressed(action);
+        double x=r.X,y=r.Y,w=r.Width,h=r.Height,shift=down?1:0;
+        Brush fill=action=="config"?Brushes.LimeGreen:new SolidColorBrush(Color.FromRgb(2,185,194));
+        Rect(dc,x,y,w,h,fill,new Pen(Brushes.DimGray,1));
+        var top=new Pen(down?Brushes.Black:Brushes.White,1);
+        var bottom=new Pen(down?Brushes.White:Brushes.Gray,1);
+        dc.DrawLine(top,new Point(x+.5,y+.5),new Point(x+w-1,y+.5));
+        dc.DrawLine(top,new Point(x+.5,y+.5),new Point(x+.5,y+h-1));
+        dc.DrawLine(bottom,new Point(x+w-1,y+.5),new Point(x+w-1,y+h-1));
+        dc.DrawLine(bottom,new Point(x+.5,y+h-1),new Point(x+w-1,y+h-1));
+        dc.PushClip(new RectangleGeometry(new Rect(x+1,y+1,w-2,h-2)));
+        if(icon!=null)DrawBitmap(dc,icon,x+1+shift,y+1+shift,w==24?21:14,14,true);
+        else Text(dc,"Open...",x+1+shift,y+4+shift,w-2,11,Brushes.Black,TextAlignment.Center,true,true);
+        if(down)dc.DrawRectangle(new SolidColorBrush(Color.FromArgb(58,0,0,0)),null,r);
+        dc.Pop();
     }
     void DrawChannel(DrawingContext dc,int i,ChannelView c)
     {
@@ -132,7 +187,10 @@ public sealed class ClassicSurface:FrameworkElement
         double bend=Math.Clamp(c.BendSemitones/12,-1,1)*24;
         double pan=(c.Pan-64)/64.0*24;
         void Bar(double yy,double v,double height){Rect(dc,Math.Min(cx,cx+v),yy,Math.Abs(v),height,Red);}
-        Bar(y+2,mod,13);Bar(y+16,bend,13);Bar(y+34,pan,11);
+        Bar(y+2,mod,13);Bar(y+16,bend,13);if(c.RandomPan){
+            Rect(dc,x+1,y+33,w-2,13,Red);
+            Text(dc,"Random",x+1,y+32,w-2,11,Brushes.White,TextAlignment.Center);
+        }else Bar(y+34,pan,11);
         if(Math.Abs(c.BendSemitones)>.05)Text(dc,$"{c.BendSemitones:+0.0;-0.0}",x+1,y+15,w-3,9,Cyan,TextAlignment.Center);
         var bottom=y+r.Height-1;var hh=r.Height-48;
         void VBar(double bx,double bw,double v,Brush brush){var height=Math.Clamp(v,0,1)*hh;Rect(dc,bx,bottom-height,bw,height,brush);}
@@ -149,7 +207,16 @@ public sealed class ClassicSurface:FrameworkElement
     void Down(object sender,MouseButtonEventArgs e)
     {
         Focus();var p=LegacyPosition(e);
-        if(p.Y>=491){if(p.X<377){held="seek";CaptureMouse();}else if(p.X>=434&&p.X<458)Send("rewind");else if(p.X>=458&&p.X<474)Send("play");else if(p.X>=474&&p.X<490)Send("stop");else if(p.X>=497&&p.X<542)Send("loop");else if(p.X>=543&&p.X<569)Send("config");else if(p.X>=573)Send("open");return;}
+        if(p.Y>=491){
+            ClearFeedback();
+            if(p.X<377){held="seek";CaptureMouse();return;}
+            foreach(var (action,r) in Buttons){
+                if(!Hit(r,p))continue;
+                if(CaptureMouse()){armed=action;inside=true;e.Handled=true;InvalidateVisual();}
+                break;
+            }
+            return;
+        }
         for(int i=0;i<16;i++){if(NameRect(i).Contains(p)){Send("instrument",i);return;}var r=ChannelRect(i);if(!r.Contains(p))continue;
             if(p.Y<r.Y+31)return;
             if(p.Y<r.Y+47){held="pan";heldChannel=i;CaptureMouse();Send(held,i,Math.Clamp((p.X-r.X)/r.Width,0,1)*127);return;}
@@ -159,11 +226,26 @@ public sealed class ClassicSurface:FrameworkElement
     }
     void Move(object s,MouseEventArgs e)
     {
+        if(armed!=""){
+            bool over=Hit(Buttons[armed],LegacyPosition(e));
+            if(over!=inside){inside=over;InvalidateVisual();}
+            return;
+        }
         if(held==""||e.LeftButton!=MouseButtonState.Pressed)return;var p=LegacyPosition(e);
         if(held=="seek")return;
         var r=ChannelRect(heldChannel);Send(held,heldChannel,Math.Clamp(held=="pan"?(p.X-r.X)/r.Width:(r.Bottom-p.Y)/(r.Height-48),0,1)*127);
     }
-    void Up(object s,MouseButtonEventArgs e){if(held=="seek"){var p=LegacyPosition(e);Send("seek",-1,Math.Clamp((p.X-5)/372,0,1));}held="";heldChannel=-1;if(IsMouseCaptured)ReleaseMouseCapture();}
+    void Up(object s,MouseButtonEventArgs e)
+    {
+        var p=LegacyPosition(e);
+        string action=armed;
+        bool seek=held=="seek";
+        bool click=action!=""&&Hit(Buttons[action],p);
+        ResetPress();
+        if(IsMouseCaptured)ReleaseMouseCapture();
+        if(click){e.Handled=true;FlashButton(action);Send(action);}
+        else if(seek)Send("seek",-1,Math.Clamp((p.X-5)/372,0,1));
+    }
     void Right(object s,MouseButtonEventArgs e)
     {
         var p=LegacyPosition(e);for(int i=0;i<16;i++){if(NameRect(i).Contains(p)){Send("instrument",i);return;}var r=ChannelRect(i);if(!r.Contains(p))continue;

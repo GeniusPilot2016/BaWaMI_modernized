@@ -8,12 +8,19 @@ namespace Bawami.Engine;
 // separately before comparing with a reference run.
 public sealed class PitDumpRecorder : IDisposable
 {
-    const int MaxPairs=150000;
+    readonly int interval,silence;
     readonly string path;
     readonly Stopwatch watch=Stopwatch.StartNew();
-    readonly byte[] data=new byte[MaxPairs*2];
+    readonly byte[] data;
     int pairs;
-    public PitDumpRecorder(string path){this.path=path;}
+    public PitDumpRecorder(string path,int interval=4,int seconds=600,int silence=PitMath.SilenceDivisor){
+        this.path=path;
+        this.interval=interval;
+        this.silence=silence;
+        long capacity=(seconds*1000L+interval-1)/interval;
+        data=new byte[checked((int)(2*capacity))];
+        watch.Restart();
+    }
     public static PitDumpRecorder? FromEnvironment()
     {
         string? path=Environment.GetEnvironmentVariable("BAWAMI_PIT_DUMP");
@@ -21,8 +28,8 @@ public sealed class PitDumpRecorder : IDisposable
     }
     public void Sample(int divisor)
     {
-        int target=(int)Math.Min(MaxPairs,watch.ElapsedMilliseconds/4+1);
-        int d=divisor==0?PitMath.SilenceDivisor:divisor;
+        int target=(int)Math.Min(data.Length/2,watch.ElapsedMilliseconds/interval+1);
+        int d=divisor==0?silence:divisor;
         while(pairs<target){
             data[pairs*2]=(byte)d;data[pairs*2+1]=(byte)(d>>8);pairs++;
         }
