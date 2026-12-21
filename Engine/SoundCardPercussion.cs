@@ -4,6 +4,8 @@ public sealed partial class Synth
 {
     // Frequencies and sound families follow Rev134 info.txt and version info.txt.
     // Decay constants, Q, relative levels and sweep endpoints are reconstructed.
+    // Strike levels compensate for the energy lost by each drum's own filter.
+    // The shared percussion mix gain is applied after MIDI expression and filter.
     struct DrumSound
     {
         public int Position, Hold, Pan;
@@ -34,7 +36,7 @@ public sealed partial class Synth
                 d.StartHz=key==35?360:280;
                 d.EndHz=key==35?49:58;
                 d.Sweep=key==35?17:13;
-                d.Level=retro ? .68:1.05;
+                d.Level=retro ? .80:1.05;
                 d.Cutoff=retro?0:d.StartHz;
                 tail=retro?225:key==35?390:320;
                 break;
@@ -51,31 +53,31 @@ public sealed partial class Synth
                 d.Cutoff=key==38?250:300;
                 d.Q=4.5;
                 d.Hold=retro?12:1;
-                d.Level=retro ? .92:3.0;
+                d.Level=retro ? 1.30:4.20;
                 tail=key==38?345:285;
                 break;
             case 39:
-                d.Cutoff=1000;d.Q=2.8;d.Level=1.65;tail=245;break;
+                d.Cutoff=1000;d.Q=2.8;d.Level=2.20;tail=245;break;
             case 42:case 44:case 46:
                 d.Cutoff=8000;
-                d.Level=key==46 ? .46:.62;
+                d.Level=key==46 ? .85:1.15;
                 tail=key==42?92:key==44?235:850;
                 break;
             case 49:case 57:
-                d.Level=.56;tail=key==49?1700:2100;break;
+                d.Level=.85;tail=key==49?1700:2100;break;
             case 55:
-                d.Cutoff=1350;d.Level=.95;tail=970;break;
+                d.Cutoff=1350;d.Level=1.35;tail=970;break;
             case 51:case 59:case 53:
                 d.Cutoff=key==53?1800:key==51?3300:3500;
                 d.Q=key==53?6:3.5;
-                d.Level=.73;tail=key==53?690:1230;break;
+                d.Level=key==53?1.05:.95;tail=key==53?690:1230;break;
             case 67:case 68:
-                v.Wave=0;d.StartHz=key==67?880:660;d.Level=.65;tail=340;break;
+                v.Wave=0;d.StartHz=key==67?880:660;d.Level=.80;tail=340;break;
             case 69:case 82:case 70:
                 d.Cutoff=9500;d.Q=key==69 ? .707:key==82?1.6:2.3;
-                d.Reverse=key!=70;d.Level=.59;tail=key==70?123:90;break;
+                d.Reverse=key!=70;d.Level=key==70?1.0:1.15;tail=key==70?123:90;break;
             case 80:case 81:
-                v.Wave=0;d.StartHz=2900;d.Hold=4;d.Level=.36;
+                v.Wave=0;d.StartHz=2900;d.Hold=4;d.Level=.85;
                 tail=key==80?174:1320;break;
             default:throw new ArgumentOutOfRangeException(nameof(key));
         }

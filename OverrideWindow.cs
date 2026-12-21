@@ -14,11 +14,13 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+using Bawami.Engine;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
-using Bawami.Engine;
 namespace Bawami;
 public sealed class OverrideWindow:Window
 {
@@ -48,6 +50,30 @@ public sealed class OverrideWindow:Window
             }
         }
         Refresh();Loaded+=(_,_)=>Select(channel);timer.Tick+=(_,_)=>Refresh();timer.Start();Closed+=(_,_)=>timer.Stop();
+    }
+
+    private const int DwmwaBorderColor = 34;
+    private const int DwmwaCaptionColor = 35;
+    private const int DwmwaTextColor = 36;
+    [DllImport("dwmapi.dll", PreserveSig = true)]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        ApplyNativeWindowColors();
+    }
+
+    private void ApplyNativeWindowColors()
+    {
+        var handle = new WindowInteropHelper(this).Handle;
+        // COLORREF is 0x00BBGGRR. Keep the navy chrome but make its title
+        // readable. On older Windows the unsupported color attributes are
+        // ignored and the OS draws its normal native caption.
+        int black = 0x00000000;
+        int white = 0x00FFFFFF;
+        DwmSetWindowAttribute(handle, DwmwaBorderColor, ref black, sizeof(int));
+        DwmSetWindowAttribute(handle, DwmwaCaptionColor, ref black, sizeof(int));
+        DwmSetWindowAttribute(handle, DwmwaTextColor, ref white, sizeof(int));
     }
     static Grid RowGrid(){var g=new Grid();g.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(40)});for(int j=0;j<2;j++)g.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(155)});return g;}
     public void Select(int ch){if(ch>=0&&ch<16){rowBorders[ch].BringIntoView();rowBorders[ch].BorderThickness=new Thickness(2);rowBorders[ch].BorderBrush=Brushes.Teal;}}
