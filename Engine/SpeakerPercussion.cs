@@ -1,84 +1,107 @@
 namespace Bawami.Engine;
 
-// Rev134 info.txt, "Supported percussion". A PIT can only emit one
-// square wave. Convert short filtered reference signals to timed periods
-// ahead of playback, keeping the hardware thread free of DSP allocations.
+// Percussion setup/updates recovered from Rev134 x86 executable:
+// 0x49B8E0 (initialization), 0x49C2C0 (1 ms envelope update),
+// 0x499E90 (PC speaker selection and noise generation).
 internal static class SpeakerPercussion
 {
-    internal readonly record struct Pulse(double Hz,double Envelope,bool Gate=true);
-    static readonly Lazy<Task<(Pulse[][] Normal,Pulse[][] Retro)>> banks=new(
-        ()=>Task.Run(()=> (Build(false),Build(true))),LazyThreadSafetyMode.ExecutionAndPublication);
-    internal static Task<(Pulse[][] Normal,Pulse[][] Retro)> PrepareAsync()=>banks.Value;
-    internal static Pulse[] Track(int note,bool useRetro)
+    internal static bool Supported(int key) => key is
+        35 or 36 or 38 or 39 or 40 or 41 or 42 or 43 or 44 or 45 or 46 or
+        47 or 48 or 49 or 50 or 51 or 53 or 55 or 57 or 59 or 67 or 68 or
+        69 or 70 or 80 or 81 or 82;
+    internal static bool IsNoise(int key) => key is
+        38 or 39 or 40 or 42 or 44 or 46 or 49 or 51 or 53 or 55 or
+        57 or 59 or 69 or 70 or 82;
+
+    // The original speaker selection explicitly skips these four long cymbals.
+    internal static bool SpeakerSupported(int key)=>Supported(key)&&key is not (46 or 51 or 53 or 59);
+    internal const int DirectNoise = -2;
+    internal const int PitchedDrum = -1;
+    internal const float EndEnvelope=.003f;
+    internal const float VolumeFactor=0.0694444477558136f;
+
+    internal static float InitialEnvelope(int key,bool retro,float velocity)=>
+        key switch{
+            35 or 36=>retro?6.5f:8f,
+            38 or 40=>retro?4.6f:3.6f,
+            39=>4.5f,
+            41 or 43 or 45 or 47 or 48 or 50=>(float)(3.5+.25*velocity),
+            46=>2.3f,51 or 59=>1.62f,67 or 68 or 69 or 70=>2.1f,
+            80 or 81=>1.5f,82=>1.05f,_=>2.7f
+        };
+    internal static float AdvanceEnvelope(int key,bool retro,float e)=>
+        key switch{
+            35=>(float)(e*(retro ? .965f : .9824f)),36=>(float)(e*(retro ? .958f : .9735f)),
+            38=>(float)(e*.99f),40=>(float)(e*.985f),
+            39 or 44=>(float)(e-.048f),42=>(float)(e-.0765f),
+            41 or 43 or 45 or 47 or 48 or 50=>(float)(e*.983f),
+            46=>(float)(e-.00540074),49 or 57=>(float)(e*.9972f),
+            51 or 59=>(float)(e/(e/120.0+1.002f)),
+            53=>(float)(e/(e/90.0+1.002f)),55=>(float)(e/(e/150.0+1.0023f)),
+            67 or 68 or 70=>(float)(e*.94f),69=>(float)(e-.04f),
+            80=>(float)(e-.05f),81=>(float)(e-.004755f),82=>(float)(e-.02f),
+            _=>0
+        };
+    internal static float AmplitudeEnvelope(int key,float e,float random)=>
+        (key switch{39=>random*e,69=>2.3f-e,82=>1.05f-e,_=>e})*VolumeFactor;
+
+    // 0x4E0730 clamps Hz before VB rounding, then divides as integers.
+    internal static int PercussionDivisor(double hz)=>!double.IsFinite(hz)||hz<=0
+        ?0:1193182/(int)Math.Round(Math.Clamp(hz,19,32000));
+
+    // The PIT holds a square wave at full volume until stopped. For bells,
+    // triangles and wooden strikes, drive bit 1 directly so the hit can decay.
+    // Keep this decision independent of the NAudio oscillator type.
+    internal static int SpeakerKey(int nativeKey,int note,InstrumentChoice? tone)
     {
-        var prepared=PrepareAsync().GetAwaiter().GetResult();
-        return (useRetro?prepared.Retro:prepared.Normal)[note];
+        if(nativeKey>=0)return nativeKey;
+        return (note,tone) switch{
+            (75 or 76 or 77,{ Program:115, Msb:0, Lsb:0 })=>note,
+            (37 or 85,{ Program:115, Msb:8, Lsb:1 })=>note,
+            (54 or 83,{ Program:113, Msb:16, Lsb:3 })=>note,
+            _=>-1
+        };
     }
 
-    static Pulse[][] Build(bool old)
+    internal static bool IsImpact(int key)=>key is 37 or 54 or 67 or 68 or 75 or 76 or 77 or 80 or 81 or 83 or 85;
+    internal const int ImpactRate=8600;
+    // Release priority before the tail becomes inaudible, even at zero cutoff.
+    internal static double ImpactDuration(int key)=>key switch{
+        37 or 85=>.026,54 or 83=>.060,67 or 68=>.034,75=>.017,
+        76 or 77=>.026,80=>.025,81=>.190,_=>0
+    };
+
+    // One-bit approximation of a strike. Two inharmonic resonances and a
+    // short noisy attack avoid a constant carrier. Time is measured from
+    // note-on, so yielding to another voice cannot restart the attack.
+    internal static bool ImpactGate(int key,double age,double pitch,double velocity,ref uint seed)
     {
-        var bank=new Pulse[128][];
-        Array.Fill(bank,Array.Empty<Pulse>());
-        foreach(int key in new[]{35,36,38,39,40,41,42,43,44,45,46,47,48,49,50,51,53,55,57,59,67,68,69,70,80,81,82}){
-            int length=key switch{
-                35 or 36=>56,41 or 43 or 45 or 47 or 48 or 50=>64,
-                42=>13,44=>26,46=>74,49 or 57=>98,55=>80,51 or 59=>65,
-                53=>52,80=>20,81=>76,69 or 82=>46,39=>32,_=>38};
-            var track=bank[key]=new Pulse[length];
-            int start=key switch{35=>360,36=>280,41=>250,43=>285,45=>330,47=>410,48=>500,50=>600,_=>0};
-            bool reverse=key is 69 or 82;
-            bool snare=key is 38 or 40;
-            var noise=new Random(13400+key);
-            double z1=0,z2=0,held=0,previous=0;
-            int sample=0,lastEdge=-1;
-            double period=0;
-            for(int ms=0;ms<length;ms++){
-                double t=ms/(length-1.0);
-                double level=reverse?t:1-t;
-                // Density approximates amplitude on the binary speaker.
-                bool gate=ms==0&&!reverse||noise.NextDouble()<Math.Sqrt(level);
-                if(start>0){
-                    double hz=start*Math.Pow(.16,t);
-                    // Approximate the normal kick's extra harmonics with short
-                    // octave accents. Retro uses a plain square sweep.
-                    if(!old&&(key is 35 or 36)&&ms%5==4&&ms<20)hz*=2;
-                    track[ms]=new(hz,level);continue;
-                }
-                if(key is 67 or 68){
-                    track[ms]=new(key==67?880:660,level,gate);continue;
-                }
-                double cutoff=key switch{
-                    38=>250,40=>300,39=>1000,42 or 44 or 46=>8000,
-                    51=>3300,59=>3500,53=>1800,55=>1350*Math.Pow(10500.0/1350,t),
-                    69 or 70 or 82=>9500,_=>0};
-                double q=key is 38 or 40 or 39 or 51 or 53 or 59 or 70 or 82?3.0:.707;
-                double w=2*Math.PI*cutoff/Synth.Rate,c=Math.Cos(w),a=Math.Sin(w)/(2*q);
-                double b0=(1-c)/(2*(1+a)),a1=-2*c/(1+a),a2=(1-a)/(1+a);
-                int end=(ms+1)*Synth.Rate/1000;
-                double sum=0;int edges=0;
-                for(;sample<end;sample++){
-                    if(key is 80 or 81){
-                        if(sample%4==0)held=Math.Sin(2*Math.PI*2900*sample/Synth.Rate);
-                    }else if(!old||!snare||sample%12==0)held=noise.NextDouble()*2-1;
-                    double value=held;
-                    if(cutoff>0){
-                        value=b0*held+z1;
-                        z1=2*b0*held-a1*value+z2;
-                        z2=b0*held-a2*value;
-                    }
-                    if(previous<=0&&value>0){
-                        if(lastEdge>=0){sum+=sample-lastEdge;edges++;}
-                        lastEdge=sample;
-                    }
-                    previous=value;
-                }
-                if(edges>0)period=sum/edges;
-                double tone=period>0?Synth.Rate/period:cutoff>0?cutoff:10000;
-                if(key is 80 or 81)tone=ms==0?2900:Math.Clamp(tone,2750,3050);
-                if(old&&snare&&ms%4!=0)tone=track[ms-1].Hz;
-                track[ms]=new(Math.Clamp(tone,40,18000),level,gate);
-            }
-        }
-        return bank;
+        double ms=age*1000;
+        var (low,high,decayMs,texture)=key switch{
+            67 or 68=>(pitch*.56,pitch,8.0,.28),
+            80 or 81=>(pitch*.63,pitch,key==80?6.0:52.0,.40),
+            75 or 76 or 77=>(pitch,pitch*1.79,key==75?4.0:6.0,.22),
+            37 or 85=>(820.0,1400.0,6.0,.65),
+            54 or 83=>(1670.0,3110.0,14.0,1.0),
+            _=>throw new ArgumentOutOfRangeException(nameof(key))
+        };
+        double level=Math.Exp(-ms/decayMs)*(.4+.6*velocity);
+        double phase=2*Math.PI*age;
+        double ring=.56*Math.Sin(low*phase)+.44*Math.Sin(high*phase);
+        double mix=texture+(1-texture)*Math.Exp(-ms/1.8);
+        double density=level*(.43+.42*(1-mix)*ring);
+        return NextVbRandom(ref seed)<density;
+    }
+
+    internal static double NoiseRate(int key,double sampleRate)=>key switch{
+        38=>3200,40=>3900,39=>5000,42 or 44=>6150,49=>6200,57=>7800,
+        69 or 70 or 82=>8600,_=>Math.Clamp(sampleRate*.25,1,8600)
+    };
+    internal static double GateProbability(float envelope)=>Math.Min(.5,envelope*.1f+.05f);
+    internal static float NextVbRandom(ref uint state)
+    {
+        // VB6 Rnd: 24-bit LCG. The original runtime's session seed is unknown.
+        state=unchecked(state*1140671485u+12820163u)&0xffffff;
+        return state/16777216f;
     }
 }

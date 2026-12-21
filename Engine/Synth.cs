@@ -64,9 +64,9 @@ public sealed partial class Synth : ISampleProvider
         public bool Released,Held,Drum,Attacking,Secondary;
         public DrumSound Sound;
         public bool RetroHit;
-        public int DrumKey=-1;
-        public SpeakerPercussion.Pulse[]? Pattern;
-        public int PulseIndex;
+        public int DrumKey=-1,SpeakerKey=-1;
+        public double StrikeHz;
+        
         public double Env,Phase,Phase1,Phase2,Age,Filter,Noise,NoisePhase,ReleaseAge;
         public required Dictionary<string,double> P;
         public double Get(string k,double fallback=0)=>P.GetValueOrDefault(k,fallback);
@@ -108,17 +108,19 @@ public sealed partial class Synth : ISampleProvider
     readonly double[] percussionGain=new double[16];
     // The drum generator already has its own envelope and strike level.
     // A separate mix gain keeps filtered noise audible beside pitched voices.
-    const double ToneMixGain=.18, PercussionMixGain=.50;
+    const double ToneMixGain=.18, PercussionMixGain=1.0;
     uint drumSeed=134;
     readonly double[] toneRight=new double[16],channelMix=new double[16],distortionLevels=new double[16],distortionAfter=new double[16];
     readonly double[] expressionGain=new double[16],volumeGain=new double[16],leftPan=new double[16],rightPan=new double[16],reverbGain=new double[16],chorusGain=new double[16];
+    readonly double[] drumExpression=new double[16];
     int chorusDelay;
     void UpdateChannelMix(){
         for(int ch=0;ch<16;ch++){
             expressionGain[ch]=Expression(ch)/127.0;
             double volume=Volume(ch)/127.0;
             volumeGain[ch]=volume*ToneMixGain;
-            percussionGain[ch]=volume*PercussionMixGain;
+            percussionGain[ch]=DrumGain(Volume(ch))*PercussionMixGain;
+            drumExpression[ch]=DrumGain(Expression(ch));
             double pan=Math.Clamp(.5+(Pan(ch)/127.0-.5)*options.Stereo,0,1);
             leftPan[ch]=Math.Sqrt(1-pan);rightPan[ch]=Math.Sqrt(pan);
             reverbGain[ch]=(overrides[ch].Reverb??channels[ch].Reverb)/127.0;
@@ -160,7 +162,7 @@ public sealed partial class Synth : ISampleProvider
             if(v.Sound.Position>0){
                 return new VoiceView(v.Slot+1,v.Channel+1,v.Note,"Release",WaveName(v.Wave),
                     Math.Round(v.CachedHz), (int)Math.Clamp(AudibleLevel(v)*100,0,100),v.Sound.Pan,
-                    Math.Round(Rate*v.Sound.Pitch/v.Sound.Hold),options.Filters?v.CutoffHz:0);
+                    Math.Round(v.Sound.SampleRate),options.Filters?v.CutoffHz:0);
             }
             double nominal=440*v.FrequencyMultiplier*Math.Pow(2,(v.PitchNote-69)/12.0);
             double hz=Freq(v);
@@ -218,7 +220,7 @@ public sealed partial class Synth : ISampleProvider
         var mute=channels.Select(c=>c.Muted).ToArray();
         channels=Enumerable.Range(0,16).Select(i=>new Channel{Muted=mute[i],Reverb=options.DefaultReverb,Chorus=options.DefaultChorus}).ToArray();
         ResetTuning();
-        drumSeed=134;Array.Clear(receiveDrumOff);voices.Clear();lastDrumSlot=lastSpeakerSlot=-1;drumUntil=0;cursor=0;globalCursor=0;globalTime=0;sectionCursor=-1;sectionRemaining=0;frame=0;lastEffectFrame=-1000000;eventTime=0;paused=false;lcd.Reset();Array.Clear(echoL);Array.Clear(echoR);Array.Clear(chorusL);Array.Clear(chorusR);Array.Clear(channelScope);
+        drumSeed=134; speakerNoiseSeed=134;Array.Clear(receiveDrumOff);voices.Clear();lastNoiseHit=null;lastSpeakerSlot=-1;drumUntil=0;cursor=0;globalCursor=0;globalTime=0;sectionCursor=-1;sectionRemaining=0;frame=0;lastEffectFrame=-1000000;eventTime=0;paused=false;lcd.Reset();Array.Clear(echoL);Array.Clear(echoR);Array.Clear(chorusL);Array.Clear(chorusR);Array.Clear(channelScope);
     }
     public void Play(){lock(sync){if(song==null)return;if(eventTime>=song.Duration)Reset();paused=false;playing=true;}}
     public void Pause(){lock(sync){playing=false;paused=true;Array.Clear(channelScope);}}
@@ -237,7 +239,9 @@ public sealed partial class Synth : ISampleProvider
     public void Mute(int channel,bool value){lock(sync){channels[channel].Muted=value;if(value)voices.RemoveAll(v=>v.Channel==channel);}}
     public void Live(int status,int a,int b){lock(sync){if(paused){voices.Clear();paused=false;}Apply(status,a,b);}}
     public void LiveSystem(byte[] data){lock(sync)SystemMessage(data);}
-    double AudibleLevel(Voice n)=>Math.Max(0,n.Env)*n.Velocity/127.0*Volume(n.Channel)/127.0*Expression(n.Channel)/127.0*n.Boost;
+    double AudibleLevel(Voice n)=>n.DrumKey>=0
+        ?Math.Max(0,n.Env)*DrumGain(n.Velocity)*DrumGain(Volume(n.Channel))*DrumGain(Expression(n.Channel))
+        :Math.Max(0,n.Env)*n.Velocity/127.0*Volume(n.Channel)/127.0*Expression(n.Channel)/127.0*n.Boost;
     public ChannelView[] Snapshot(bool includeWaveform=true){lock(sync)return channels.Select((raw,i)=>{
         var c=Effective(i);var v=voices.Where(v=>v.Channel==i).ToArray();
         double level=paused?0:Math.Clamp(v.Sum(AudibleLevel),0,1);
@@ -352,14 +356,13 @@ public sealed partial class Synth : ISampleProvider
                 bool drum=Drum(ch);
                 var map=drum?presets.DrumMap(a):default;
                 int drumKey=drum&&map.tone==null?map.note:-1;
-                var pattern=drumKey<0?null:SpeakerPercussion.Track(drumKey,options.RetroPercussion);
-                if(pattern is {Length:0})break;
+                if(drumKey>=0&&!SpeakerPercussion.Supported(drumKey))break;
                 if(c.Mono)voices.RemoveAll(v=>v.Channel==ch);
                 foreach(var old in voices)if(old.Channel==ch&&old.Note==a&&!old.Released){old.Held=false;old.Released=true;}
                 var o=overrides[ch];var p=presets.Get(o.Program??c.Program,o.Msb??c.Msb,o.Lsb??c.Lsb);int pitch=a;
                 if(drum){pitch=map.note;
-                    int group=ChokeGroup(drumKey);
-                    if(group>=0)voices.RemoveAll(n=>n.Channel==ch&&n.Drum&&ChokeGroup(n.DrumKey)==group);
+                    if(drumKey>=0)
+                        voices.RemoveAll(n=>n.Channel==ch&&Chokes(drumKey,n.DrumKey));
                     if(map.tone!=null)p=presets.Get(map.tone.Program,map.tone.Msb,map.tone.Lsb);
                     else{bool tonal=pitch is 35 or 36 or 41 or 43 or 45 or 47 or 48 or 50 or 67 or 68 or 80 or 81;bool longDecay=pitch is 46 or 49 or 51 or 57 or 59;
                         p=new(){["OscWave"]=options.RetroPercussion&&(pitch is 35 or 36)?1:tonal?0:5,["AttackStart"]=1,["DecaySpeed"]=longDecay?.998:tonal?.985:.96,["DecayStyle"]=0,["SustainLevel"]=0,["ReleaseSpeed"]=longDecay?.998:.97,["NoiseBaseFreq"]=options.RetroPercussion&&(pitch is 38 or 40)?3800:0,["LPUsing"]=options.RetroPercussion&&(pitch is 35 or 36)?0:1,["LPFreqMax"]=tonal?1500:7000};
@@ -377,20 +380,26 @@ public sealed partial class Synth : ISampleProvider
                             var n=voices[i];if(!n.Released&&!n.Drum)continue;
                             double volume=AudibleLevel(n);if(volume<quietest){quietest=volume;victim=i;}
                         }
-                        voices.RemoveAt(victim<0?0:victim);
+                        if(victim<0){victim=0;for(int i=1;i<voices.Count;i++)if(voices[i].Age>voices[victim].Age)victim=i;}
+                        voices.RemoveAt(victim);
                     }
                     Span<bool> usedSlots=stackalloc bool[256];usedSlots.Clear();
                     foreach(var existing in voices)usedSlots[existing.Slot]=true;
                     int slot=0;while(slot<255&&usedSlots[slot])slot++;
-                    var v=new Voice{Channel=ch,Note=a,PitchNote=pitch,Slot=slot,RetroHit=options.RetroPercussion,Pattern=pattern,DrumKey=drumKey,Secondary=secondary,StartNote=start,FrequencyMultiplier=multiplier,
+                    var v=new Voice{Channel=ch,Note=a,PitchNote=pitch,Slot=slot,RetroHit=options.RetroPercussion,DrumKey=drumKey,Secondary=secondary,StartNote=start,FrequencyMultiplier=multiplier,
                         PortaDuration=c.Portamento?c.PortamentoTime/1000.0:0,
                         Detune=drum?0:(random.NextDouble()*2-1)*options.Detune,Velocity=Math.Clamp((int)Math.Round(b*relativeVelocity),1,127),
                         P=p,Env=Math.Clamp(p.GetValueOrDefault("AttackStart",1),0,1),Attacking=p.GetValueOrDefault("AttackStart",1)<1,Drum=drum};
+                    if(drum){
+                        v.SpeakerKey=SpeakerPercussion.SpeakerKey(drumKey,a,map.tone);
+                        if(drumKey<0&&v.SpeakerKey>=0)
+                            v.StrikeHz=440*Math.Pow(2,(pitch-69)/12.0);
+                    }
                     if(drumKey>=0){
                         v.Sound.Pan=notePan>=0?notePan:Pan(ch);
                         // Capture the wheel here, before subsequent events at the same tick.
                         double range=c.BendSemitones==int.MinValue?options.BendRange:c.BendSemitones+c.BendCents;
-                        v.Sound.Pitch=options.PitchBend&&(drumKey is 42 or 44 or 46 or 49 or 51 or 53 or 55 or 57 or 59)
+                        v.Sound.Pitch=options.PitchBend&&UsesNotePitch(drumKey)
                             ?Math.Pow(2,BendScale(c.Bend)*range/12):1;
                     }
                     if(notePan>=0){
@@ -410,9 +419,9 @@ public sealed partial class Synth : ISampleProvider
                 break;
             case 0x80:case 0x90:
                 if(receiveDrumOff[a])voices.RemoveAll(n=>n.Channel==ch&&n.Drum&&n.Note==a);
-                if((status&240)==0x90){
+                if((status&240)==0x90&&Drum(ch)){
                     var offMap=presets.DrumMap(a);
-                    if(offMap.tone==null&&ChokeGroup(offMap.note)>=0)
+                    if(offMap.tone==null&&StopsOnZeroVelocity(offMap.note))
                         voices.RemoveAll(n=>n.Channel==ch&&n.DrumKey==offMap.note);
                 }
                 foreach(var v in voices)if(v.Channel==ch&&v.Note==a&&!v.Released&&!v.Drum){if(LastSlot<0)LastSlot=v.Slot;v.Held=c.Sustain;v.Released=!c.Sustain;}break;
@@ -558,23 +567,17 @@ public sealed partial class Synth : ISampleProvider
         Events();double l=0,r=0,revL=0,revR=0,choL=0,choR=0;bool collect=sound&&frame%4==0;if(sound){if((frame&31)==0)UpdateChannelMix();Array.Clear(channelMix);Array.Clear(toneRight);Array.Clear(drumLeft);Array.Clear(drumRight);Array.Clear(distortionLevels);}
         for(int i=voices.Count-1;i>=0;i--){
             var v=voices[i];
-            if(!sound&&v.Pattern is { } track){
-                int ms=v.PulseIndex*1000/Rate;
-                if(ms>=track.Length){voices.RemoveAt(i);continue;}
-                v.Env=track[ms].Envelope;
-                v.Age=++v.PulseIndex/(double)Rate;
-                continue;
-            }
-            if(sound&&v.DrumKey>=0){
+            if(v.DrumKey>=0){
                 // TONE remaps have DrumKey=-1 and use the normal instrument engine.
                 if(v.Sound.Position==0){
                     drumSeed=unchecked(drumSeed*1664525u+1013904223u);
-                    StartDrum(v,v.RetroHit,v.Sound.Pan,drumSeed,options.Stereo);
+                    StartDrum(v,v.RetroHit,v.Sound.Pan,drumSeed,options.Stereo,ref speakerNoiseSeed);
                 }
-                double hit=DrumSample(v,options);
-                if(v.Sound.Reverse?v.Sound.Position*v.Sound.Rise>=1:v.Env<.0004)
+                double hit=DrumSample(v,options,ref speakerNoiseSeed);
+                if(v.Sound.RawEnvelope<=SpeakerPercussion.EndEnvelope)
                     voices.RemoveAt(i);
-                if(double.IsFinite(hit)){
+                
+                if(sound&&double.IsFinite(hit)){
                     drumLeft[v.Channel]+=hit*v.Sound.Left;
                     drumRight[v.Channel]+=hit*v.Sound.Right;
                 }
@@ -610,7 +613,7 @@ public sealed partial class Synth : ISampleProvider
         if(sound)for(int ch=0;ch<16;ch++){
             bool split=channels[ch].RandomPan&&!overrides[ch].Pan.HasValue;
             double sample=channelMix[ch],other=toneRight[ch];
-            double dl=drumLeft[ch]*expressionGain[ch],dr=drumRight[ch]*expressionGain[ch];
+            double dl=drumLeft[ch]*drumExpression[ch],dr=drumRight[ch]*drumExpression[ch];
             if(options.Filters&&channels[ch].Cut<64){
                 sample=channels[ch].Filter(sample);
                 if(split)other=channels[ch].FilterRight(other);
@@ -678,13 +681,22 @@ public sealed partial class Synth : ISampleProvider
             }
         }
     }
-    static int ChokeGroup(int key)=>key switch{
-        38 or 40=>38,42 or 44 or 46=>42,49 or 57=>49,80 or 81=>80,_=>-1
+    // Rev134 0x498E38: a short closed hat or muted triangle can finish
+    // underneath the next strike. Rides retrigger independently.
+    static bool Chokes(int incoming,int sounding)=>incoming switch{
+        42 or 44 or 46=>sounding is 44 or 46,
+        80 or 81=>sounding==81,
+        38 or 40 or 49 or 51 or 53 or 57 or 59=>sounding==incoming,
+        _=>false
     };
+    static bool StopsOnZeroVelocity(int key)=>key is 38 or 40 or 42 or 44 or 46 or 49 or 57 or 80 or 81;
     internal int SpeakerSlot {get;private set;}=-1;
-    int lastDrumSlot=-1;
+    Voice? lastNoiseHit;
+    uint speakerNoiseSeed=134;
+    internal double SpeakerNoiseRateHz {get;private set;}=8600;
     long drumUntil;
-    readonly double[] drumPitches=new double[256];
+    double speakerNoiseProbability;
+    readonly Voice?[] drumSlots=new Voice?[256];
     readonly HashSet<int> speakerDivisors=new();
     readonly Voice?[] speakerSlots=new Voice?[256];
     public (double Frequency,int Count) SpeakerStep(int frames,double minimum,double cutoff,bool advance=true)
@@ -693,41 +705,69 @@ public sealed partial class Synth : ISampleProvider
             SpeakerSlot=-1;
             if(paused)return (0,0);
             for(int i=0;i<frames;i++)Step(false,out _,out _);
-            if(gain==0||voices.Count==0){lastSpeakerSlot=-1;return (0,0);}
+            if(gain==0||voices.Count==0){lastNoiseHit=null;lastSpeakerSlot=-1;drumUntil=0;return (0,0);}
             Array.Clear(speakerSlots);
-            Array.Clear(drumPitches);
-            int firstDrum=-1,nextDrum=-1;
+            Array.Clear(drumSlots);
+            int firstDrum=-1;
             int limit=0;
             for(int i=voices.Count-1;i>=0;i--){
                 var v=voices[i];
                 if(v.Secondary)continue;
                 double scale=(options.SpeakerVolume?Volume(v.Channel)/127.0:1)*
                              (options.SpeakerExpression?Expression(v.Channel)/127.0:1);
-                if(v.Pattern is { } track){
-                    var pulse=track[Math.Max(0,v.PulseIndex-1)*1000/Rate];
-                    if(!pulse.Gate||scale<=0||scale<cutoff)continue;
-                    if(options.SpeakerEnvelope&&pulse.Envelope*scale<cutoff)continue;
-                    drumPitches[v.Slot]=PitMath.Fold(pulse.Hz,minimum);
-                    if(firstDrum<0||v.Slot<firstDrum)firstDrum=v.Slot;
-                    if(v.Slot>lastDrumSlot&&(nextDrum<0||v.Slot<nextDrum))nextDrum=v.Slot;
+                int key=v.SpeakerKey;
+                if(key>=0){
+                    if(v.DrumKey>=0){
+                        // Native percussion uses the raw Rev134 cutoff.
+                        if(!SpeakerPercussion.SpeakerSupported(key)||v.Sound.RawEnvelope*.66f<=cutoff)continue;
+                    }else if((options.SpeakerEnvelope?v.Env:1)*scale<=cutoff)continue;
+                    if(SpeakerPercussion.IsImpact(key)&&v.Age>=SpeakerPercussion.ImpactDuration(key))continue;
+                    drumSlots[v.Slot]=v;
+                    var current=firstDrum<0?null:drumSlots[firstDrum];
+                    // Repeated strikes must start a fresh attack even when an
+                    // older hit still occupies the lowest numbered slot.
+                    if(current==null||key>current.SpeakerKey||
+                       (key==current.SpeakerKey&&(SpeakerPercussion.IsImpact(key)
+                           ?v.Age<current.Age:v.Slot<firstDrum)))firstDrum=v.Slot;
                     continue;
                 }
-                // TONE mappings are ordinary pitched presets, even when their
-                // target note is itself a drum number or their oscillator is noise.
+                // A noise preset has no pitch to put in the melody queue.
+                if(v.Drum&&v.Wave==5)continue;
+                // Ordinary melodic notes resume once percussion finishes.
                 if(!v.Attacking&&scale*(options.SpeakerEnvelope?v.Env:1)<cutoff)continue;
                 speakerSlots[v.Slot]=v;limit=Math.Max(limit,v.Slot+1);
             }
-            // Interleave simultaneous hits instead of masking the earlier ones.
-            // A low kick needs at least one PIT cycle before switching.
+            // Native Rev134 chooses the highest eligible percussion note,
+            // and drives noise with Rnd <= min(.5, .05 + rawEnvelope*.1).
             if(firstDrum>=0){
-                if(frame>=drumUntil||lastDrumSlot<0||drumPitches[lastDrumSlot]==0){
-                    lastDrumSlot=nextDrum<0?firstDrum:nextDrum;
-                    drumUntil=frame+(long)Math.Ceiling(Rate/Math.Min(500,drumPitches[lastDrumSlot]));
+                // A noise run in the executable lasts five milliseconds.
+                // Preserve its selected voice and probability for that interval.
+                // Voice slots are recycled when a hit is choked or stolen.
+                if(frame<drumUntil&&lastNoiseHit is Voice prior&&drumSlots[prior.Slot]==prior)
+                    firstDrum=prior.Slot;
+                var drum=drumSlots[firstDrum]!;
+                SpeakerSlot=firstDrum;
+                if(SpeakerPercussion.IsImpact(drum.SpeakerKey)){
+                    lastNoiseHit=null;drumUntil=0;
+                    SpeakerNoiseRateHz=SpeakerPercussion.ImpactRate;
+                    double pitch=drum.DrumKey>=0?drum.CachedHz:drum.StrikeHz;
+                    bool pulse=SpeakerPercussion.ImpactGate(drum.SpeakerKey,drum.Age,pitch,
+                        drum.Velocity/127.0,ref speakerNoiseSeed);
+                    return (pulse?1:0,SpeakerPercussion.DirectNoise);
                 }
-                SpeakerSlot=lastDrumSlot;
-                return (drumPitches[lastDrumSlot],-1);
+                if(SpeakerPercussion.IsNoise(drum.DrumKey)){
+                    if(drum!=lastNoiseHit||frame>=drumUntil){
+                        lastNoiseHit=drum;drumUntil=frame+Rate/200;
+                        SpeakerNoiseRateHz=SpeakerPercussion.NoiseRate(drum.DrumKey,drum.Sound.SampleRate);
+                        speakerNoiseProbability=SpeakerPercussion.GateProbability(drum.Sound.RawEnvelope);
+                    }
+                    bool high=SpeakerPercussion.NextVbRandom(ref speakerNoiseSeed)<=speakerNoiseProbability;
+                    return (high?1:0,SpeakerPercussion.DirectNoise);
+                }
+                lastNoiseHit=null;drumUntil=0;
+                return (Math.Clamp(drum.CachedHz,1,18000),SpeakerPercussion.PitchedDrum);
             }
-            lastDrumSlot=-1;
+            lastNoiseHit=null;drumUntil=0;
             speakerDivisors.Clear();
             int first=-1,next=-1;double firstHz=0,nextHz=0;
             for(int slot=0;slot<limit;slot++){

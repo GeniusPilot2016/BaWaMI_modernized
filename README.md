@@ -60,9 +60,13 @@ The companion protocol uses ASCII lines terminated by LF. The host sends BWM? an
 
 Enable **Configuration → PC speaker → Use PC speaker** with PawnIO installed. Play a MIDI file or use live MIDI. Channel 10 starts in percussion mode. Click an instrument name to switch another channel to **Percussion mode**. Mute a drum channel to silence it. **Sound system → Use retro percussion** selects plain square kicks and coarser snare noise.
 
-The speaker implements the 25 sounds in the Rev134 info.txt percussion table. It uses separate kick and tom sweeps, clap and snare noise, three mutually exclusive hats, crash, splash and ride sounds, triangles, cabasa, maracas and shaker. The PC speaker plays one square wave at a time. The program converts filtered noise and sampled tones into pitch intervals, gives drum hits priority over melodies and alternates simultaneous hits. Tone mappings use their preset pitch instead of a drum pattern. Additional note assignments come from Data/percmap. Reload instruments after changing the files.
+The speaker gives percussion priority over melodies. Kicks and toms use falling timer pitches. Noise percussion uses direct pulses. As in the original PC speaker selection, notes 46, 51, 53 and 59 are skipped.
 
-The manual does not define exact PIT data. Hit lengths, filter resonance strengths, envelope timing and pulse scheduling are reconstructed. Hardware timing and sound will vary.
+This version intentionally changes how the speaker plays side stick (37), tambourine (54), agogos (67 and 68), claves (75), woodblocks (76 and 77), triangles (80 and 81), jingle bell (83) and castanets (85). It uses short, decaying pulse patterns to avoid a sustained high beep. The MC-500 effects (22 and 23) still beep by design. The NAudio renderer and the files in Data/percmap are unchanged.
+
+Play Tests/BaWaMI-PC-Speaker-Hits.mid with the PC speaker enabled and looping off. It plays the 11 changed notes in the order listed above, one per second, starting at 0.5 seconds. Each marker identifies the MIDI note. The pulse patterns are approximations and hardware timing can affect their sound.
+
+Run the playback checks with `dotnet run --project Tests/PlaybackTests.csproj`. The speaker routing tests do not open the driver.
 
 ## Launch this revision on Windows
 

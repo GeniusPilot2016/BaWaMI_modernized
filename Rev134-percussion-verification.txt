@@ -1,0 +1,34 @@
+Rev134 native percussion verification
+SHA-256: 78b6176aaef6ad42ccac9807c3c2e367cab1c94012c2647c788055275246c275
+
+Extracted numeric constants from supplied PE32 (image base 0x400000):
+Raw envelope stop                     0x00401D18  0.00300000002608
+Volume scaler                         0x00402C30  0.0694444477558
+Kick 35 normal multiply               0x00402C74  0.982400000095
+Kick 36 normal multiply               0x00402C84  0.973500013351
+Kick 35 retro multiply                0x00402C80  0.964999973774
+Kick 36 retro multiply                0x00402C90  0.958000004292
+Kick 35 normal target                 0x00402C70  280
+Kick 36 normal target                 0x00402C8C  360
+Closed hat subtract                   0x00402C94  0.0764999985695
+Clap/pedal hat subtract               0x00402C98  0.0480000004172
+Open hat subtract                     0x00402C68  0.00540074
+Crash decay                           0x00402CA8  0.997200012207
+Snare 38 decay                        0x00402CA0  0.990000009537
+Snare 40 decay                        0x00402C9C  0.985000014305
+Tom decay                             0x00402C60  0.98299998045
+PC speaker raw envelope scaler        0x00402B80  0.660000026226
+PC speaker probability factor         0x004029EC  0.10000000149
+PC speaker noise interval burst       0x00402B70  0.00499999988824
+
+Native entry points:
+0x49B8E0: Initialize percussion
+0x49C2C0: Update envelope and pitch each millisecond
+0x499E90: Select and render PC speaker percussion
+0x4E07E0 / 0x4E0820: Direct high/low speaker output
+
+PC speaker noise rates: snare lower 3200, upper 3900, clap 5000, closed/pedal hi-hat 6150, crash 1 6200, crash 2 7800, cabasa/maracas/shaker 8600 Hz. Open hat and ride cymbals/bell excluded.
+
+The compiled binary contradicts the older manual in several places: note 35 normal sweep targets 280 Hz, note 36 360 Hz; upper snare cutoff 390 Hz; rides 3700 and 4200 Hz. The port uses executable values.
+
+Not a PCM equivalence test. FMOD oscillator PRNG, oscillator interpolation, filter implementation, pan law, session RNG seed, hardware scheduling, and actual Windows output have not been compared. NAudio and PawnIO remain in use.

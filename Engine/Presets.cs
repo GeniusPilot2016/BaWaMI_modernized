@@ -25,7 +25,7 @@ public sealed class Presets
     public Dictionary<string,double> Get(int program,int msb,int lsb)
         =>cache.TryGetValue((program,msb,lsb),out var variant)?variant:cache.TryGetValue((program,0,0),out var standard)?standard:defaults;
 
-    public (int note,InstrumentChoice? tone) DrumMap(int note)=>drumMaps.TryGetValue(note,out var map)?map:(note,null);
+    public (int note,InstrumentChoice? tone) DrumMap(int note)=>!SpeakerPercussion.Supported(note)&&drumMaps.TryGetValue(note,out var map)?map:(note,null);
     (int note,InstrumentChoice? tone) LoadDrumMap(int note)
     {
         if(drumMaps.TryGetValue(note,out var map))return map;

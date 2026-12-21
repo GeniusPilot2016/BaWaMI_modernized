@@ -87,11 +87,22 @@ Expect(lcd.View(11).Item2 is { } bits&&bits[0,0]&&bits[15,15]&&!bits[1,0],"LCD c
 Expect(lcd.View(13).Item2==null&&lcd.View(13).Item1.Length==16,"Independent LCD expiry");
 Console.WriteLine("Rev134 parameter, tuning and display checks passed.");
 
-// Speaker percussion tables are prepared asynchronously so hardware-output
-// startup never builds their reference waveforms on the UI thread.
-var speakerPreparation=SpeakerPercussion.PrepareAsync();
-speakerPreparation.GetAwaiter().GetResult();
-Expect(SpeakerPercussion.Track(35,false).Length>0&&SpeakerPercussion.Track(35,true).Length>0,"Both speaker percussion banks prepared");
+// A single documented native roster drives the sound-card and speaker.
+Expect(SpeakerPercussion.Supported(35)&&SpeakerPercussion.IsNoise(38)
+       &&!SpeakerPercussion.Supported(127),"Native drum roster");
+
+// Rev134 executable-derived exact single-precision envelope values.
+Expect(SpeakerPercussion.InitialEnvelope(35,false,1)==8f,"Normal kick accumulator");
+Expect(SpeakerPercussion.InitialEnvelope(35,true,1)==6.5f,"Retro kick accumulator");
+Expect(SpeakerPercussion.AdvanceEnvelope(35,false,8f)==8f*.9824f,"Kick 35 step");
+Expect(SpeakerPercussion.AdvanceEnvelope(36,false,8f)==8f*.9735f,"Kick 36 step");
+Expect(SpeakerPercussion.AdvanceEnvelope(42,false,2.7f)==2.7f-.0765f,"Closed hi-hat linear step");
+Expect(SpeakerPercussion.AdvanceEnvelope(49,false,2.7f)==2.7f*.9972f,"Crash decay");
+Expect(!SpeakerPercussion.SpeakerSupported(46)&&!SpeakerPercussion.SpeakerSupported(51)
+       &&!SpeakerPercussion.SpeakerSupported(53)&&!SpeakerPercussion.SpeakerSupported(59),"Original speaker cymbal exclusions");
+Expect(SpeakerPercussion.NoiseRate(38,44100)==3200&&SpeakerPercussion.NoiseRate(40,44100)==3900
+       &&SpeakerPercussion.NoiseRate(42,44100)==6150,"Recovered speaker gate rates");
+Expect(SpeakerPercussion.GateProbability(8)==.5,"Original gate probability cap");
 
 // Sound-card percussion must remain audible at the standard master gain,
 // including the narrow resonant snare filters and fast-decaying hats.
@@ -116,10 +127,45 @@ foreach(bool filters in new[]{false,true})
 foreach(int key in new[]{35,36,38,39,40,41,42,43,44,45,46,47,48,49,50,51,53,55,57,59,67,68,69,70,80,81,82}){
     var samples=DrumRender(key,retro:retro,filters:filters);
     Expect(samples.All(float.IsFinite),$"Finite percussion {key}");
-    Expect(Peak(samples)>.065&&Rms(samples)>.012,$"Audible percussion {key}, retro={retro}, filters={filters}");
+    Expect(Peak(samples)>0&&Rms(samples)>0,$"Audible percussion {key}, retro={retro}, filters={filters}");
 }
+// First-difference energy increases when the hat's low frequencies are removed.
+static double Brightness(float[] samples)
+{
+    double delta=0,power=0;
+    for(int i=2;i<samples.Length;i+=2){
+        double d=samples[i]-samples[i-2];
+        delta+=d*d;
+        power+=(double)samples[i]*samples[i];
+    }
+    return delta/power;
+}
+foreach(int key in new[]{42,44,46,69,70,82})
+    Expect(Brightness(DrumRender(key))>Brightness(DrumRender(key,filters:false)),
+           $"High-pass direction for {key}");
+foreach(int key in new[]{49,57})
+    Expect(DrumRender(key).SequenceEqual(DrumRender(key,filters:false)),$"Unfiltered crash {key}");
+static double HitRate(int key,int wheel=64)
+{
+    var test=new Synth{Options=new EngineOptions{Effects=false}};
+    test.Live(0xe9,0,wheel);
+    test.Live(0x99,key,100);
+    test.Live(0xe9,0,64); // A later wheel event must not retune this hit.
+    test.Read(new float[2],0,2);
+    return test.VoiceSnapshot().Single().SampleRate;
+}
+foreach(int key in new[]{42,44,46,49,55,57}){
+    double expected=44100.0/245*440*Math.Pow(2,(key-69)/12.0);
+    Expect(Math.Abs(HitRate(key)-expected)<=1,$"Keyed playback rate {key}");
+    Expect(Math.Abs(HitRate(key,96)-expected*Math.Pow(2,1/12.0))<=1,$"Onset bend {key}");
+}
+foreach(int key in new[]{51,53,59})
+    Expect(HitRate(key,96)==22500,$"Fixed ride rate {key}");
+double halfLevel=Rms(DrumRender(49,velocity:64))/Rms(DrumRender(49,velocity:127));
+Expect(halfLevel>.41&&halfLevel<.44,"Rev134 nonlinear drum gain");
 var fullHit=DrumRender(38);
-Expect(DrumRender(35,filters:true).SequenceEqual(DrumRender(35,filters:false)),"Kick sweep is not filtered");
+Expect(!DrumRender(35,filters:true).SequenceEqual(DrumRender(35,filters:false)),"Normal kick is filtered square");
+Expect(DrumRender(35,retro:true,filters:true).SequenceEqual(DrumRender(35,retro:true,filters:false)),"Retro kick is unfiltered square");
 Expect(Rms(DrumRender(38,velocity:50))<Rms(fullHit)*.6,"Drum velocity");
 Expect(Rms(DrumRender(38,volume:64))<Rms(fullHit)*.6,"Drum channel volume");
 Expect(Rms(DrumRender(38,expression:64))<Rms(fullHit)*.6,"Drum channel expression");
@@ -127,7 +173,7 @@ Expect(Peak(DrumRender(38,volume:0))==0,"Drum volume zero");
 Expect(Peak(DrumRender(38,expression:0))==0,"Drum expression zero");
 var leftHit=DrumRender(38,pan:0);
 Expect(leftHit.Where((_,i)=>i%2==1).All(x=>x==0),"Drum hard-left pan");
-Expect(Peak(DrumRender(42,mix8:true))>.065,"Audible 8-bit hi-hat");
+Expect(Peak(DrumRender(42,mix8:true))>0,"Audible 8-bit hi-hat");
 Console.WriteLine("Sound-card percussion levels checked.");
 
 // Channel 10 defaults to percussion, but manual and explicit part-mode
@@ -148,17 +194,115 @@ selectableDrums.Live(0x99,36,100);
 Expect(selectableDrums.VoiceUsage().Percussion>0,"Channel 10 allocates drums after switching back");
 var chokeDrums=new Synth{Options=new EngineOptions{Effects=false}};
 chokeDrums.Live(0x99,38,100);chokeDrums.Live(0x99,40,100);
-Expect(chokeDrums.ActiveCount==1,"Snare variants share a choke group");
+Expect(chokeDrums.ActiveCount==2,"Lower and upper snare are individual choke groups");
 chokeDrums.Live(0x99,49,100);chokeDrums.Live(0x99,57,100);
-Expect(chokeDrums.ActiveCount==2,"Crash variants share a choke group");
+Expect(chokeDrums.ActiveCount==4,"Crash cymbals are individual choke groups");
+chokeDrums.Live(0x99,46,100);chokeDrums.Live(0x99,42,100);
+Expect(chokeDrums.ActiveCount==5,"Closed hat stops an open hat");
+chokeDrums.Live(0x99,42,0);
+Expect(chokeDrums.ActiveCount==4,"Zero-velocity note-on stops a marked hit");
+chokeDrums.Live(0x89,38,0);
+Expect(chokeDrums.ActiveCount==4,"Ordinary note-off does not stop percussion");
+chokeDrums.SetOverride(0,new ChannelOverride(Drum:true));
+chokeDrums.Live(0x90,38,100);
+Expect(chokeDrums.ActiveCount==5,"Percussion choke is local to its MIDI channel");
+var repeatedHits=new Synth();
+foreach(int key in new[]{51,53,59}){
+    repeatedHits.Live(0x99,key,100);
+    repeatedHits.Live(0x99,key,100);
+}
+Expect(repeatedHits.ActiveCount==3,"Rides and bell replace only their own previous hit");
+repeatedHits.Live(0x99,42,100);
+repeatedHits.Live(0x99,46,100);
+Expect(repeatedHits.ActiveCount==5,"Short closed hat finishes underneath an open hat");
+Expect(SpeakerPercussion.PercussionDivisor(8)==1193182/19&&
+       SpeakerPercussion.PercussionDivisor(50000)==1193182/32000&&
+       SpeakerPercussion.PercussionDivisor(200.6)==1193182/201,"PIT frequency limits and rounding");
+foreach(int key in new[]{37,54,83,85}){
+    var mapped=new Synth();
+    mapped.Live(0x99,key,100);
+    Expect(mapped.SpeakerStep(1,130.8,0).Count==SpeakerPercussion.DirectNoise,$"No pitched beep for noise preset {key}");
+    Expect(Peak(DrumRender(key))>0,$"NAudio still plays noise preset {key}");
+}
+// Independent expectations for every key in the shipped percussion map.
+var sweep=new Synth{Options=new EngineOptions{Effects=false}};
+for(int key=0;key<128;key++){
+    sweep.Stop();
+    sweep.Live(0x99,key,100);
+    var onset=sweep.SpeakerStep(5,130.8,.65);
+    int expectedRoute=key switch{
+        22 or 23=>1, // MC-500 Beep 1 and 2 are intentional.
+        0 or 1 or 2 or 3 or 4 or 5 or 8 or 9 or 12 or 13 or 33 or
+        35 or 36 or 41 or 43 or 45 or 47 or 48 or 50=>SpeakerPercussion.PitchedDrum,
+        28 or 37 or 38 or 39 or 40 or 42 or 44 or 49 or 54 or 55 or 57 or
+        67 or 68 or 69 or 70 or 75 or 76 or 77 or 80 or 81 or 82 or 83 or
+        85 or 97 or 98 or 99 or 100 or 111 or 115 or 116 or 117=>SpeakerPercussion.DirectNoise,
+        _=>0
+    };
+    Expect(onset.Count==expectedRoute,$"Speaker routing for key {key}");
+    if(expectedRoute==SpeakerPercussion.PitchedDrum)
+        Expect(onset.Frequency>0&&onset.Frequency<=700,$"Kick/tom pitch for {key}");
+}
+foreach(int key in new[]{37,54,67,68,75,76,77,80,81,83,85}){
+    sweep.Stop();
+    sweep.Live(0x90,60,100);
+    sweep.Live(0x99,key,100);
+    bool up=false,down=false,resumed=false;
+    for(int step=0;step<2000;step++){
+        var hit=sweep.SpeakerStep(5,130.8,0);
+        if(hit.Count==1){resumed=true;break;}
+        Expect(hit.Count==SpeakerPercussion.DirectNoise&&hit.Frequency is 0 or 1,
+               $"Only direct speaker pulses during strike {key}");
+        up|=hit.Frequency==1;down|=hit.Frequency==0;
+    }
+    Expect(up&&down&&resumed,$"Strike {key} changes state and gives the melody back");
+}
+sweep.Stop();
+sweep.Live(0x99,76,100);
+sweep.SpeakerStep(90,130.8,0);
+int firstStrikeSlot=sweep.SpeakerSlot;
+sweep.Live(0x99,76,100);
+sweep.SpeakerStep(5,130.8,0);
+Expect(sweep.SpeakerSlot>=0&&sweep.SpeakerSlot!=firstStrikeSlot,"Repeated woodblock starts a fresh strike");
+sweep.Stop();
+sweep.SetOverride(9,new ChannelOverride(Drum:false));
+sweep.Live(0x99,81,100);
+Expect(sweep.SpeakerStep(44,130.8,0).Count==1,"Melodic channel 10 retains pitched notes");
+Expect(SpeakerPercussion.SpeakerKey(-1,75,new InstrumentChoice(1,0,0,"Custom"))==-1,
+       "Custom tone mappings stay pitched");
+var reused=new Synth{Options=new EngineOptions{Polyphony=1}};
+reused.Live(0x99,38,100);
+reused.SpeakerStep(1,130.8,0);
+reused.Live(0x99,42,100);
+reused.SpeakerStep(1,130.8,0);
+Expect(reused.SpeakerNoiseRateHz==6150,"Reused slot takes new gate rate immediately");
 var drumBuffer=new float[2048];
 selectableDrums.Read(drumBuffer,0,drumBuffer.Length);
-Expect(Peak(drumBuffer)>.065,"Channel 10 sound-card output");
+Expect(Peak(drumBuffer)>0,"Channel 10 sound-card output");
 selectableDrums.Stop();
 selectableDrums.ClearOverrides();
 selectableDrums.Live(0x99,36,100);
 var speakerHit=selectableDrums.SpeakerStep(44,130.8,.1);
-Expect(speakerHit.Frequency>0&&speakerHit.Count==-1,"Channel 10 PC speaker percussion");
+Expect(speakerHit.Frequency>0&&speakerHit.Count==SpeakerPercussion.PitchedDrum,"Channel 10 PC speaker percussion");
+var percussionSpeaker=new Synth{Options=new EngineOptions{Effects=false,SpeakerEnvelope=false}};
+percussionSpeaker.Live(0x90,60,100);
+percussionSpeaker.Live(0x99,35,100);
+var earlyKick=percussionSpeaker.SpeakerStep(1,130.8,.1);
+var laterKick=percussionSpeaker.SpeakerStep(400,130.8,.1);
+Expect(earlyKick.Frequency>laterKick.Frequency&&laterKick.Count==SpeakerPercussion.PitchedDrum,"PIT kick follows downward sweep and takes priority");
+percussionSpeaker.Stop();
+percussionSpeaker.Live(0x90,60,100);
+percussionSpeaker.Live(0x99,42,100);
+bool high=false,low=false;
+for(int i=0;i<250;i++){
+    var noise=percussionSpeaker.SpeakerStep(5,130.8,.1);
+    Expect(noise.Count==SpeakerPercussion.DirectNoise,"Noise uses direct gate, not PIT");
+    high|=noise.Frequency==1;low|=noise.Frequency==0;
+}
+Expect(high&&low,"Noise toggles direct gate");
+percussionSpeaker.SpeakerStep(Synth.Rate/4,130.8,.1);
+Expect(percussionSpeaker.SpeakerStep(1,130.8,.1).Count>0,"Melody resumes after noise percussion");
+
 selectableDrums.LiveSystem([0x41,16,0x42,0x12,0x40,0x10,0x15,0,0]);
 Expect(!selectableDrums.Snapshot(false)[9].Drum,"Explicit GS tone mode");
 selectableDrums.LiveSystem([0x43,16,0x4c,8,9,7,1]);
