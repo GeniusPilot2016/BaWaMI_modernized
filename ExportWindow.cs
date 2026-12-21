@@ -69,11 +69,11 @@ public sealed class ExportWindow:Window
         // COLORREF is 0x00BBGGRR. Keep the navy chrome but make its title
         // readable. On older Windows the unsupported color attributes are
         // ignored and the OS draws its normal native caption.
+        int gray = 0x00C8D0D4;
         int black = 0x00000000;
-        int white = 0x00FFFFFF;
-        DwmSetWindowAttribute(handle, DwmwaBorderColor, ref black, sizeof(int));
-        DwmSetWindowAttribute(handle, DwmwaCaptionColor, ref black, sizeof(int));
-        DwmSetWindowAttribute(handle, DwmwaTextColor, ref white, sizeof(int));
+        DwmSetWindowAttribute(handle, DwmwaBorderColor, ref gray, sizeof(int));
+        DwmSetWindowAttribute(handle, DwmwaCaptionColor, ref gray, sizeof(int));
+        DwmSetWindowAttribute(handle, DwmwaTextColor, ref black, sizeof(int));
     }
     async Task Run()
     {
