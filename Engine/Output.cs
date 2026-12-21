@@ -69,24 +69,28 @@ public sealed class Output : IDisposable
                     new PitDumpRecorder(Path.Combine(AppContext.BaseDirectory,"pitdump.bin"),d.Interval,d.Seconds,d.Silence):
                     PitDumpRecorder.FromEnvironment();
                 started.TrySetResult(true);
-                var percussion=SpeakerPercussion.PrepareAsync();
-                while(!percussion.IsCompleted&&!c.IsCancellationRequested)c.Token.WaitHandle.WaitOne(10);
-                c.Token.ThrowIfCancellationRequested();
-                percussion.GetAwaiter().GetResult();
                 var clock=Stopwatch.StartNew();long last=clock.ElapsedTicks;double remainder=0;
                 long next=last,rotate=last;int previousCount=0;
                 while(!c.IsCancellationRequested){
                     long now=clock.ElapsedTicks;
                     trace?.Sample(speaker.CurrentDivisor);
-                    if(now<next){Thread.Sleep(1);continue;}
+                    if(now<next){
+                        if(previousCount==SpeakerPercussion.DirectNoise)Thread.SpinWait(12);
+                        else Thread.Sleep(1);
+                        continue;
+                    }
                     var exact=(now-last)*Synth.Rate/(double)Stopwatch.Frequency+remainder;
                     var frames=(int)Math.Min(exact,Synth.Rate/4);remainder=exact-Math.Floor(exact);last=now;
                     bool advance=now>=rotate;
                     var (hz,count)=synth.SpeakerStep(frames,min,cutoff,advance);
-                    speaker.Tone(hz);
+                    if(count==SpeakerPercussion.DirectNoise)speaker.DirectGate(hz>0);
+                    else if(count==SpeakerPercussion.PitchedDrum)speaker.PercussionTone(hz);
+                    else speaker.Tone(hz);
                     // Poll for percussion even during long melodic arpeggio slots.
-                    next=now+Stopwatch.Frequency/1000;
-                    if(!advance&&previousCount==count)continue;
+                    // Noise needs sub-millisecond direct gate updates. Only spin
+                    // while a qualifying noise hit has priority; never queue stale edges.
+                    next=now+(long)(Stopwatch.Frequency/(count==SpeakerPercussion.DirectNoise?synth.SpeakerNoiseRateHz:1000));
+                    if(count>=0&&!advance&&previousCount==count)continue;
                     previousCount=count;
                     if(count<=0){rotate=now;continue;}
                     double actual=cycleMs>0&&count>1?Math.Max(sliceMs,cycleMs/(double)count):sliceMs;if(hz>0)actual=Math.Max(actual,minCycles*1000.0/hz);rotate=now+(long)(actual/1000.0*Stopwatch.Frequency);
