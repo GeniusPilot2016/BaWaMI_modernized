@@ -11,7 +11,7 @@
 [![Issues](https://img.shields.io/github/issues-raw/GeniusPilot2016/BaWaMI_modernized?style=flat-square)](https://github.com/GeniusPilot2016/BaWaMI_modernized/issues)
 [![PRs](https://img.shields.io/github/issues-pr/GeniusPilot2016/BaWaMI_modernized?style=flat-square)](https://github.com/GeniusPilot2016/BaWaMI_modernized/pulls)
 [![GitHub forks](https://img.shields.io/github/forks/GeniusPilot2016/BaWaMI_modernized?style=social)](https://github.com/GeniusPilot2016/BaWaMI_modernized/network/members)
-[![Early Alpha](https://img.shields.io/badge/status-early-alpha-orange?style=flat-square)](https://github.com/GeniusPilot2016/BaWaMI_modernized/releases)
+[![Pre-Alpha](https://img.shields.io/badge/status-pre--alpha-orange?style=flat-square)](https://github.com/GeniusPilot2016/BaWaMI_modernized)
 
 > [!WARNING]
 > **Early Development**
