@@ -63,14 +63,15 @@ public sealed partial class ConfigWindow : Window
         BuildMod((ModSettings)ModHost.Content);
         BuildInput((InputSettings)InputHost.Content);
         BuildOutput((OutputSettings)OutputHost.Content);
-        BuildInstruments((InstrumentsSettings)InstrumentsHost.Content);
+        var editor = (InstrumentsSettings)InstrumentsHost.Content;
+        editor.Attach(owner.Synth, owner.OpenLibrary);
         BuildSpeaker((SpeakerSettings)SpeakerHost.Content);
         BuildArduino((ArduinoSettings)ArduinoHost.Content);
-        ReloadButton.Click += (_, _) => { owner.Synth.ReloadPresets(); Message("Instruments reloaded."); };
+        ReloadButton.Click += (_, _) => { if (editor.Reload()) Message("Instruments reloaded."); };
         ResetButton.Click += (_, _) => { owner.ResetMidi(); Message("MIDI System reset."); };
         MouseMove += (_, e) => { if (e.OriginalSource is FrameworkElement el) { while (el != null) { if (el.ToolTip is string t) { Message(t); break; } el = VisualTreeHelper.GetParent(el) as FrameworkElement; } } };
         previewTimer.Tick += (_, _) => { if (current == 3 && animate?.IsChecked == true) { phase = (phase + .025) % 1; Preview(); } }; previewTimer.Start();
-        Closing += (_, e) => { if (dirty && !Commit()) { var choice = MessageBox.Show(this, "The settings could not be applied. Close and discard the unapplied changes?", "Configuration", MessageBoxButton.YesNo, MessageBoxImage.Warning); e.Cancel = choice != MessageBoxResult.Yes; } }; Closed += (_, _) => previewTimer.Stop();
+        Closing += (_, e) => { if (!editor.ConfirmChanges()) { e.Cancel = true; return; } if (dirty && !Commit()) { var choice = MessageBox.Show(this, "The settings could not be applied. Close and discard the unapplied changes?", "Configuration", MessageBoxButton.YesNo, MessageBoxImage.Warning); e.Cancel = choice != MessageBoxResult.Yes; } }; Closed += (_, _) => previewTimer.Stop();
         building = false; Select(0);
     }
     internal static void FitPage(UserControl page)
@@ -321,23 +322,17 @@ public sealed partial class ConfigWindow : Window
         Check(c.CheckSendFilePlayback, draft.SendFile, v => draft.SendFile = v); Check(c.CheckEchoLiveMIDIInput, draft.EchoInput, v => draft.EchoInput = v); Check(c.CheckSendSysExMessages, draft.SendSysEx, v => draft.SendSysEx = v); Check(c.CheckSendResetAtStartOfPlayback, draft.ResetAtStart, v => draft.ResetAtStart = v);
         Combo(c.Combo10, new[] { "GM1 Reset", "GM2 Reset", "GS Reset", "XG Reset" }, draft.ResetType, i => draft.ResetType = i);
     }
-    void BuildInstruments(InstrumentsSettings c)
-    {
-        var label = c.LabelIfYouAreLookingForTheOldCo; label.ToolTip = "Double-click to browse the instrument files."; label.MouseLeftButtonDown += (_, e) => { if (e.ClickCount == 2) owner.OpenLibrary(); };
-    }
     void BuildSpeaker(SpeakerSettings c)
     {
-        CheckBox? use = null;
-        use = Check(c.CheckUsePCSpeaker, draft.Backend == 1, v => {
-            if (v && !PcSpeaker.HasEmbeddedModule)
-            {
-                if (use != null) use.IsChecked = false;
-                draft.Backend = 0;
-                MessageBox.Show(this, "The signed PcSpeaker.bin resource is missing. Add Modules/PcSpeaker.bin to the project and rebuild.", "PC speaker", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-            draft.Backend = v ? 1 : 0;
-        }, "Enable the physical PC speaker using the embedded PawnIO PcSpeaker module.");
+        c.Attach(() => owner.HardwareActive, draft.Backend == 1, enabled =>
+        {
+            int previous = draft.Backend;
+            draft.Backend = enabled ? 1 : 0;
+            if (Commit()) return true;
+            draft.Backend = previous;
+            return false;
+        });
+        Closed += (_, _) => c.StopChecks();
         Num(c.Num6, draft.Cycle, v => draft.Cycle = (int)v, 0, 500);
         Num(c.Num9, draft.Slice, v => draft.Slice = (int)v, 1, 100);
         Num(c.Num12, draft.MinWaveCycles, v => draft.MinWaveCycles = (int)v, 0, 20);

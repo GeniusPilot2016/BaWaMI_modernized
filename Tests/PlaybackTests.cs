@@ -316,3 +316,46 @@ Expect(selectableDrums.Snapshot(false)[0].Drum,"Other channels can enable percus
 selectableDrums.SetOverride(0,new ChannelOverride(Drum:false));
 Expect(!selectableDrums.Snapshot(false)[0].Drum&&selectableDrums.Snapshot(false)[9].Drum,"Channel modes remain independent");
 Console.WriteLine("Selectable channel 10 percussion checked.");
+
+void CheckInstrumentEditor()
+{
+    string dir = Path.Combine(Path.GetTempPath(), "BaWaMI-test-" + Guid.NewGuid().ToString("N"));
+    try
+    {
+        var bank = new Presets(dir);
+        var piano = bank.Choices().Single(c => c.Program == 5 && c.Msb == 0 && c.Lsb == 0);
+        var variant = bank.Choices().Single(c => c.Program == 5 && c.Msb == 8 && c.Lsb == 1);
+        var original = bank.Original(piano);
+        var other = bank.Original(variant);
+        Expect(InstrumentEdits.TryNumber("0,825", out var number) && number == .825, "Decimal comma");
+        Expect(!InstrumentEdits.TryNumber("NaN", out _) && !InstrumentEdits.TryNumber("1e999", out _), "Non-finite input");
+        Expect(!InstrumentEdits.IsValid("OscWave", 1.5) && !InstrumentEdits.IsValid("LPUsing", 2), "Invalid choices");
+        InstrumentEdits.Save(dir,piano,new Dictionary<string,double>{{"VolBoost",.825}});
+        bank.Reload();
+        Expect(bank.Get(5,0,0)["VolBoost"] == .825, "Saved program survives reload");
+        Expect(bank.Get(5,8,1)["VolBoost"] == other["VolBoost"], "Bank variant remains independent");
+        InstrumentEdits.Save(dir,variant,new Dictionary<string,double>{{"VolBoost",.75}});
+        bank.Reload();
+        Expect(bank.Get(5,8,1)["VolBoost"] == .75 && bank.Get(5,0,0)["VolBoost"] == .825, "Independent values");
+        InstrumentEdits.Save(dir,piano,new Dictionary<string,double>());
+        bank.Reload();
+        Expect(bank.Get(5,0,0)["VolBoost"] == original["VolBoost"], "Restore factory program");
+        Expect(bank.Get(5,8,1)["VolBoost"] == .75, "Restore does not affect variant");
+    }
+    finally { if (Directory.Exists(dir)) Directory.Delete(dir,true); }
+}
+CheckInstrumentEditor();
+
+// Pure detection checks. No driver, hardware access or elevation required.
+Expect(SpeakerDetection.HasSpeakerId("ACPI\\PNP0800\\0\0\0"), "PNP system speaker");
+Expect(!SpeakerDetection.HasSpeakerId("ACPI\\PNP08001\\0\0\0"), "Reject partial PNP match");
+var probeReadings = new long[27];
+probeReadings[5] = 1;
+Expect(!PcSpeaker.TimerResponded(probeReadings), "No timer transitions");
+probeReadings[9] = 0x21;
+Expect(PcSpeaker.TimerResponded(probeReadings), "PIT channel 2 transitions");
+probeReadings[1] = 2;
+Expect(!PcSpeaker.TimerResponded(probeReadings), "Invalid gate readback");
+Expect(!PcSpeaker.TimerResponded(Array.Empty<long>()), "Incomplete batch");
+foreach (var state in Enum.GetValues<SpeakerState>())
+    Expect(new SpeakerCheck(state,"").CanInstall == (state == SpeakerState.MissingDriver), "Install only when missing");

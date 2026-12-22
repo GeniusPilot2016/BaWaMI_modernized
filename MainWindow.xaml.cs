@@ -21,10 +21,11 @@ public partial class MainWindow : Window
     AppSettings settings;
     readonly Rev134Arguments launch;
     readonly int savedBackend;
+    bool temporarySoundCard;
     CancellationTokenSource? exporting;
     double rendered;
     void SaveSettings(){
-        if(!launch.NoSave)(settings with{Backend=launch.Speaker?savedBackend:settings.Backend}).Save();
+        if(!launch.NoSave)(settings with{Backend=(launch.Speaker || temporarySoundCard)?savedBackend:settings.Backend}).Save();
     }
     MidiSong? song;
     MidiIn? midiIn;
@@ -56,7 +57,21 @@ public partial class MainWindow : Window
         });
         Player.ActionRequested+=SurfaceAction;Synth.Loop=settings.Loop;
         Synth.MessagePlayed+=m=>{Log(m,"File");if(settings.SendFile)SendMidi(m);};Synth.PlaybackEnded+=()=>{if(Volatile.Read(ref midiOut)!=null)midiQueue.Panic(false);};
-        ready=true;try{ApplySettings(settings);}catch(Exception ex){Show(ex.Message);}
+        ready=true;
+        try { ApplySettings(settings); }
+        catch (Exception ex) when (settings.Backend == 1 && !outputReady)
+        {
+            // Preserve the saved speaker preference if setup was declined or
+            // the hardware could not be opened on this run.
+            temporarySoundCard = true;
+            try
+            {
+                ApplySettings(settings with { Backend = 0 });
+                Show("PC speaker unavailable. Using sound card. " + ex.Message);
+            }
+            catch (Exception audioError) { Show(audioError.Message); }
+        }
+        catch (Exception ex) { Show(ex.Message); }
         timer.Tick+=Tick;timer.Interval=TimeSpan.FromMilliseconds(1000.0/Math.Clamp(settings.Fps,10,60));timer.Start();timerStarted=true;Tick(null,EventArgs.Empty);
         if(args.FileName!=null)Loaded+=(_,_)=>Load(args.FileName,args);
         else args.Apply(Synth);
@@ -88,6 +103,12 @@ public partial class MainWindow : Window
         DwmSetWindowAttribute(handle, DwmwaTextColor, ref white, sizeof(int));
     }
     void Show(string msg){Player.Status=msg;statusUntil=DateTime.UtcNow.AddSeconds(6);UpdatePlayer();}
+    internal void ShowStartupStatus(string message)
+    {
+        if (closed || exporting != null) return;
+        if (temporarySoundCard && outputReady) Show("Using sound card. " + message);
+        else if (message != "PawnIO installed." || statusUntil < DateTime.UtcNow) Show(message);
+    }
     public bool HardwareActive=>hardware;
     public void ApplySettings(AppSettings s)
     {
@@ -121,6 +142,7 @@ public partial class MainWindow : Window
                 }
             }catch(Exception ex){CloseInput();Show("MIDI input error: "+ex.Message);}
         }
+        if (s.Backend == 1 && hardware) temporarySoundCard = false;
         s.Loop=Synth.Loop;settings=s;Motors.Config=s.Motors;
         if(!settings.CpuWarning){output.ResetLoadMeter();Player.CpuLow=false;}
         if(previous.PreferFps!=s.PreferFps||!timerStarted&&s.PreferFps){

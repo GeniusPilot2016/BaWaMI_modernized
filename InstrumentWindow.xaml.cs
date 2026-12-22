@@ -37,7 +37,10 @@ public sealed partial class InstrumentWindow:Window
         void Filter(){var t=search.Text.Trim();list.ItemsSource=items.Where(x=>x.ToString().Contains(t,StringComparison.OrdinalIgnoreCase)).ToArray();}
         void Select(){if(!picker){Close();return;}if(list.SelectedItem is InstrumentChoice item){Selected=item;DialogResult=true;}}
         search.TextChanged+=(_,_)=>Filter();
-        list.SelectionChanged+=(_,_)=>{if(list.SelectedItem is InstrumentChoice item)detail.ItemsSource=synth.InstrumentValues(item).OrderBy(x=>x.Key).ToArray();};
+        void RefreshDetails() => detail.ItemsSource = list.SelectedItem is InstrumentChoice item
+            ? synth.InstrumentValues(item).OrderBy(x=>x.Key).ToArray() : null;
+        list.SelectionChanged+=(_,_)=>RefreshDetails();
+        Activated+=(_,_)=>RefreshDetails();
         list.MouseDoubleClick+=(_,_)=>{if(picker)Select();};
         choiceButton.Click+=(_,_)=>Select();reload.Click+=(_,_)=>{synth.ReloadPresets();items=synth.Instruments();Filter();};list.SelectedIndex=0;
     }

@@ -4,6 +4,15 @@ using Bawami.Engine;
 namespace Bawami;
 public partial class App : Application
 {
+    readonly CancellationTokenSource lifetime = new();
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        lifetime.Cancel();
+        lifetime.Dispose();
+        base.OnExit(e);
+    }
+
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -20,10 +29,17 @@ public partial class App : Application
                 Shutdown(0);
                 return;
             }
+            // Let normal audio playback start immediately. Physical speaker
+            // playback needs the driver before its first output session.
+            PawnIoStartup.Begin(lifetime.Token);
+            if (args.Speaker || settings.Backend == 1) await PawnIoStartup.Completion;
+            if (lifetime.IsCancellationRequested) return;
             var window=new MainWindow(settings,args);
             MainWindow=window;
             ShutdownMode=ShutdownMode.OnMainWindowClose;
             window.Show();
+            string? notice = await PawnIoStartup.Completion;
+            if (notice != null && window.IsVisible) window.ShowStartupStatus(notice);
         }catch(Exception error){
             if(e.Args.Any(a=>a.Equals("/writewavonly",StringComparison.OrdinalIgnoreCase)||a.Equals("/writeoggonly",StringComparison.OrdinalIgnoreCase)))
                 Console.Error.WriteLine(error.Message);

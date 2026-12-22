@@ -22,7 +22,7 @@
             <StackPanel VerticalAlignment="Center">
                 <TextBlock x:Name="ProductName" Text="BaWaMI Modernized"
                            FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                <TextBlock x:Name="VersionLabel" Text="Version: 0.1.0"
+                <TextBlock x:Name="VersionLabel" Text="Version: 0.3.0 Alpha"
                            Foreground="#0067C0" TextWrapping="Wrap"/>
             </StackPanel>
         </DockPanel>

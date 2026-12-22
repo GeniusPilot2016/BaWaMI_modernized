@@ -45,5 +45,17 @@
         <CheckBox x:Name="CheckMIDIChannelVolume" Canvas.Left="351" Canvas.Top="178" Width="282" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
             <TextBlock Text="MIDI channel volume" Width="263" Height="20" VerticalAlignment="Center"/>
         </CheckBox>
+        <Border x:Name="DetectionPanel" Canvas.Left="11" Canvas.Top="225" Width="629" Height="46"
+                CornerRadius="4" Background="#E8EFF8" Padding="8,3">
+            <DockPanel>
+                <Button x:Name="Recheck" DockPanel.Dock="Right" Width="84" Height="29" Content="Recheck"
+                        ToolTip="Check Windows and the muted PC speaker timer again." Click="RecheckClick"/>
+                <Button x:Name="Install" DockPanel.Dock="Right" Width="130" Height="29" Content="Install PawnIO"
+                        Visibility="Collapsed" Background="#D5EAFE" Click="InstallClick"
+                        ToolTip="Install the official PawnIO 2.2.0 driver silently. Windows may ask for administrator approval."/>
+                <TextBlock x:Name="DetectionText" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="13"
+                           AutomationProperties.LiveSetting="Polite" Text="Checking PC speaker support…"/>
+            </DockPanel>
+        </Border>
     </Canvas>
 </UserControl>

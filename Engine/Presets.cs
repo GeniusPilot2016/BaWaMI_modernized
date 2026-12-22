@@ -10,7 +10,28 @@ public sealed class Presets
     readonly Dictionary<(int,int,int),string> variantNames=new();
     InstrumentChoice[] choices=Array.Empty<InstrumentChoice>();
     readonly Dictionary<int,(int note,InstrumentChoice? tone)> drumMaps=new();
-    public Presets(){defaults=new();Reload();}
+    readonly string editsFolder;
+    readonly Dictionary<(int,int,int),Dictionary<string,double>> originals = new();
+    public Presets() : this(InstrumentEdits.Folder) { }
+    internal Presets(string folder)
+    {
+        editsFolder=folder;
+        defaults=new();
+        Reload();
+    }
+
+    internal Dictionary<string,double> Original(InstrumentChoice choice) =>
+        new(originals[(choice.Program,choice.Msb,choice.Lsb)],StringComparer.OrdinalIgnoreCase);
+
+    // Apply user values only after all bank variants have inherited their factory program.
+    internal void ApplyEdits(InstrumentChoice choice, IReadOnlyDictionary<string,double> edits)
+    {
+        var values=Original(choice);
+        foreach(var pair in edits)
+            if(values.ContainsKey(pair.Key) && InstrumentEdits.IsValid(pair.Key,pair.Value))
+                values[pair.Key]=pair.Value;
+        cache[(choice.Program,choice.Msb,choice.Lsb)]=values;
+    }
     static Dictionary<string,double> Read(string file)
     {
         var result=new Dictionary<string,double>(StringComparer.OrdinalIgnoreCase);
@@ -67,6 +88,17 @@ public sealed class Presets
             if(m!=0||l!=0)list.Add(new(p,m,l,name));
         }
         choices=list.OrderBy(x=>x.Program).ThenBy(x=>x.Msb).ThenBy(x=>x.Lsb).ToArray();
+        originals.Clear();
+        foreach(var entry in cache) originals[entry.Key]=entry.Value;
+        if(Directory.Exists(editsFolder))
+            foreach(var choice in choices)
+            {
+                string file=InstrumentEdits.FileName(editsFolder,choice);
+                if(!File.Exists(file))continue;
+                try { ApplyEdits(choice,Read(file)); }
+                catch(IOException) { /* An unavailable user preset must not block playback. */ }
+                catch(UnauthorizedAccessException) { }
+            }
         for(int i=0;i<128;i++)LoadDrumMap(i);
     }
     public IReadOnlyList<InstrumentChoice> Choices()=>choices;

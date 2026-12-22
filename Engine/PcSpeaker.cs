@@ -46,7 +46,13 @@ public sealed class PcSpeaker : IDisposable
         return data.ToArray();
     }
 
-    public PcSpeaker()
+    internal sealed class OpenError(int code) : Win32Exception(code,
+        "Cannot open PawnIO: " + new Win32Exception(code).Message) { }
+
+    internal static PcSpeaker OpenForDetection() => new(true);
+    public PcSpeaker() : this(false) { }
+
+    PcSpeaker(bool detecting)
     {
         var data=ReadEmbeddedModule();
         try { owned=lease.WaitOne(0); } catch(AbandonedMutexException) { owned=true; }
@@ -54,12 +60,56 @@ public sealed class PcSpeaker : IDisposable
         handle=CreateFile(@"\\?\GLOBALROOT\Device\PawnIO",0xC0000000,3,IntPtr.Zero,3,0,IntPtr.Zero);
         try
         {
-            if(handle.IsInvalid) throw Error("Cannot open PawnIO; install the official driver and run with the required permissions");
+            if(handle.IsInvalid) throw new OpenError(Marshal.GetLastWin32Error());
             if(!DeviceIoControl(handle,Load,data,(uint)data.Length,IntPtr.Zero,0,out _,IntPtr.Zero)) throw Error("PawnIO rejected PcSpeaker.bin");
-            Silence();
+            if (detecting) lastDivisor = 0; // Do not silence another application on open/close.
+            else Silence();
         }
         catch { handle.Dispose(); lease.ReleaseMutex(); lease.Dispose(); throw; }
     }
+    [DllImport("kernel32.dll", EntryPoint="DeviceIoControl", SetLastError=true)]
+    static extern bool ExecuteRead(SafeFileHandle h,uint code,byte[] input,uint inputSize,
+        [Out] long[] output,uint outputSize,out uint returned,IntPtr overlapped);
+
+    long[] ReadBatch(params long[] commands)
+    {
+        var data = EncodeBatch(commands);
+        var result = new long[commands.Length];
+        uint bytes = (uint)(result.Length * sizeof(long));
+        if (!ExecuteRead(handle,Execute,data,(uint)data.Length,result,bytes,out uint returned,IntPtr.Zero))
+            throw Error("PawnIO speaker read failed");
+        if (returned < bytes) throw new InvalidDataException("Incomplete PawnIO speaker response.");
+        return result;
+    }
+
+    // Adapted from NeoBleeper (GeniusPilot2016, GPL-3.0-or-later).
+    // Test the timer gate with audio output muted. Restore both control bits
+    // within the batch and again on error. Never interrupt an occupied gate.
+    internal bool CheckTimer()
+    {
+        long read = Cmd(6,0);
+        int original = (int)ReadBatch(read)[0] & 3;
+        if (original != 0) throw new InvalidOperationException("The speaker control bits are already in use.");
+        var commands = new List<long> {
+            Cmd(5,0x300), read, Cmd(1,0xB6), Cmd(2,PitMath.Divisor(9000)), Cmd(5,0x301), read
+        };
+        for (int i=0;i<10;i++) { commands.Add(Cmd(7,20)); commands.Add(read); }
+        commands.Add(Cmd(5,0x300 | original));
+        try
+        {
+            return TimerResponded(ReadBatch(commands.ToArray()));
+        }
+        finally { Batch(Cmd(5,0x300 | original)); }
+    }
+
+    internal static bool TimerResponded(ReadOnlySpan<long> result)
+    {
+        if (result.Length != 27 || (result[1] & 3) != 0 || (result[5] & 3) != 1) return false;
+        for (int i=7;i<result.Length-1;i+=2)
+            if ((result[i] & 3) == 1 && ((result[i] ^ result[5]) & 0x20) != 0) return true;
+        return false;
+    }
+
     void Batch(params long[] commands)
     {
         SendBatch(EncodeBatch(commands));

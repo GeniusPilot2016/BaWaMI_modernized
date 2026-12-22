@@ -154,6 +154,18 @@ public sealed partial class Synth : ISampleProvider
     }
     public void ClearMute(){lock(sync)foreach(var c in channels)c.Muted=false;}
     public InstrumentChoice[] Instruments(){lock(sync)return presets.Choices().ToArray();}
+    internal Dictionary<string,double> OriginalInstrument(InstrumentChoice choice)
+    {
+        lock(sync) return presets.Original(choice);
+    }
+
+    internal void SaveInstrument(InstrumentChoice choice, Dictionary<string,double> edits)
+    {
+        InstrumentEdits.Save(InstrumentEdits.Folder,choice,edits);
+        // Existing voices finish with their original parameters. Only new notes use this patch.
+        lock(sync) presets.ApplyEdits(choice,edits);
+    }
+
     public void ReloadPresets(){var loaded=new Presets();lock(sync){voices.Clear();presets=loaded;}}
     public Dictionary<string,double> InstrumentValues(InstrumentChoice choice){lock(sync)return new(presets.Get(choice.Program,choice.Msb,choice.Lsb));}
     public VoiceView[] VoiceSnapshot()

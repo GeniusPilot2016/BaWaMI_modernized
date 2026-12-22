@@ -8,12 +8,11 @@
   </PropertyGroup>
   <PropertyGroup>
     <!-- Set VersionSuffix to alpha.1, beta.2, rc.1, preview.3, etc. Leave empty for a stable build. -->
-    <VersionPrefix>0.2.0</VersionPrefix>
+    <VersionPrefix>0.3.0</VersionPrefix>
     <RevisionNumber>0</RevisionNumber>
-    <VersionSuffix></VersionSuffix>
+    <VersionSuffix>alpha</VersionSuffix>
     <AssemblyVersion>$(VersionPrefix).$(RevisionNumber)</AssemblyVersion>
     <FileVersion>$(AssemblyVersion)</FileVersion>
-    <Version>0.2.0</Version>
   </PropertyGroup>
   <ItemGroup>
     <AssemblyMetadata Include="ReleaseStage" Value="$(VersionSuffix)" Condition="'$(VersionSuffix)' != ''" />
@@ -26,6 +25,8 @@
        It is embedded in the assembly, not copied beside the executable. -->
   <ItemGroup>
     <Compile Remove="Tests/**/*.cs" />
+    <!-- Optional offline copy of the pinned official PawnIO 2.2.0 installer. -->
+    <EmbeddedResource Include="Modules/PawnIO_setup.exe" LogicalName="BaWaMI.PawnIO_setup.exe" Condition="Exists('Modules/PawnIO_setup.exe')" />
     <Resource Include="Assets/BaWaMI.ico" />
     <EmbeddedResource Include="Modules/PcSpeaker.bin" LogicalName="BaWaMI.Wpf.Modules.PcSpeaker.bin" Condition="Exists('Modules/PcSpeaker.bin')">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>

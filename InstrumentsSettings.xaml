@@ -12,11 +12,67 @@
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
-    <Canvas>
-        <Border Width="650" Height="279" BorderBrush="Gray" BorderThickness="1"/>
-        <Border Canvas.Left="11" Canvas.Top="17" Width="629" Height="202" BorderBrush="Gray" BorderThickness="1"/>
-        <TextBlock Canvas.Left="19" Canvas.Top="9" Width="125.8" Height="17" Background="#F0F0F0" Padding="3,0" Text="Instrument editor"/>
-        <TextBlock x:Name="LabelABuiltInInstrumentFileEdit" Canvas.Left="24" Canvas.Top="89" Width="604" Height="24" Text="A built-in instrument file editor might be here in the future." TextAlignment="Center"/>
-        <TextBlock x:Name="LabelIfYouAreLookingForTheOldCo" Canvas.Left="24" Canvas.Top="129" Width="604" Height="55" Text="If you are looking for the old controls to change a MIDI channel&#x27;s instrument, you can now override&#10;(and lock!) the instrument by clicking the instrument name on the main window instead." TextAlignment="Center"/>
-    </Canvas>
+    <Border BorderBrush="Gray" BorderThickness="1" Padding="11,8">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="32"/>
+                <RowDefinition Height="34"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="39"/>
+            </Grid.RowDefinitions>
+            <DockPanel>
+                <TextBlock Text="Instrument" FontWeight="SemiBold" VerticalAlignment="Center" Width="94"/>
+                <Button x:Name="Library" DockPanel.Dock="Right" Content="Library…" Width="94" Margin="8,2,1,2"/>
+                <ComboBox x:Name="Instrument" MaxDropDownHeight="360" IsTextSearchEnabled="True"
+                          ToolTip="Select a MIDI program. Bank variants show MSB/LSB after the name."/>
+            </DockPanel>
+            <DockPanel Grid.Row="1">
+                <TextBlock Text="Parameters" Width="94" VerticalAlignment="Center"/>
+                <ComboBox x:Name="Section" Width="214" Margin="2,4" SelectedIndex="0">
+                    <ComboBoxItem Content="Oscillator and volume"/>
+                    <ComboBoxItem Content="Volume envelope"/>
+                    <ComboBoxItem Content="Low-pass filter"/>
+                    <ComboBoxItem Content="Modulation"/>
+                    <ComboBoxItem Content="Multi-oscillator"/>
+                </ComboBox>
+                <TextBlock VerticalAlignment="Center" HorizontalAlignment="Right" Margin="4,0"
+                           Foreground="#465668" Text="↶ restores the original value"/>
+            </DockPanel>
+            <Border Grid.Row="2" CornerRadius="4" Background="#FAFBFD" BorderBrush="#BDC6CF" BorderThickness="1" Padding="5">
+                <ItemsControl x:Name="Parameters" VerticalAlignment="Top" d:ItemsSource="{d:SampleData ItemCount=8}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Height="35" Margin="5,0" ToolTip="{Binding Hint}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="135"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="32"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" Foreground="{Binding Ink}"/>
+                                <TextBox Grid.Column="1" Margin="2,5" VerticalContentAlignment="Center"
+                                         Visibility="{Binding NumericVisibility}" Background="{Binding Fill}"
+                                         Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                <ComboBox Grid.Column="1" Margin="2,5" Visibility="{Binding ChoiceVisibility}"
+                                          ItemsSource="{Binding Options}" SelectedIndex="{Binding Index, Mode=TwoWay}"/>
+                                <Button Grid.Column="2" Margin="2,5" Padding="0" Content="↶" FontFamily="Segoe UI Symbol"
+                                        ToolTip="{Binding ResetHint}" IsEnabled="{Binding Modified}" Click="ResetOne"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+            <DockPanel Grid.Row="3" Margin="0,6,0,0">
+                <Button x:Name="Save" DockPanel.Dock="Right" Content="Save &amp; apply" Width="112"
+                        Background="#C7F1D2" Click="SaveClicked" ToolTip="Save this instrument for your Windows account and use it for new notes."/>
+                <Button x:Name="Revert" DockPanel.Dock="Right" Content="Revert" Width="75" Click="RevertClicked"
+                        ToolTip="Discard unsaved changes to this instrument."/>
+                <Button x:Name="Restore" DockPanel.Dock="Right" Content="Restore original" Width="125" Click="RestoreClicked"
+                        ToolTip="Reset every section of this instrument. Save to keep the reset."/>
+                <TextBlock x:Name="Status" Text="Select a preset to edit." VerticalAlignment="Center" TextWrapping="Wrap" FontSize="12.5"/>
+            </DockPanel>
+        </Grid>
+    </Border>
 </UserControl>
