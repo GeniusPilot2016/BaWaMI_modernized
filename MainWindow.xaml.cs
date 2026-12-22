@@ -234,7 +234,7 @@ public partial class MainWindow : Window
     static MenuItem Menu(string label,Action action,bool? check=null){
         var item=new MenuItem{Header=label};if(check.HasValue){item.IsCheckable=true;item.IsChecked=check.Value;}item.Click+=(_,_)=>action();return item;
     }
-    void OpenMenu(ContextMenu menu){menu.FontFamily=new System.Windows.Media.FontFamily("Tahoma");menu.FontSize=11;menu.Background=new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(212,208,200));menu.PlacementTarget=Player;menu.Placement=System.Windows.Controls.Primitives.PlacementMode.MousePoint;menu.IsOpen=true;}
+    void OpenMenu(ContextMenu menu){ControlTheme.StyleMenu(menu);menu.PlacementTarget=Player;menu.Placement=System.Windows.Controls.Primitives.PlacementMode.MousePoint;menu.IsOpen=true;}
     void SetInstrument(int ch,InstrumentChoice choice){ApplyChannels(ch,i=>{var old=Synth.Overrides()[i];Synth.SetOverride(i,old with{Program=choice.Program,Msb=choice.Msb,Lsb=choice.Lsb,Drum=false});});}
     void InstrumentMenu(int ch)
     {
@@ -356,7 +356,10 @@ public partial class MainWindow : Window
         all.Items.Add(new Separator());
         all.Items.Add(Menu("_Enable for all channels",LockAll));
         all.Items.Add(Menu("Disable for all channels",Synth.ClearOverrides));all.Items.Add(Menu("Unmute all MIDI channels",Synth.ClearMute));menu.Items.Add(all);
-        menu.Items.Add(MotorMenu(-1));menu.Items.Add(Menu("Sound + MIDI Channels",OpenMonitor));menu.Items.Add(Menu("MIDI Messages",OpenMessages));menu.Items.Add(Menu("Configuration…",OpenConfig));OpenMenu(menu);
+        menu.Items.Add(MotorMenu(-1));menu.Items.Add(Menu("Sound + MIDI Channels",OpenMonitor));menu.Items.Add(Menu("MIDI Messages",OpenMessages));menu.Items.Add(Menu("Configuration…",OpenConfig));
+        menu.Items.Add(new Separator());
+        menu.Items.Add(Menu("_About BaWaMI…", () => new AboutWindow { Owner = this }.ShowDialog()));
+        OpenMenu(menu);
     }
     void Keys(object s,KeyEventArgs e)
     {

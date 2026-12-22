@@ -67,7 +67,7 @@ public sealed class ChannelStrip:Border
         notes=new TextBlock{Text="0 notes",Foreground=Brush("#A3B8BF"),FontSize=10,HorizontalAlignment=HorizontalAlignment.Center,Margin=new Thickness(0,2,0,0)};Grid.SetRow(notes,3);grid.Children.Add(notes);
         var menu=new ContextMenu();
         void Item(string label,Action act){var m=new MenuItem{Header=label};m.Click+=(_,_)=>act();menu.Items.Add(m);}
-        Item("Select instrument…",()=>SelectInstrument?.Invoke());Item("Mute / unmute",()=>ToggleMute?.Invoke());Item("Toggle percussion mode",()=>Percussion?.Invoke());menu.Items.Add(new Separator());Item("Override parameters…",()=>OverrideDialog?.Invoke());Item("Clear overrides",()=>Unlock?.Invoke());ContextMenu=menu;
+        Item("Select instrument…",()=>SelectInstrument?.Invoke());Item("Mute / unmute",()=>ToggleMute?.Invoke());Item("Toggle percussion mode",()=>Percussion?.Invoke());menu.Items.Add(new Separator());Item("Override parameters…",()=>OverrideDialog?.Invoke());Item("Clear overrides",()=>Unlock?.Invoke());ControlTheme.StyleMenu(menu);ContextMenu=menu;
         Child=grid;
     }
     static SolidColorBrush Brush(string code)=>(SolidColorBrush)new BrushConverter().ConvertFromString(code)!;

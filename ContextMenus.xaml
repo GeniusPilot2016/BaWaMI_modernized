@@ -1,0 +1,111 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style x:Key="MenuPanel" TargetType="Border">
+    <Setter Property="Background" Value="#FAFBFD"/>
+    <Setter Property="BorderBrush" Value="#BAC5D1"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="8"/>
+    <Setter Property="Padding" Value="4"/>
+    <Setter Property="MinWidth" Value="184"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="KeyboardNavigation.DirectionalNavigation" Value="Cycle"/>
+  </Style>
+
+  <Style x:Key="MenuRoot" TargetType="ContextMenu">
+    <Setter Property="FontFamily" Value="Segoe UI"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Foreground" Value="#182433"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="HasDropShadow" Value="False"/>
+    <Setter Property="UseLayoutRounding" Value="True"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ContextMenu">
+          <Border Style="{StaticResource MenuPanel}">
+            <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+              <ItemsPresenter/>
+            </ScrollViewer>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="MenuDivider" TargetType="Separator">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Separator">
+          <Border Background="#D9E0E8" Height="1" Margin="6,4" SnapsToDevicePixels="True"/>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="MenuEntry" TargetType="MenuItem">
+    <Setter Property="Foreground" Value="#182433"/>
+    <Setter Property="FontFamily" Value="Segoe UI"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="MenuItem">
+          <Border x:Name="Row" CornerRadius="4" Background="Transparent" MinHeight="28"
+                  BorderThickness="1" BorderBrush="Transparent" Padding="4,3">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="24"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="20"/>
+              </Grid.ColumnDefinitions>
+              <ContentPresenter x:Name="IconSlot" ContentSource="Icon" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              <Path x:Name="Check" Visibility="Collapsed" Data="M 1,6 L 5,10 L 13,2"
+                    Stroke="#0067C0" StrokeThickness="1.8" StrokeLineJoin="Round"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              <ContentPresenter Grid.Column="1" ContentSource="Header" RecognizesAccessKey="True"
+                                Margin="4,0" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="2" Text="{TemplateBinding InputGestureText}" Margin="10,0,2,0"
+                         VerticalAlignment="Center" Foreground="#536476"/>
+              <Path x:Name="Arrow" Grid.Column="3" Visibility="Collapsed" Data="M 1,1 L 5,5 L 1,9"
+                    Stroke="{TemplateBinding Foreground}" StrokeThickness="1.4" StrokeLineJoin="Round"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              <Popup x:Name="PART_Popup" Placement="Right" PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
+                     IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"
+                     AllowsTransparency="True" Focusable="False" VerticalOffset="-5">
+                <Border Style="{StaticResource MenuPanel}">
+                  <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsPresenter x:Name="ItemsPresenter"/>
+                  </ScrollViewer>
+                </Border>
+              </Popup>
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="HasItems" Value="True">
+              <Setter TargetName="Arrow" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Check" Property="Visibility" Value="Visible"/>
+              <Setter TargetName="IconSlot" Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+            <Trigger Property="IsHighlighted" Value="True">
+              <Setter TargetName="Row" Property="Background" Value="#E5F2FD"/>
+            </Trigger>
+            <Trigger Property="IsSubmenuOpen" Value="True">
+              <Setter TargetName="Row" Property="Background" Value="#D9ECFC"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Row" Property="BorderBrush" Value="#0067C0"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="Row" Property="Background" Value="#C8E4FA"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="Row" Property="Opacity" Value="0.48"/>
+              <Setter TargetName="Row" Property="Background" Value="Transparent"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

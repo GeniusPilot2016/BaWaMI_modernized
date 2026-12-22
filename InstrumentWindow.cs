@@ -27,14 +27,14 @@ public sealed class InstrumentWindow:Window
     InstrumentChoice[] items;
     public InstrumentWindow(MainWindow owner,Synth synth,bool picker)
     {
-        this.synth=synth;items=synth.Instruments();ClassicTheme.Apply(this);Owner=owner;Title=picker?"Choose MIDI instrument":"Instrument library";Width=740;Height=570;MinWidth=540;MinHeight=350;WindowStartupLocation=WindowStartupLocation.CenterOwner;
+        this.synth=synth;items=synth.Instruments();ControlTheme.Apply(this);Owner=owner;Title=picker?"Choose MIDI instrument":"Instrument library";Width=740;Height=570;MinWidth=540;MinHeight=350;WindowStartupLocation=WindowStartupLocation.CenterOwner;
         var dock=new DockPanel{Margin=new Thickness(12)};Content=dock;
         var filters=new DockPanel{Margin=new Thickness(0,0,0,8)};DockPanel.SetDock(filters,Dock.Top);dock.Children.Add(filters);
         var search=new TextBox{MinWidth=220};var label=new TextBlock{Text="Find instrument",VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(4)};DockPanel.SetDock(label,Dock.Left);filters.Children.Add(label);filters.Children.Add(search);
         var buttons=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};DockPanel.SetDock(buttons,Dock.Bottom);dock.Children.Add(buttons);
         var reload=new Button{Content="Reload presets"};buttons.Children.Add(reload);var choiceButton=new Button{Content=picker?"Select":"Close",IsDefault=true,MinWidth=90};buttons.Children.Add(choiceButton);
         var splitter=new Grid();splitter.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});splitter.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});dock.Children.Add(splitter);
-        var list=new ListBox{ItemsSource=items,Margin=new Thickness(0,0,7,0)};splitter.Children.Add(list);
+        var list=new ListBox{ItemsSource=items,Margin=new Thickness(0,0,7,0)};ControlTheme.Fluent(list);splitter.Children.Add(list);
         var detail=MonitorWindow.Table(new[]{("Parameter","Key"),("Value","Value")});Grid.SetColumn(detail,1);splitter.Children.Add(detail);
         void Filter(){var t=search.Text.Trim();list.ItemsSource=items.Where(x=>x.ToString().Contains(t,StringComparison.OrdinalIgnoreCase)).ToArray();}
         void Select(){if(!picker){Close();return;}if(list.SelectedItem is InstrumentChoice item){Selected=item;DialogResult=true;}}

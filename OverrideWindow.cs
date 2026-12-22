@@ -30,7 +30,7 @@ public sealed class OverrideWindow:Window
     bool syncing;readonly DispatcherTimer timer=new(){Interval=TimeSpan.FromMilliseconds(300)};
     public OverrideWindow(MainWindow owner,Synth synth,int channel)
     {
-        this.synth=synth;ClassicTheme.Apply(this);Resources.MergedDictionaries.Add(new ResourceDictionary{Source=new Uri("ArtworkSlider.xaml",UriKind.Relative)});Owner=owner;Title="Manual channel overrides";Width=435;Height=575;MinWidth=410;MinHeight=360;WindowStartupLocation=WindowStartupLocation.CenterOwner;
+        this.synth=synth;ControlTheme.Apply(this);Resources.MergedDictionaries.Add(new ResourceDictionary{Source=new Uri("ArtworkSlider.xaml",UriKind.Relative)});Owner=owner;Title="Manual channel overrides";Width=435;Height=575;MinWidth=410;MinHeight=360;WindowStartupLocation=WindowStartupLocation.CenterOwner;
         var dock=new DockPanel{Margin=new Thickness(10)};Content=dock;var bar=new WrapPanel();DockPanel.SetDock(bar,Dock.Top);dock.Children.Add(bar);
         bar.Children.Add(new TextBlock{Text="Drag a slider to override; uncheck to release.",VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(4,0,8,0)});
         all=new CheckBox{Content="Apply to all channels"};bar.Children.Add(all);var clear=new Button{Content="Clear all locks"};clear.Click+=(_,_)=>{synth.ClearOverrides();Refresh();};bar.Children.Add(clear);

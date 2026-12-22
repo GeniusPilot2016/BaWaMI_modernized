@@ -11,7 +11,7 @@ namespace Bawami;
 // Compact black, fixed-column diagnostic windows matching the Rev134 internal monitors.
 public sealed class MonitorWindow:Window
 {
-    internal static DataGrid Table(IEnumerable<(string,string)> columns){var t=new DataGrid{AutoGenerateColumns=false,IsReadOnly=true,CanUserAddRows=false};foreach(var (label,prop) in columns)t.Columns.Add(new DataGridTextColumn{Header=label,Binding=new System.Windows.Data.Binding(prop),Width=DataGridLength.Auto});return t;}
+    internal static DataGrid Table(IEnumerable<(string,string)> columns){var t=new DataGrid{AutoGenerateColumns=false,IsReadOnly=true,CanUserAddRows=false};ControlTheme.Fluent(t);foreach(var (label,prop) in columns)t.Columns.Add(new DataGridTextColumn{Header=label,Binding=new System.Windows.Data.Binding(prop),Width=DataGridLength.Auto});return t;}
 
     readonly DispatcherTimer timer=new(){Interval=TimeSpan.FromMilliseconds(120)};
     readonly MonitorBoard board=new();
@@ -142,6 +142,7 @@ public sealed class MessagesWindow:Window
     public MessagesWindow(MainWindow owner)
     { this.owner=owner; Owner=owner; Title="Internal: MIDI Messages"; Width=850; Height=630; MinWidth=740; MinHeight=500; Background=Brushes.Black; WindowStartupLocation=WindowStartupLocation.CenterOwner;
       var root=new Canvas{Width=1000,Height=700,Background=Brushes.Black};
+      ControlTheme.ApplyControls(root);
       board.Width=1000;board.Height=700;root.Children.Add(board);
       CheckBox Option(string label,int x,int y,bool enabled){
           var box=new CheckBox{Content=label,IsChecked=enabled,Foreground=Brushes.White,

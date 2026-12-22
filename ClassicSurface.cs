@@ -101,15 +101,15 @@ public sealed class ClassicSurface:FrameworkElement
         Text(dc,Status,10,499,360,10,Cyan,TextAlignment.Center,control:true);
         Text(dc,TimeSpan.FromSeconds(Math.Max(0,Position)).ToString(@"mm\:ss\.ff").Replace('.',','),379,490,53,12,Cyan,TextAlignment.Center,control:true);
         Text(dc,$"{Progress*100:F2}%".Replace('.',','),379,505,53,12,Cyan,TextAlignment.Center,control:true);
-        ClassicButton(dc,"rewind","icon/mwrewind_"+(Duration>0?"en":"dis")+".bmp");
-        ClassicButton(dc,"play","icon/mwplay_"+(Duration>0&&!Playing?"en":"dis")+".bmp");
-        ClassicButton(dc,"stop","icon/mwstop_"+(Playing?"en":"dis")+".bmp");
+        TransportButton(dc,"rewind","icon/mwrewind_"+(Duration>0?"en":"dis")+".bmp");
+        TransportButton(dc,"play","icon/mwplay_"+(Duration>0&&!Playing?"en":"dis")+".bmp");
+        TransportButton(dc,"stop","icon/mwstop_"+(Playing?"en":"dis")+".bmp");
         bool loopDown=Pressed("loop");
-        Rect(dc,498,500,12,12,loopDown?Brushes.Silver:Brushes.White,new Pen(loopDown?Brushes.Black:Brushes.Gray,1));
+        dc.DrawRoundedRectangle(loopDown?Brushes.Silver:Brushes.White,loopDown?PressedEdge:LoopEdge,new Rect(498,500,12,12),3,3);
         if(Loop){dc.DrawLine(new Pen(Brushes.Black,1.5),new Point(500,505),new Point(503,509));dc.DrawLine(new Pen(Brushes.Black,1.5),new Point(503,509),new Point(508,502));}
         Text(dc,"Loop",514,499,27,12,loopDown?Brushes.White:Cyan,control:true);
-        ClassicButton(dc,"config","icon/mwconfig.bmp");
-        ClassicButton(dc,"open",null);
+        TransportButton(dc,"config","icon/mwconfig.bmp");
+        TransportButton(dc,"open",null);
         dc.Pop(); // Legacy coordinate transform
         dc.Pop(); // Client clip
     }
@@ -155,24 +155,26 @@ public sealed class ClassicSurface:FrameworkElement
     void ResetPress(){
         armed=held="";inside=false;heldChannel=-1;InvalidateVisual();
     }
-    void ClassicButton(DrawingContext dc,string action,string? icon)
+    static readonly Brush TransportFill=new SolidColorBrush(Color.FromRgb(2,185,194));
+    static readonly Brush PressShade=new SolidColorBrush(Color.FromArgb(58,0,0,0));
+    static readonly Pen ButtonEdge=new(Brushes.DimGray,1);
+    static readonly Pen HoverEdge=new(Brushes.White,1);
+    static readonly Pen PressedEdge=new(Brushes.Black,1);
+    static readonly Pen LoopEdge=new(Brushes.Gray,1);
+    void TransportButton(DrawingContext dc,string action,string? icon)
     {
         var r=Buttons[action];
         bool down=Pressed(action);
-        double x=r.X,y=r.Y,w=r.Width,h=r.Height,shift=down?1:0;
-        Brush fill=action=="config"?Brushes.LimeGreen:new SolidColorBrush(Color.FromRgb(2,185,194));
-        Rect(dc,x,y,w,h,fill,new Pen(Brushes.DimGray,1));
-        var top=new Pen(down?Brushes.Black:Brushes.White,1);
-        var bottom=new Pen(down?Brushes.White:Brushes.Gray,1);
-        dc.DrawLine(top,new Point(x+.5,y+.5),new Point(x+w-1,y+.5));
-        dc.DrawLine(top,new Point(x+.5,y+.5),new Point(x+.5,y+h-1));
-        dc.DrawLine(bottom,new Point(x+w-1,y+.5),new Point(x+w-1,y+h-1));
-        dc.DrawLine(bottom,new Point(x+.5,y+h-1),new Point(x+w-1,y+h-1));
-        dc.PushClip(new RectangleGeometry(new Rect(x+1,y+1,w-2,h-2)));
-        if(icon!=null)DrawBitmap(dc,icon,x+1+shift,y+1+shift,w==24?21:14,14,true);
-        else Text(dc,"Open...",x+1+shift,y+4+shift,w-2,11,Brushes.Black,TextAlignment.Center,true,true);
-        if(down)dc.DrawRectangle(new SolidColorBrush(Color.FromArgb(58,0,0,0)),null,r);
-        dc.Pop();
+        var pointer=Mouse.GetPosition(this);
+        bool over=IsMouseOver&&Hit(r,new Point(pointer.X,pointer.Y+LegacyCaptionHeight));
+        var fill=action=="config"?Brushes.LimeGreen:TransportFill;
+        var face=new Rect(r.X+.5,r.Y+.5,r.Width-1,r.Height-1);
+        dc.DrawRoundedRectangle(fill,down?PressedEdge:over?HoverEdge:ButtonEdge,face,3,3);
+        double offset=down?1:0;
+        // Keep the original transparent BMP and enabled/disabled artwork.
+        if(icon!=null)DrawBitmap(dc,icon,r.X+1,r.Y+1+offset,r.Width==24?21:14,14,true);
+        else Text(dc,"Open...",r.X+1,r.Y+4+offset,r.Width-2,11,Brushes.Black,TextAlignment.Center,true,true);
+        if(down)dc.DrawRoundedRectangle(PressShade,null,face,3,3);
     }
     void DrawChannel(DrawingContext dc,int i,ChannelView c)
     {

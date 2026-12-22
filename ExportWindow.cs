@@ -18,10 +18,9 @@ using Bawami.Engine;
 using Microsoft.Win32;
 using NAudio.Wave;
 using System.IO;
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Interop;
+using System.Windows.Media;
 namespace Bawami;
 public sealed class ExportWindow:Window
 {
@@ -36,45 +35,22 @@ public sealed class ExportWindow:Window
     CancellationTokenSource? cancellation;
     public ExportWindow(MainWindow owner,MidiSong song,Synth source)
     {
-        this.song=song;this.source=source;Owner=owner;Title="Convert MIDI to WAV";Width=600;Height=380;ClassicTheme.Apply(this);MinWidth=530;MinHeight=340;WindowStartupLocation=WindowStartupLocation.CenterOwner;
+        this.song=song;this.source=source;Owner=owner;Title="Convert MIDI to WAV";Width=600;Height=380;ControlTheme.ApplySettings(this);MinWidth=530;MinHeight=340;WindowStartupLocation=WindowStartupLocation.CenterOwner;
         var panel=new StackPanel{Margin=new Thickness(16)};Content=panel;
         panel.Children.Add(new TextBlock{Text=song.Name,FontWeight=FontWeights.SemiBold,TextTrimming=TextTrimming.CharacterEllipsis,Margin=new Thickness(4,0,4,8)});
-        var pathRow=new DockPanel();var browse=new Button{Content="Browse…"};DockPanel.SetDock(browse,Dock.Right);pathRow.Children.Add(browse);destination=new TextBox{Text=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic),Path.GetFileNameWithoutExtension(song.Name)+".wav")};pathRow.Children.Add(destination);panel.Children.Add(pathRow);
+        var pathRow=new DockPanel();var browse=new Button{Content="Browse…",Background=ControlTheme.SettingsFace};DockPanel.SetDock(browse,Dock.Right);pathRow.Children.Add(browse);destination=new TextBox{Text=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic),Path.GetFileNameWithoutExtension(song.Name)+".wav")};pathRow.Children.Add(destination);panel.Children.Add(pathRow);
         browse.Click+=(_,_)=>{var d=new SaveFileDialog{Filter="Wave audio (*.wav)|*.wav",FileName=Path.GetFileName(destination.Text)};if(d.ShowDialog()==true)destination.Text=d.FileName;};
         var options=new WrapPanel();options.Children.Add(new TextBlock{Text="44.1 kHz",VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(4)});
         depth=new ComboBox{ItemsSource=new[]{"16-bit PCM","32-bit float"},SelectedIndex=0};options.Children.Add(depth);channels=new ComboBox{ItemsSource=new[]{"Stereo","Mono"},SelectedIndex=0};options.Children.Add(channels);panel.Children.Add(options);
         var tailRow=new WrapPanel();tailRow.Children.Add(new TextBlock{Text="Release tail (seconds)",VerticalAlignment=VerticalAlignment.Center});release=new Slider{Minimum=0,Maximum=8,Value=2,Width=160,AutoToolTipPlacement=System.Windows.Controls.Primitives.AutoToolTipPlacement.TopLeft,AutoToolTipPrecision=1};tailRow.Children.Add(release);panel.Children.Add(tailRow);
         overrides=new CheckBox{Content="Include current manual overrides",IsChecked=true};mutes=new CheckBox{Content="Respect muted channels",IsChecked=true};tempo=new CheckBox{Content="Use current tempo multiplier",IsChecked=true};panel.Children.Add(overrides);panel.Children.Add(mutes);panel.Children.Add(tempo);
-        progress=new ProgressBar{Minimum=0,Maximum=100,Height=11,Margin=new Thickness(4,9,4,2)};panel.Children.Add(progress);
+        progress=new ProgressBar{Minimum=0,Maximum=100,Height=11,Margin=new Thickness(4,9,4,2)};ControlTheme.Fluent(progress);progress.Foreground=(Brush)FindResource("ControlAccent");progress.Background=ControlTheme.SettingsFace;panel.Children.Add(progress);
         info=new TextBlock{Text="Offline software synthesis; no speaker or sound-card device required.",TextWrapping=TextWrapping.Wrap,Margin=new Thickness(4,0,0,7)};panel.Children.Add(info);
-        var buttons=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};start=new Button{Content="Export WAV",IsDefault=true};cancel=new Button{Content="Close"};buttons.Children.Add(start);buttons.Children.Add(cancel);panel.Children.Add(buttons);
+        var buttons=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};start=new Button{Content="Export WAV",Background=Brushes.Lime,IsDefault=true};cancel=new Button{Content="Close",Background=Brushes.Red};buttons.Children.Add(start);buttons.Children.Add(cancel);panel.Children.Add(buttons);
         start.Click+=async(_,_)=>await Run();cancel.Click+=(_,_)=>{if(cancellation!=null)cancellation.Cancel();else Close();};
         Closing+=(_,e)=>{if(cancellation!=null){cancellation.Cancel();e.Cancel=true;}};
     }
 
-    private const int DwmwaBorderColor = 34;
-    private const int DwmwaCaptionColor = 35;
-    private const int DwmwaTextColor = 36;
-    [DllImport("dwmapi.dll", PreserveSig = true)]
-    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
-    protected override void OnSourceInitialized(EventArgs e)
-    {
-        base.OnSourceInitialized(e);
-        ApplyNativeWindowColors();
-    }
-
-    private void ApplyNativeWindowColors()
-    {
-        var handle = new WindowInteropHelper(this).Handle;
-        // COLORREF is 0x00BBGGRR. Keep the navy chrome but make its title
-        // readable. On older Windows the unsupported color attributes are
-        // ignored and the OS draws its normal native caption.
-        int gray = 0x00C8D0D4;
-        int black = 0x00000000;
-        DwmSetWindowAttribute(handle, DwmwaBorderColor, ref gray, sizeof(int));
-        DwmSetWindowAttribute(handle, DwmwaCaptionColor, ref gray, sizeof(int));
-        DwmSetWindowAttribute(handle, DwmwaTextColor, ref black, sizeof(int));
-    }
     async Task Run()
     {
         string path;try{path=Path.GetFullPath(destination.Text);}catch(Exception e){info.Text=e.Message;return;}

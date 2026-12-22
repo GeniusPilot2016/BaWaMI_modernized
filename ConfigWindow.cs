@@ -25,13 +25,11 @@ using System.Windows.Threading;
 using Bawami.Engine;
 using NAudio.Wave;
 using NAudio.Midi;
-using System.Windows.Interop;
-using System.Runtime.InteropServices;
 namespace Bawami;
 
 public sealed class ConfigWindow : Window
 {
-    static readonly Brush Face = new SolidColorBrush(Color.FromRgb(240, 240, 240));
+    static readonly Brush Face = ControlTheme.SettingsFace;
     readonly MainWindow owner;
     AppSettings draft;
     // The reference screenshot is 125% (120 DPI). All existing coordinates
@@ -62,7 +60,7 @@ public sealed class ConfigWindow : Window
     {
         this.owner = owner; draft = settings with { ChannelMap = (int[])settings.ChannelMap.Clone() };
         Owner = owner; Icon = owner.Icon; Title = "Configuration"; ResizeMode = ResizeMode.NoResize; SizeToContent = SizeToContent.WidthAndHeight; WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        ClassicTheme.Apply(this); var classicControls = new ResourceDictionary { Source = new Uri("ConfigurationControls.xaml", UriKind.Relative) }; foreach (var key in classicControls.Keys) Resources[key] = classicControls[key]; Background = Face; FontFamily = ConfigFont; FontSize = ReferenceFontSize; Content = root;
+        ControlTheme.ApplySettings(this); FontFamily = ConfigFont; FontSize = ReferenceFontSize; Content = root;
         foreach (var p in pages) { root.Children.Add(p); p.Visibility = Visibility.Collapsed; Outline(p, 0, 84, 650, 279); }
         BuildSound(pages[0]); BuildInterface(pages[1]); BuildParams(pages[2]); BuildMod(pages[3]); BuildInput(pages[4]); BuildOutput(pages[5]); BuildInstruments(pages[6]); BuildSpeaker(pages[7]); BuildArduino(pages[8]);
         for (int i = 0; i < 9; i++)
@@ -80,29 +78,6 @@ public sealed class ConfigWindow : Window
         previewTimer.Tick += (_, _) => { if (current == 3 && animate?.IsChecked == true) { phase = (phase + .025) % 1; Preview(); } }; previewTimer.Start();
         Closing += (_, e) => { if (dirty && !Commit()) { var choice = MessageBox.Show(this, "The settings could not be applied. Close and discard the unapplied changes?", "Configuration", MessageBoxButton.YesNo, MessageBoxImage.Warning); e.Cancel = choice != MessageBoxResult.Yes; } }; Closed += (_, _) => previewTimer.Stop();
         building = false; Select(0);
-    }
-    private const int DwmwaBorderColor = 34;
-    private const int DwmwaCaptionColor = 35;
-    private const int DwmwaTextColor = 36;
-
-    [DllImport("dwmapi.dll", PreserveSig = true)]
-    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
-    protected override void OnSourceInitialized(EventArgs e)
-    {
-        base.OnSourceInitialized(e);
-        ApplyNativeWindowColors();
-    }
-
-    private void ApplyNativeWindowColors()
-    {
-        var handle = new WindowInteropHelper(this).Handle;
-        // COLORREF is 0x00BBGGRR. Use the supplied light-gray native
-        // configuration caption. Unsupported DWM attributes are ignored.
-        int lightgray = 0x00F0F0F0;
-        int black = 0x00000000;
-        DwmSetWindowAttribute(handle, DwmwaBorderColor, ref lightgray, sizeof(int));
-        DwmSetWindowAttribute(handle, DwmwaCaptionColor, ref lightgray, sizeof(int));
-        DwmSetWindowAttribute(handle, DwmwaTextColor, ref black, sizeof(int));
     }
     static void Put(Canvas c, FrameworkElement e, double x, double y, double w, double h)
     { e.Width = w; e.Height = h; e.Margin = new Thickness(0); if (e is Control ctl) { ctl.FontFamily = ConfigFont; ctl.FontSize = ReferenceFontSize; ctl.MinHeight = 0; ctl.MinWidth = 0; } Canvas.SetLeft(e, x); Canvas.SetTop(e, y - 33); c.Children.Add(e); }
@@ -171,7 +146,7 @@ public sealed class ConfigWindow : Window
     { var b = new RadioButton { GroupName = group, Content = FixedText(text, Math.Max(1, w - 19), 20), IsChecked = value, VerticalContentAlignment = VerticalAlignment.Center }; Put(c, b, x, y, w, 20); b.Click += (_, _) => { change(); Changed(); }; return b; }
     ComboBox Combo(Canvas c, double x, double y, double w, IEnumerable<string> items, int selected, Action<int>? change = null)
     {
-        var itemStyle = new Style(typeof(ComboBoxItem));
+        var itemStyle = new Style(typeof(ComboBoxItem), TryFindResource(typeof(ComboBoxItem)) as Style);
         itemStyle.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Left));
         itemStyle.Setters.Add(new Setter(Control.VerticalContentAlignmentProperty, VerticalAlignment.Center));
         var b = new ComboBox
@@ -249,7 +224,7 @@ public sealed class ConfigWindow : Window
     bool Commit() { if (building) return true; try { owner.ApplySettings(draft with { ChannelMap = (int[])draft.ChannelMap.Clone() }); dirty = false; if (apply != null) apply.IsEnabled = false; return true; } catch (Exception ex) { Message(ex.Message); return false; } }
     void Select(int index)
     {
-        if (!building && dirty && !Commit()) return; current = index; if (index == 3) phase = 0; for (int i = 0; i < 9; i++) { pages[i].Visibility = i == index ? Visibility.Visible : Visibility.Collapsed; tabs[i].Background = i == index ? Brushes.WhiteSmoke : Face; }
+        if (!building && dirty && !Commit()) return; current = index; if (index == 3) phase = 0; for (int i = 0; i < 9; i++) { pages[i].Visibility = i == index ? Visibility.Visible : Visibility.Collapsed; tabs[i].Background = i == index ? Brushes.AliceBlue : Face; tabs[i].BorderBrush = i == index ? Brushes.SteelBlue : Brushes.Silver; }
         int[] positions1 = { 2, 178, 324, 491, 650 }, positions2 = { 2, 120, 247, 388, 530, 650 };
         for (int i = 0; i < 9; i++) { bool first = i < 4; int j = first ? i : i - 4; var positions = first ? positions1 : positions2; var b = tabs[i]; b.Width = positions[j + 1] - positions[j]; b.Height = 24; Canvas.SetLeft(b, positions[j]); Canvas.SetTop(b, (first == (index < 4) ? 59 : 35) - 33); }
         if (arduinoWarning != null) arduinoWarning.Visibility = index == 8 ? Visibility.Visible : Visibility.Collapsed; Message("(Move mouse over any item for more information.)"); Preview();
@@ -288,7 +263,7 @@ public sealed class ConfigWindow : Window
         Check(c, 391, 243, 245, "Disable all overrides", draft.ClearOverrides, x => draft.ClearOverrides = x);
         Check(c, 391, 263, 245, "Start playing immediately", draft.AutoPlay, x => draft.AutoPlay = x);
         Label(c, 72, 290, 42, 23, "Skin:"); Combo(c, 112, 290, 167, new[] { "Default" }, 0, _ => { });
-        Label(c, 38, 316, 75, 23, "Language:"); Combo(c, 112, 318, 167, new[] { "English (UK)" }, 0, _ => { });
+        Label(c, 38, 316, 75, 23, "Language:"); Combo(c, 112, 318, 167, new[] { "English" }, 0, _ => { });
         Label(c, 319, 317, 134, 25, "Internal info to show:"); Combo(c, 451, 318, 178, new[] { "None", "Sound + MIDI Channels", "MIDI Messages" }, owner.InternalView, owner.SelectInternalView);
     }
     void BuildParams(Canvas c)
