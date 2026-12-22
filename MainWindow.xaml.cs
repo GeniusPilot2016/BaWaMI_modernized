@@ -12,7 +12,7 @@ using System.Windows.Threading;
 namespace Bawami;
 public partial class MainWindow : Window
 {
-    public Synth Synth {get;}=new();
+    public Synth Synth {get;}
     internal readonly MotorOutput Motors=new();
     readonly Output output=new();
     DispatcherTimer timer=new(DispatcherPriority.Background);
@@ -37,13 +37,16 @@ public partial class MainWindow : Window
     readonly MidiOutputQueue midiQueue;
     volatile bool captureMessages;
     ConfigWindow? config;MonitorWindow? monitor;MessagesWindow? messages;OverrideWindow? overrides;InstrumentWindow? library;
-    public MainWindow():this(AppSettings.Load(),new Rev134Arguments()){}
+    static bool Designing => (bool)System.ComponentModel.DesignerProperties.IsInDesignModeProperty.GetMetadata(typeof(DependencyObject)).DefaultValue;
+    public MainWindow():this(Designing ? new AppSettings() : AppSettings.Load(),new Rev134Arguments()){}
     internal MainWindow(AppSettings initial,Rev134Arguments args)
     {
         settings=initial;
         launch=args;
         savedBackend=settings.Backend;
         if(args.Speaker)settings.Backend=1;
+        if(Designing){Synth=null!;midiQueue=null!;InitializeComponent();return;}
+        Synth=new Synth();
         InitializeComponent();
         midiQueue=new MidiOutputQueue((message,generation)=>{
             lock(midiLock){
@@ -84,7 +87,7 @@ public partial class MainWindow : Window
         DwmSetWindowAttribute(handle, DwmwaCaptionColor, ref navy, sizeof(int));
         DwmSetWindowAttribute(handle, DwmwaTextColor, ref white, sizeof(int));
     }
-    void Show(string msg){Player.Status=msg;statusUntil=DateTime.UtcNow.AddSeconds(6);Player.InvalidateVisual();}
+    void Show(string msg){Player.Status=msg;statusUntil=DateTime.UtcNow.AddSeconds(6);UpdatePlayer();}
     public bool HardwareActive=>hardware;
     public void ApplySettings(AppSettings s)
     {
@@ -147,7 +150,7 @@ public partial class MainWindow : Window
         Synth.Play();
     }
     public void ResetMidi(){Synth.Stop();ClearCpuWarning();MidiPanic();Show("All notes off; transport reset.");}
-    void ClearCpuWarning(){output.ResetLoadMeter();Player.CpuLow=false;Player.InvalidateVisual();}
+    void ClearCpuWarning(){output.ResetLoadMeter();Player.CpuLow=false;UpdatePlayer();}
     void ApplyChannels(int ch,Action<int> action){if(Keyboard.Modifiers.HasFlag(ModifierKeys.Shift)){for(int i=0;i<16;i++)action(i);}else action(ch);}
     void ToggleMute(int ch){bool muted=!Synth.Snapshot()[ch].Muted;ApplyChannels(ch,i=>Synth.Mute(i,muted));}
     void ToggleDrum(int ch){
@@ -205,7 +208,7 @@ public partial class MainWindow : Window
         if(exporting!=null){
             Player.Position=rendered*Player.Duration;
             Player.Progress=rendered;
-            Player.InvalidateVisual();
+            UpdatePlayer();
             return;
         }
         // Rev134 measured the sound thread; GUI delays, modal dialogs and
@@ -216,8 +219,47 @@ public partial class MainWindow : Window
         Player.Progress=Synth.Progress;Player.Playing=Synth.Playing;Player.Loop=Synth.Loop;var voiceUse=Synth.VoiceUsage();Player.HeldVoices=voiceUse.Held;Player.ReleasingVoices=voiceUse.Releasing;Player.PercussionVoices=voiceUse.Percussion;Player.VoiceLimit=Synth.Options.Polyphony;
         var lcd=Synth.Lcd();Player.LcdText=settings.ShowScope?lcd.Item1:"";Player.LcdGraphic=settings.ShowScope?lcd.Item2:null;
         }))return;
-        if(statusUntil<DateTime.UtcNow)Player.Status="";Player.InvalidateVisual();
+        if(statusUntil<DateTime.UtcNow)Player.Status="";UpdatePlayer();
     }
+    void UpdatePlayer()
+    {
+        Player.InvalidateVisual();
+        StatusText.Text=Player.Status;
+        TimeText.Text=TimeSpan.FromSeconds(Math.Max(0,Player.Position)).ToString(@"mm\:ss\.ff").Replace('.',',');
+        PercentText.Text=$"{Player.Progress*100:F2}%".Replace('.',',');
+        LoopBox.IsChecked=Player.Loop;
+        double fraction=Player.Duration>0 ? Math.Clamp(Player.Position/Player.Duration,0,1) : 1;
+        FillClip.Rect=new Rect(0,0,(SeekBar.ActualWidth > 0 ? SeekBar.ActualWidth : 372)*fraction,SeekBar.ActualHeight > 0 ? SeekBar.ActualHeight : 27);
+        RewindIcon.IsEnabled = Player.Duration>0;
+        PlayIcon.IsEnabled = Player.Duration>0&&!Player.Playing;
+        StopIcon.IsEnabled = Player.Playing;
+    }
+
+    void TransportClick(object sender,RoutedEventArgs e)
+    {
+        var action=(string)((FrameworkElement)sender).Tag;
+        FlashButton(action);
+        SurfaceAction(action,-1,0);
+        LoopBox.IsChecked=Synth.Loop;
+    }
+
+    void FlashButton(string action)
+    {
+        foreach(var button in TransportBar.Children.OfType<Button>())
+            if(Equals(button.Tag,action))
+                button.BeginAnimation(OpacityProperty,new System.Windows.Media.Animation.DoubleAnimation(0.72,1,TimeSpan.FromMilliseconds(115))
+                    {FillBehavior=System.Windows.Media.Animation.FillBehavior.Stop});
+    }
+
+    void TransportMenu(object sender,MouseButtonEventArgs e)=>SurfaceAction("menu",-1,0);
+    void BeginSeek(object sender,MouseButtonEventArgs e)=>SeekBar.CaptureMouse();
+    void EndSeek(object sender,MouseButtonEventArgs e)
+    {
+        if(!SeekBar.IsMouseCaptured)return;
+        SeekBar.ReleaseMouseCapture();
+        SurfaceAction("seek",-1,Math.Clamp(e.GetPosition(SeekBar).X/Math.Max(1,SeekBar.ActualWidth),0,1));
+    }
+
     void SurfaceAction(string action,int ch,double value)
     {
         if(exporting!=null){if(action=="stop")exporting.Cancel();return;}
@@ -364,14 +406,14 @@ public partial class MainWindow : Window
     void Keys(object s,KeyEventArgs e)
     {
         if(exporting!=null){
-            if(e.Key is Key.MediaStop or Key.V){Player.FlashButton("stop");exporting.Cancel();}
+            if(e.Key is Key.MediaStop or Key.V){FlashButton("stop");exporting.Cancel();}
             e.Handled=true;return;
         }
-        if(e.Key==Key.O&&Keyboard.Modifiers.HasFlag(ModifierKeys.Control)){Player.FlashButton("open");OpenFile();e.Handled=true;}
-        else if(e.Key is Key.Z or Key.MediaPreviousTrack){Player.FlashButton("rewind");Seek(0);e.Handled=true;}
-        else if(e.Key==Key.X){Player.FlashButton("play");if(outputReady)StartPlayback();e.Handled=true;}
-        else if(e.Key==Key.C||e.Key==Key.MediaPlayPause){Player.FlashButton("play");PlayPause();e.Handled=true;}
-        else if(e.Key==Key.V||e.Key==Key.MediaStop){Player.FlashButton("stop");ResetMidi();e.Handled=true;}
+        if(e.Key==Key.O&&Keyboard.Modifiers.HasFlag(ModifierKeys.Control)){FlashButton("open");OpenFile();e.Handled=true;}
+        else if(e.Key is Key.Z or Key.MediaPreviousTrack){FlashButton("rewind");Seek(0);e.Handled=true;}
+        else if(e.Key==Key.X){FlashButton("play");if(outputReady)StartPlayback();e.Handled=true;}
+        else if(e.Key==Key.C||e.Key==Key.MediaPlayPause){FlashButton("play");PlayPause();e.Handled=true;}
+        else if(e.Key==Key.V||e.Key==Key.MediaStop){FlashButton("stop");ResetMidi();e.Handled=true;}
         else if(Keyboard.Modifiers.HasFlag(ModifierKeys.Control)&&(e.Key==Key.Left||e.Key==Key.Right)){Seek(Synth.Position+(e.Key==Key.Left?-10:10));e.Handled=true;}
     }
     public async Task TestTone(){if(Synth.Playing){Show("Stop playback before the test.");return;}if(!outputReady)return;Synth.Live(0x90,69,110);await Task.Delay(450);Synth.Live(0x80,69,0);Synth.Panic();}

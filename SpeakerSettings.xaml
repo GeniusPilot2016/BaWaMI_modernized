@@ -1,0 +1,49 @@
+<UserControl x:Class="Bawami.SpeakerSettings"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:Bawami"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d"
+    FontFamily="Microsoft Sans Serif" FontSize="13.75" Background="#F0F0F0" Width="650" Height="279">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="ConfigurationControls.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Canvas>
+        <Border Width="650" Height="279" BorderBrush="Gray" BorderThickness="1"/>
+        <Border Canvas.Left="11" Canvas.Top="17" Width="629" Height="202" BorderBrush="Gray" BorderThickness="1"/>
+        <CheckBox x:Name="CheckUsePCSpeaker" Canvas.Left="21" Canvas.Top="8" Width="230" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
+            <TextBlock Text="Use PC speaker" Width="211" Height="20" VerticalAlignment="Center"/>
+        </CheckBox>
+        <Border Canvas.Left="21" Canvas.Top="48" Width="269" Height="160" BorderBrush="Gray" BorderThickness="1"/>
+        <TextBlock Canvas.Left="29" Canvas.Top="40" Width="59.2" Height="17" Background="#F0F0F0" Padding="3,0" Text="Arpeggio"/>
+        <TextBlock x:Name="LabelAFullCycleOfNotesShouldIde" Canvas.Left="31" Canvas.Top="67" Width="157" Height="40" Text="A full cycle of notes&#10;should ideally last:" TextAlignment="Left"/>
+        <TextBox x:Name="Num6" Canvas.Left="191" Canvas.Top="78" Width="30" Height="23" Margin="0" MinWidth="0" MinHeight="0" Padding="1" VerticalContentAlignment="Center"/>
+        <TextBlock x:Name="LabelMs" Canvas.Left="225" Canvas.Top="78" Width="61" Height="23" Text="ms" TextAlignment="Left"/>
+        <TextBlock x:Name="LabelEachNoteMustBePlayedForAtL" Canvas.Left="31" Canvas.Top="119" Width="157" Height="40" Text="Each note must be played&#10;for at least:" TextAlignment="Left"/>
+        <TextBox x:Name="Num9" Canvas.Left="191" Canvas.Top="129" Width="30" Height="23" Margin="0" MinWidth="0" MinHeight="0" Padding="1" VerticalContentAlignment="Center"/>
+        <TextBlock x:Name="LabelMs10" Canvas.Left="225" Canvas.Top="129" Width="61" Height="23" Text="ms" TextAlignment="Left"/>
+        <TextBlock x:Name="LabelTheWaveformOfALowNoteMustC" Canvas.Left="31" Canvas.Top="168" Width="157" Height="42" Text="The waveform of a (low)&#10;note must complete:" TextAlignment="Left"/>
+        <TextBox x:Name="Num12" Canvas.Left="191" Canvas.Top="179" Width="30" Height="23" Margin="0" MinWidth="0" MinHeight="0" Padding="1" VerticalContentAlignment="Center"/>
+        <TextBlock x:Name="LabelCycleS" Canvas.Left="225" Canvas.Top="179" Width="61" Height="23" Text="cycle(s)" TextAlignment="Left"/>
+        <TextBlock x:Name="LabelLowestNoteAllowed" Canvas.Left="321" Canvas.Top="38" Width="105" Height="41" Text="Lowest note&#10;allowed:" TextAlignment="Left"/>
+        <TextBlock x:Name="Label15" Canvas.Left="500" Canvas.Top="45" Width="138" Height="24" Text="" TextAlignment="Left"/>
+        <ComboBox x:Name="Combo16" Canvas.Left="431" Canvas.Top="46" Width="59" Height="24" Margin="0" MinWidth="0" MinHeight="0" Padding="3,0,1,0" HorizontalContentAlignment="Left" VerticalContentAlignment="Center"/>
+        <TextBlock x:Name="LabelCutoffVolume" Canvas.Left="321" Canvas.Top="87" Width="110" Height="21" Text="Cutoff volume:" TextAlignment="Left"/>
+        <TextBlock x:Name="Label18" Canvas.Left="571" Canvas.Top="87" Width="64" Height="22" Text="" TextAlignment="Left"/>
+        <Slider x:Name="Slide19" Canvas.Left="427" Canvas.Top="88" Width="130" Height="27" Margin="0" MinWidth="0" MinHeight="0" Orientation="Horizontal" TickPlacement="BottomRight"/>
+        <TextBlock x:Name="LabelTakeIntoConsideration" Canvas.Left="331" Canvas.Top="118" Width="225" Height="20" Text="Take into consideration..." TextAlignment="Left"/>
+        <CheckBox x:Name="CheckDecayOfVolumeEnvelope" Canvas.Left="351" Canvas.Top="138" Width="282" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
+            <TextBlock Text="Decay of volume envelope" Width="263" Height="20" VerticalAlignment="Center"/>
+        </CheckBox>
+        <CheckBox x:Name="CheckMIDIChannelExpression" Canvas.Left="351" Canvas.Top="158" Width="282" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
+            <TextBlock Text="MIDI channel expression" Width="263" Height="20" VerticalAlignment="Center"/>
+        </CheckBox>
+        <CheckBox x:Name="CheckMIDIChannelVolume" Canvas.Left="351" Canvas.Top="178" Width="282" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
+            <TextBlock Text="MIDI channel volume" Width="263" Height="20" VerticalAlignment="Center"/>
+        </CheckBox>
+    </Canvas>
+</UserControl>

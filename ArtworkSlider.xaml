@@ -6,10 +6,10 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Thumb">
-          <Image x:Name="Knob" Source="pack://siteoforigin:,,,/Data/image/slider_tab_n.ico" Stretch="None" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+          <Image x:Name="Knob" Source="/BaWaMI;component/Data/image/slider_tab_n.ico" Stretch="None" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Knob" Property="Source" Value="pack://siteoforigin:,,,/Data/image/slider_tab_mo.ico"/></Trigger>
-            <Trigger Property="IsDragging" Value="True"><Setter TargetName="Knob" Property="Source" Value="pack://siteoforigin:,,,/Data/image/slider_tab_mo.ico"/></Trigger>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Knob" Property="Source" Value="/BaWaMI;component/Data/image/slider_tab_mo.ico"/></Trigger>
+            <Trigger Property="IsDragging" Value="True"><Setter TargetName="Knob" Property="Source" Value="/BaWaMI;component/Data/image/slider_tab_mo.ico"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>

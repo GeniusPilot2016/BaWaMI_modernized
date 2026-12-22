@@ -58,7 +58,10 @@ public sealed class ClassicSurface:FrameworkElement
     public static BitmapSource Asset(string name,bool transparent=false)
     {
         var key=name+(transparent?"#t":"");if(cache.TryGetValue(key,out var img))return img;
-        var source=new BitmapImage();source.BeginInit();source.UriSource=new Uri(Path.Combine(SkinPath,name.Replace('/',Path.DirectorySeparatorChar)));source.CacheOption=BitmapCacheOption.OnLoad;source.EndInit();source.Freeze();
+        var source=new BitmapImage();source.BeginInit();var file=Path.Combine(SkinPath,name.Replace('/',Path.DirectorySeparatorChar));
+        source.UriSource=File.Exists(file) ? new Uri(file) :
+            new Uri("pack://application:,,,/BaWaMI;component/Data/image/skin/Default/"+name);
+        source.CacheOption=BitmapCacheOption.OnLoad;source.EndInit();source.Freeze();
         if(!transparent)return cache[key]=source;
         var f=new FormatConvertedBitmap(source,PixelFormats.Bgra32,null,0);int stride=f.PixelWidth*4;var bytes=new byte[stride*f.PixelHeight];f.CopyPixels(bytes,stride,0);
         for(int i=0;i<bytes.Length;i+=4)if(bytes[i]==255&&bytes[i+1]==0&&bytes[i+2]==255)bytes[i+3]=0;else bytes[i+3]=255;
@@ -66,8 +69,8 @@ public sealed class ClassicSurface:FrameworkElement
     }
     public ClassicSurface(){RenderOptions.SetBitmapScalingMode(this,BitmapScalingMode.NearestNeighbor);TextOptions.SetTextRenderingMode(this,TextRenderingMode.Grayscale);TextOptions.SetTextFormattingMode(this,TextFormattingMode.Display);MouseLeftButtonDown+=Down;MouseMove+=Move;MouseLeftButtonUp+=Up;MouseRightButtonUp+=Right;
         LostMouseCapture+=(_,_)=>ResetPress();
-        feedback.Tick+=(_,_)=>ClearFeedback();
-        Unloaded+=(_,_)=>ClearFeedback();
+        if(System.ComponentModel.DesignerProperties.GetIsInDesignMode(this))
+            Channels=Enumerable.Range(1,16).Select(i=>new ChannelView(i,"Grand Piano",127,64,0,false,127,8192,0,32,0,i==10,0,new(),Array.Empty<float>(),Array.Empty<double>(),0,0,0)).ToArray();
     }
     void Send(string a,int ch=-1,double v=0)=>ActionRequested?.Invoke(a,ch,v);
     static Rect ChannelRect(int i)=>new((i%8)*56+1+(i>=8?168:0),i>=8?313:83,54,176);
@@ -97,19 +100,6 @@ public sealed class ClassicSurface:FrameworkElement
         for(int i=0;i<Channels.Length&&i<16;i++)DrawChannel(dc,i,Channels[i]);
         if(CpuLow)DrawBitmap(dc,"cpulow.bmp",544,45,94,94);
         DrawCanvasLcd(dc);
-        DrawBitmap(dc,"posback.bmp",5,491,372,27);dc.PushClip(new RectangleGeometry(new Rect(5,491,372*Math.Clamp(Duration>0?Position/Duration:1,0,1),27)));DrawBitmap(dc,"posfront.bmp",5,491,372,27);dc.Pop();
-        Text(dc,Status,10,499,360,10,Cyan,TextAlignment.Center,control:true);
-        Text(dc,TimeSpan.FromSeconds(Math.Max(0,Position)).ToString(@"mm\:ss\.ff").Replace('.',','),379,490,53,12,Cyan,TextAlignment.Center,control:true);
-        Text(dc,$"{Progress*100:F2}%".Replace('.',','),379,505,53,12,Cyan,TextAlignment.Center,control:true);
-        TransportButton(dc,"rewind","icon/mwrewind_"+(Duration>0?"en":"dis")+".bmp");
-        TransportButton(dc,"play","icon/mwplay_"+(Duration>0&&!Playing?"en":"dis")+".bmp");
-        TransportButton(dc,"stop","icon/mwstop_"+(Playing?"en":"dis")+".bmp");
-        bool loopDown=Pressed("loop");
-        dc.DrawRoundedRectangle(loopDown?Brushes.Silver:Brushes.White,loopDown?PressedEdge:LoopEdge,new Rect(498,500,12,12),3,3);
-        if(Loop){dc.DrawLine(new Pen(Brushes.Black,1.5),new Point(500,505),new Point(503,509));dc.DrawLine(new Pen(Brushes.Black,1.5),new Point(503,509),new Point(508,502));}
-        Text(dc,"Loop",514,499,27,12,loopDown?Brushes.White:Cyan,control:true);
-        TransportButton(dc,"config","icon/mwconfig.bmp");
-        TransportButton(dc,"open",null);
         dc.Pop(); // Legacy coordinate transform
         dc.Pop(); // Client clip
     }
@@ -138,44 +128,7 @@ public sealed class ClassicSurface:FrameworkElement
                 Rect(dc,460+x*10,118+y*6,9,5,dots[x,y]?Brushes.Black:LcdOff);
     }
 
-    static readonly Dictionary<string,Rect> Buttons=new(){
-        ["rewind"]=new(434,498,24,16),["play"]=new(458,498,16,16),
-        ["stop"]=new(474,498,16,16),["loop"]=new(497,498,45,16),
-        ["config"]=new(543,498,24,16),["open"]=new(573,496,63,22)
-    };
-    readonly System.Windows.Threading.DispatcherTimer feedback=new(){Interval=TimeSpan.FromMilliseconds(115)};
-    string armed="",flash="";
-    bool inside;
-    static bool Hit(Rect r,Point p)=>p.X>=r.Left&&p.X<r.Right&&p.Y>=r.Top&&p.Y<r.Bottom;
-    bool Pressed(string action)=>flash==action||(armed==action&&inside);
-    void ClearFeedback(){feedback.Stop();flash="";InvalidateVisual();}
-    internal void FlashButton(string action){
-        feedback.Stop();flash=action;feedback.Start();InvalidateVisual();
-    }
-    void ResetPress(){
-        armed=held="";inside=false;heldChannel=-1;InvalidateVisual();
-    }
-    static readonly Brush TransportFill=new SolidColorBrush(Color.FromRgb(2,185,194));
-    static readonly Brush PressShade=new SolidColorBrush(Color.FromArgb(58,0,0,0));
-    static readonly Pen ButtonEdge=new(Brushes.DimGray,1);
-    static readonly Pen HoverEdge=new(Brushes.White,1);
-    static readonly Pen PressedEdge=new(Brushes.Black,1);
-    static readonly Pen LoopEdge=new(Brushes.Gray,1);
-    void TransportButton(DrawingContext dc,string action,string? icon)
-    {
-        var r=Buttons[action];
-        bool down=Pressed(action);
-        var pointer=Mouse.GetPosition(this);
-        bool over=IsMouseOver&&Hit(r,new Point(pointer.X,pointer.Y+LegacyCaptionHeight));
-        var fill=action=="config"?Brushes.LimeGreen:TransportFill;
-        var face=new Rect(r.X+.5,r.Y+.5,r.Width-1,r.Height-1);
-        dc.DrawRoundedRectangle(fill,down?PressedEdge:over?HoverEdge:ButtonEdge,face,3,3);
-        double offset=down?1:0;
-        // Keep the original transparent BMP and enabled/disabled artwork.
-        if(icon!=null)DrawBitmap(dc,icon,r.X+1,r.Y+1+offset,r.Width==24?21:14,14,true);
-        else Text(dc,"Open...",r.X+1,r.Y+4+offset,r.Width-2,11,Brushes.Black,TextAlignment.Center,true,true);
-        if(down)dc.DrawRoundedRectangle(PressShade,null,face,3,3);
-    }
+    void ResetPress(){held="";heldChannel=-1;}
     void DrawChannel(DrawingContext dc,int i,ChannelView c)
     {
         var r=ChannelRect(i);var nr=NameRect(i);Text(dc,c.Drum?"* PERC *":c.Instrument=="Grand Piano"?"Grand\nPiano":c.Instrument,nr.X+1,nr.Y+1,nr.Width-2,12,c.Override.Program.HasValue||c.Override.Drum.HasValue?Locked:InstrumentCyan,TextAlignment.Center,true);
@@ -217,16 +170,6 @@ public sealed class ClassicSurface:FrameworkElement
     void Down(object sender,MouseButtonEventArgs e)
     {
         Focus();var p=LegacyPosition(e);
-        if(p.Y>=491){
-            ClearFeedback();
-            if(p.X<377){held="seek";CaptureMouse();return;}
-            foreach(var (action,r) in Buttons){
-                if(!Hit(r,p))continue;
-                if(CaptureMouse()){armed=action;inside=true;e.Handled=true;InvalidateVisual();}
-                break;
-            }
-            return;
-        }
         for(int i=0;i<16;i++){if(NameRect(i).Contains(p)){Send("instrument",i);return;}var r=ChannelRect(i);if(!r.Contains(p))continue;
             if(p.Y<r.Y+31)return;
             if(p.Y<r.Y+47){held="pan";heldChannel=i;CaptureMouse();Send(held,i,Math.Clamp((p.X-r.X)/r.Width,0,1)*127);return;}
@@ -236,25 +179,14 @@ public sealed class ClassicSurface:FrameworkElement
     }
     void Move(object s,MouseEventArgs e)
     {
-        if(armed!=""){
-            bool over=Hit(Buttons[armed],LegacyPosition(e));
-            if(over!=inside){inside=over;InvalidateVisual();}
-            return;
-        }
         if(held==""||e.LeftButton!=MouseButtonState.Pressed)return;var p=LegacyPosition(e);
-        if(held=="seek")return;
+
         var r=ChannelRect(heldChannel);Send(held,heldChannel,Math.Clamp(held=="pan"?(p.X-r.X)/r.Width:(r.Bottom-p.Y)/(r.Height-48),0,1)*127);
     }
     void Up(object s,MouseButtonEventArgs e)
     {
-        var p=LegacyPosition(e);
-        string action=armed;
-        bool seek=held=="seek";
-        bool click=action!=""&&Hit(Buttons[action],p);
         ResetPress();
         if(IsMouseCaptured)ReleaseMouseCapture();
-        if(click){e.Handled=true;FlashButton(action);Send(action);}
-        else if(seek)Send("seek",-1,Math.Clamp((p.X-5)/372,0,1));
     }
     void Right(object s,MouseButtonEventArgs e)
     {

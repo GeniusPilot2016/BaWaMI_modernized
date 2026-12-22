@@ -1,0 +1,114 @@
+<Window x:Class="Bawami.ConfigWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Bawami"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d"
+        Title="Configuration" WindowStartupLocation="CenterOwner"
+        FontFamily="Microsoft Sans Serif" FontSize="13.75" Background="#F0F0F0" ResizeMode="NoResize" SizeToContent="WidthAndHeight" UseLayoutRounding="True" Icon="Assets/BaWaMI.ico">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="ConfigurationControls.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Canvas Width="650" Height="500" ClipToBounds="True">
+        <Canvas.LayoutTransform><ScaleTransform ScaleX="0.8" ScaleY="0.8"/></Canvas.LayoutTransform>
+        <ContentControl x:Name="SoundHost" Canvas.Top="51" Visibility="Visible">
+            <local:SoundSettings/>
+        </ContentControl>
+        <ContentControl x:Name="InterfaceHost" Canvas.Top="51" Visibility="Collapsed">
+            <local:InterfaceSettings/>
+        </ContentControl>
+        <ContentControl x:Name="ParamsHost" Canvas.Top="51" Visibility="Collapsed">
+            <local:ParamsSettings/>
+        </ContentControl>
+        <ContentControl x:Name="ModHost" Canvas.Top="51" Visibility="Collapsed">
+            <local:ModSettings/>
+        </ContentControl>
+        <ContentControl x:Name="InputHost" Canvas.Top="51" Visibility="Collapsed">
+            <local:InputSettings/>
+        </ContentControl>
+        <ContentControl x:Name="OutputHost" Canvas.Top="51" Visibility="Collapsed">
+            <local:OutputSettings/>
+        </ContentControl>
+        <ContentControl x:Name="InstrumentsHost" Canvas.Top="51" Visibility="Collapsed">
+            <local:InstrumentsSettings/>
+        </ContentControl>
+        <ContentControl x:Name="SpeakerHost" Canvas.Top="51" Visibility="Collapsed">
+            <local:SpeakerSettings/>
+        </ContentControl>
+        <ContentControl x:Name="ArduinoHost" Canvas.Top="51" Visibility="Collapsed">
+            <local:ArduinoSettings/>
+        </ContentControl>
+        <Canvas x:Name="PrimaryTabs" Canvas.Top="26" Width="650" Height="24">
+            <Button x:Name="SoundTab" Canvas.Left="2" Width="176" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Image Source="{local:SkinImage Path=icon/config/cwsound.bmp}" Width="17" Height="17" Margin="0,0,4,0"/>
+                    <TextBlock Text="Sound system" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="InterfaceTab" Canvas.Left="178" Width="146" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Image Source="{local:SkinImage Path=icon/config/cwgui.bmp}" Width="17" Height="17" Margin="0,0,4,0"/>
+                    <TextBlock Text="Interface" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="ParamsTab" Canvas.Left="324" Width="167" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Image Source="{local:SkinImage Path=icon/config/cwmidicc.bmp}" Width="17" Height="17" Margin="0,0,4,0"/>
+                    <TextBlock Text="MIDI params" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="ModTab" Canvas.Left="491" Width="159" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Image Source="{local:SkinImage Path=icon/config/cwmodsha.bmp}" Width="17" Height="17" Margin="0,0,4,0"/>
+                    <TextBlock Text="Mod shape" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+        </Canvas>
+        <Canvas x:Name="SecondaryTabs" Canvas.Top="2" Width="650" Height="24">
+            <Button x:Name="InputTab" Canvas.Left="2" Width="118" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Image Source="{local:SkinImage Path=icon/config/cwmidiin.bmp}" Width="17" Height="17" Margin="0,0,4,0"/>
+                    <TextBlock Text="MIDI in" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="OutputTab" Canvas.Left="120" Width="127" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Image Source="{local:SkinImage Path=icon/config/cwmidiou.bmp}" Width="17" Height="17" Margin="0,0,4,0"/>
+                    <TextBlock Text="MIDI out" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="InstrumentsTab" Canvas.Left="247" Width="141" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Image Source="{local:SkinImage Path=icon/config/cwinst.bmp}" Width="17" Height="17" Margin="0,0,4,0"/>
+                    <TextBlock Text="Instruments" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="SpeakerTab" Canvas.Left="388" Width="142" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Image Source="{local:SkinImage Path=icon/config/cwpcspk.bmp}" Width="17" Height="17" Margin="0,0,4,0"/>
+                    <TextBlock Text="PC speaker" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="ArduinoTab" Canvas.Left="530" Width="120" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Image Source="{local:SkinImage Path=icon/config/cward.bmp}" Width="17" Height="17" Margin="0,0,4,0"/>
+                    <TextBlock Text="Arduino" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+        </Canvas>
+        <Button x:Name="ReloadButton" Canvas.Left="12" Canvas.Top="341" Width="130" Height="39" Background="Lime" Content="Reload instruments" Padding="0" Margin="0"/>
+        <Button x:Name="ResetButton" Canvas.Left="502" Canvas.Top="341" Width="139" Height="39" Background="Red" Content="Reset MIDI System" Padding="0" Margin="0"/>
+        <Button x:Name="arduinoWarning" Canvas.Left="170" Canvas.Top="339" Width="302" Height="42" Background="Red" Foreground="Yellow" FontWeight="Bold" IsHitTestVisible="False" Visibility="Collapsed" Content="These controls are incomplete/buggy! Use&#10;at your own risk." Padding="0" Margin="0"/>
+        <Border Canvas.Left="241" Canvas.Top="390" Width="400" Height="101" BorderBrush="Gray" BorderThickness="1">
+            <ScrollViewer x:Name="helpScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False">
+                <Grid MinHeight="99">
+                    <TextBlock x:Name="help" Text="(Move mouse over any item for more information.)" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" Margin="3,2"/>
+                </Grid>
+            </ScrollViewer>
+        </Border>
+    </Canvas>
+</Window>

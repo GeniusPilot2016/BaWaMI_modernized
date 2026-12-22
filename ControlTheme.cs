@@ -22,12 +22,9 @@ using System.Windows.Media;
 namespace Bawami;
 public static class ControlTheme
 {
-    public static readonly Brush Face=new SolidColorBrush(Color.FromRgb(212,208,200));
     internal static readonly SolidColorBrush SettingsFace = new(Color.FromRgb(240, 240, 240));
-    internal static void ApplySettings(Window window)
+    internal static void SettingsCaption(Window window)
     {
-        Apply(window);
-        window.Background = SettingsFace;
         window.SourceInitialized += (_, _) => ApplyNativeWindowColors(window);
     }
 
@@ -48,21 +45,6 @@ public static class ControlTheme
         DwmSetWindowAttribute(handle, DwmwaBorderColor, ref lightgray, sizeof(int));
         DwmSetWindowAttribute(handle, DwmwaCaptionColor, ref lightgray, sizeof(int));
         DwmSetWindowAttribute(handle, DwmwaTextColor, ref black, sizeof(int));
-    }
-
-    public static void Apply(Window window)
-    {
-        window.Background=Face;window.FontFamily=new FontFamily("Tahoma");window.FontSize=11;window.UseLayoutRounding=true;
-        ApplyControls(window);
-    }
-
-    // No Window style or application-wide ThemeMode. Fixed-size controls use
-    // compact templates so the original coordinates and icons are preserved.
-    public static void ApplyControls(FrameworkElement scope)
-    {
-        scope.Resources.MergedDictionaries.Add(new ResourceDictionary{
-            Source=new Uri("/BaWaMI;component/ConfigurationControls.xaml",UriKind.Relative)
-        });
     }
 
     static readonly Lazy<ResourceDictionary> MenuStyles=new(()=>new ResourceDictionary{

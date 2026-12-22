@@ -22,7 +22,7 @@
             <StackPanel VerticalAlignment="Center">
                 <TextBlock x:Name="ProductName" Text="BaWaMI Modernized"
                            FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                <TextBlock x:Name="VersionLabel" Text="Version 0.1.0"
+                <TextBlock x:Name="VersionLabel" Text="Version: 0.1.0"
                            Foreground="#0067C0" TextWrapping="Wrap"/>
             </StackPanel>
         </DockPanel>
@@ -33,7 +33,7 @@
             <TextBlock x:Name="Summary" Margin="0,4,0,14" TextWrapping="Wrap"
                        Text="A WPF reimplementation of BaWaMI with NAudio playback and PC speaker support through PawnIO."/>
             <TextBlock x:Name="OriginalCredit" TextWrapping="Wrap"
-                       ><Run Text="Original BaWaMI by Robbi-985 ("/><Run Language="tr-tr" Text="aka "/><Run Text="SomethingUnreal)"/></TextBlock>
+                       Text="Original BaWaMI by Robbi-985 (SomethingUnreal)"/>
             <TextBlock x:Name="RemakeCredit" TextWrapping="Wrap" Margin="0,3,0,0"
                        Text="Modernized by GeniusPilot2016"/>
         </StackPanel>

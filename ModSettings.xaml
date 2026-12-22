@@ -1,0 +1,76 @@
+<UserControl x:Class="Bawami.ModSettings"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:Bawami"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d"
+    FontFamily="Microsoft Sans Serif" FontSize="13.75" Background="#F0F0F0" Width="650" Height="279">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="ConfigurationControls.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Canvas>
+        <Border Width="650" Height="279" BorderBrush="Gray" BorderThickness="1"/>
+        <Border Canvas.Left="11" Canvas.Top="17" Width="629" Height="252" BorderBrush="Gray" BorderThickness="1"/>
+        <TextBlock Canvas.Left="19" Canvas.Top="9" Width="185.0" Height="17" Background="#F0F0F0" Padding="3,0" Text="Modulation waveform shape"/>
+        <TextBlock x:Name="LabelPreview" Canvas.Left="60" Canvas.Top="49" Width="100" Height="20" Text="Preview:" TextAlignment="Left"/>
+        <CheckBox x:Name="CheckAnimate" Canvas.Left="31" Canvas.Top="182" Width="110" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
+            <TextBlock Text="Animate" Width="91" Height="20" VerticalAlignment="Center"/>
+        </CheckBox>
+        <Border Canvas.Left="161" Canvas.Top="47" Width="229" Height="152" BorderBrush="Gray" BorderThickness="1"/>
+        <TextBlock Canvas.Left="169" Canvas.Top="39" Width="103.6" Height="17" Background="#F0F0F0" Padding="3,0" Text="Basic shape #1"/>
+        <Border Canvas.Left="400" Canvas.Top="47" Width="230" Height="212" BorderBrush="Gray" BorderThickness="1"/>
+        <CheckBox x:Name="CheckMixWithShape2" Canvas.Left="410" Canvas.Top="38" Width="190" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
+            <TextBlock Text="Mix with shape #2" Width="171" Height="20" VerticalAlignment="Center"/>
+        </CheckBox>
+        <RadioButton x:Name="RadioHalfSine" Canvas.Left="172" Canvas.Top="69" Width="208" Height="20" Margin="0" MinWidth="0" MinHeight="0" GroupName="shape1" VerticalContentAlignment="Center">
+            <TextBlock Text="Half-Sine" Width="189" Height="20" VerticalAlignment="Center"/>
+        </RadioButton>
+        <RadioButton x:Name="RadioHalfSine10" Canvas.Left="412" Canvas.Top="69" Width="208" Height="20" Margin="0" MinWidth="0" MinHeight="0" GroupName="shape2" VerticalContentAlignment="Center">
+            <TextBlock Text="Half-Sine" Width="189" Height="20" VerticalAlignment="Center"/>
+        </RadioButton>
+        <RadioButton x:Name="RadioSine" Canvas.Left="172" Canvas.Top="89" Width="208" Height="20" Margin="0" MinWidth="0" MinHeight="0" GroupName="shape1" VerticalContentAlignment="Center">
+            <TextBlock Text="Sine" Width="189" Height="20" VerticalAlignment="Center"/>
+        </RadioButton>
+        <RadioButton x:Name="RadioSine12" Canvas.Left="412" Canvas.Top="89" Width="208" Height="20" Margin="0" MinWidth="0" MinHeight="0" GroupName="shape2" VerticalContentAlignment="Center">
+            <TextBlock Text="Sine" Width="189" Height="20" VerticalAlignment="Center"/>
+        </RadioButton>
+        <RadioButton x:Name="RadioSquare" Canvas.Left="172" Canvas.Top="109" Width="208" Height="20" Margin="0" MinWidth="0" MinHeight="0" GroupName="shape1" VerticalContentAlignment="Center">
+            <TextBlock Text="Square" Width="189" Height="20" VerticalAlignment="Center"/>
+        </RadioButton>
+        <RadioButton x:Name="RadioSquare14" Canvas.Left="412" Canvas.Top="109" Width="208" Height="20" Margin="0" MinWidth="0" MinHeight="0" GroupName="shape2" VerticalContentAlignment="Center">
+            <TextBlock Text="Square" Width="189" Height="20" VerticalAlignment="Center"/>
+        </RadioButton>
+        <RadioButton x:Name="RadioTriangleUp" Canvas.Left="172" Canvas.Top="129" Width="208" Height="20" Margin="0" MinWidth="0" MinHeight="0" GroupName="shape1" VerticalContentAlignment="Center">
+            <TextBlock Text="Triangle Up" Width="189" Height="20" VerticalAlignment="Center"/>
+        </RadioButton>
+        <RadioButton x:Name="RadioTriangleUp16" Canvas.Left="412" Canvas.Top="129" Width="208" Height="20" Margin="0" MinWidth="0" MinHeight="0" GroupName="shape2" VerticalContentAlignment="Center">
+            <TextBlock Text="Triangle Up" Width="189" Height="20" VerticalAlignment="Center"/>
+        </RadioButton>
+        <RadioButton x:Name="RadioTriangleDown" Canvas.Left="172" Canvas.Top="149" Width="208" Height="20" Margin="0" MinWidth="0" MinHeight="0" GroupName="shape1" VerticalContentAlignment="Center">
+            <TextBlock Text="Triangle Down" Width="189" Height="20" VerticalAlignment="Center"/>
+        </RadioButton>
+        <RadioButton x:Name="RadioTriangleDown18" Canvas.Left="412" Canvas.Top="149" Width="208" Height="20" Margin="0" MinWidth="0" MinHeight="0" GroupName="shape2" VerticalContentAlignment="Center">
+            <TextBlock Text="Triangle Down" Width="189" Height="20" VerticalAlignment="Center"/>
+        </RadioButton>
+        <RadioButton x:Name="RadioSawtooth" Canvas.Left="172" Canvas.Top="169" Width="208" Height="20" Margin="0" MinWidth="0" MinHeight="0" GroupName="shape1" VerticalContentAlignment="Center">
+            <TextBlock Text="Sawtooth" Width="189" Height="20" VerticalAlignment="Center"/>
+        </RadioButton>
+        <RadioButton x:Name="RadioSawtooth20" Canvas.Left="412" Canvas.Top="169" Width="208" Height="20" Margin="0" MinWidth="0" MinHeight="0" GroupName="shape2" VerticalContentAlignment="Center">
+            <TextBlock Text="Sawtooth" Width="189" Height="20" VerticalAlignment="Center"/>
+        </RadioButton>
+        <TextBlock x:Name="LabelMix" Canvas.Left="118" Canvas.Top="238" Width="50" Height="20" Text="Mix:" TextAlignment="Left"/>
+        <Slider x:Name="Slide22" Canvas.Left="171" Canvas.Top="238" Width="216" Height="27" Margin="0" MinWidth="0" MinHeight="0" Orientation="Horizontal" TickPlacement="BottomRight"/>
+        <Button x:Name="Btn1" Canvas.Left="161" Canvas.Top="219" Width="18" Height="18" Margin="0" MinWidth="0" MinHeight="0" Content="1" Background="#F0F0F0" Padding="0"/>
+        <Button x:Name="BtnV" Canvas.Left="267" Canvas.Top="219" Width="18" Height="18" Margin="0" MinWidth="0" MinHeight="0" Content="v" Background="#F0F0F0" Padding="0"/>
+        <Button x:Name="Btn2" Canvas.Left="372" Canvas.Top="219" Width="18" Height="18" Margin="0" MinWidth="0" MinHeight="0" Content="2" Background="#F0F0F0" Padding="0"/>
+        <TextBlock x:Name="LabelXOffset" Canvas.Left="430" Canvas.Top="207" Width="72" Height="20" Text="X Offset:" TextAlignment="Left"/>
+        <Slider x:Name="Slide27" Canvas.Left="500" Canvas.Top="208" Width="115" Height="27" Margin="0" MinWidth="0" MinHeight="0" Orientation="Horizontal" TickPlacement="BottomRight"/>
+        <Button x:Name="Btn" Canvas.Left="493" Canvas.Top="234" Width="16" Height="17" Margin="0" MinWidth="0" MinHeight="0" Content="~" Background="#F0F0F0" Padding="0"/>
+        <Button x:Name="Btn29" Canvas.Left="549" Canvas.Top="234" Width="16" Height="17" Margin="0" MinWidth="0" MinHeight="0" Content="~" Background="#F0F0F0" Padding="0"/>
+        <local:ScopePlot x:Name="PreviewPlot" Classic="True" Canvas.Left="31" Canvas.Top="70" Width="109" Height="109"/>
+    </Canvas>
+</UserControl>

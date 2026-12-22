@@ -1,0 +1,49 @@
+<Window x:Class="Bawami.OverrideWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Bawami"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d"
+        Title="Manual channel overrides" WindowStartupLocation="CenterOwner"
+        FontFamily="Tahoma" FontSize="11" UseLayoutRounding="True" Background="#D4D0C8" Width="435" Height="575" MinWidth="410" MinHeight="360">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="ConfigurationControls.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <DockPanel Margin="10">
+        <WrapPanel DockPanel.Dock="Top">
+            <TextBlock Text="Drag a slider to override; uncheck to release." VerticalAlignment="Center" Margin="4,0,8,0"/>
+            <CheckBox x:Name="all" Content="Apply to all channels"/>
+            <Button x:Name="clear" Content="Clear all locks"/>
+        </WrapPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="40"/><ColumnDefinition Width="155"/><ColumnDefinition Width="155"/></Grid.ColumnDefinitions>
+                    <TextBlock Text="Ch" FontWeight="Bold" Margin="5"/>
+                    <TextBlock Grid.Column="1" Text="Reverb mix" FontWeight="Bold" Margin="5"/>
+                    <TextBlock Grid.Column="2" Text="Chorus mix" FontWeight="Bold" Margin="5"/>
+                </Grid>
+                <local:OverrideRow x:Name="Channel1" Tag="01" Background="White"/>
+                <local:OverrideRow x:Name="Channel2" Tag="02" Background="AliceBlue"/>
+                <local:OverrideRow x:Name="Channel3" Tag="03" Background="White"/>
+                <local:OverrideRow x:Name="Channel4" Tag="04" Background="AliceBlue"/>
+                <local:OverrideRow x:Name="Channel5" Tag="05" Background="White"/>
+                <local:OverrideRow x:Name="Channel6" Tag="06" Background="AliceBlue"/>
+                <local:OverrideRow x:Name="Channel7" Tag="07" Background="White"/>
+                <local:OverrideRow x:Name="Channel8" Tag="08" Background="AliceBlue"/>
+                <local:OverrideRow x:Name="Channel9" Tag="09" Background="White"/>
+                <local:OverrideRow x:Name="Channel10" Tag="10" Background="AliceBlue"/>
+                <local:OverrideRow x:Name="Channel11" Tag="11" Background="White"/>
+                <local:OverrideRow x:Name="Channel12" Tag="12" Background="AliceBlue"/>
+                <local:OverrideRow x:Name="Channel13" Tag="13" Background="White"/>
+                <local:OverrideRow x:Name="Channel14" Tag="14" Background="AliceBlue"/>
+                <local:OverrideRow x:Name="Channel15" Tag="15" Background="White"/>
+                <local:OverrideRow x:Name="Channel16" Tag="16" Background="AliceBlue"/>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>
