@@ -13,11 +13,12 @@
     <VersionSuffix></VersionSuffix>
     <AssemblyVersion>$(VersionPrefix).$(RevisionNumber)</AssemblyVersion>
     <FileVersion>$(AssemblyVersion)</FileVersion>
+    <Version>0.2.0</Version>
   </PropertyGroup>
   <ItemGroup>
-    <AssemblyMetadata Include="ReleaseStage" Value="$(VersionSuffix)" Condition="'$(VersionSuffix)' != ''"/>
-    <Resource Include="Data/image/skin/Default/icon/**/*.bmp;Data/image/skin/Default/backmain.bmp;Data/image/skin/Default/pos*.bmp;Data/image/skin/Default/cpulow.bmp"/>
-    <Resource Include="Data/image/slider_tab_*.ico;Data/image/chanmapbevel.bmp"/>
+    <AssemblyMetadata Include="ReleaseStage" Value="$(VersionSuffix)" Condition="'$(VersionSuffix)' != ''" />
+    <Resource Include="Data/image/skin/Default/icon/**/*.bmp;Data/image/skin/Default/backmain.bmp;Data/image/skin/Default/pos*.bmp;Data/image/skin/Default/cpulow.bmp" />
+    <Resource Include="Data/image/slider_tab_*.ico;Data/image/chanmapbevel.bmp" />
   </ItemGroup>
   <ItemGroup><PackageReference Include="NAudio" Version="2.2.1" /><PackageReference Include="System.IO.Ports" Version="8.0.0" /></ItemGroup>
   <ItemGroup><None Update="Data/**/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" /></ItemGroup>
