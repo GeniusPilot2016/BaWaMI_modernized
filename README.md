@@ -5,13 +5,14 @@
 **A modern reimplementation of Robbi-985 (SomethingUnreal)'s BaWaMI — Basic Waveform MIDI Software Synthesizer.**
 
 [![GitHub stars](https://img.shields.io/github/stars/GeniusPilot2016/BaWaMI_modernized?style=social)](https://github.com/GeniusPilot2016/BaWaMI_modernized/stargazers)
+[![Downloads](https://img.shields.io/github/downloads/GeniusPilot2016/BaWaMI_modernized/total?style=flat-square)](https://github.com/GeniusPilot2016/BaWaMI_modernized/releases)
 [![License](https://img.shields.io/github/license/GeniusPilot2016/BaWaMI_modernized?style=flat-square)](https://github.com/GeniusPilot2016/BaWaMI_modernized/blob/main/LICENSE)
 [![Top language](https://img.shields.io/github/languages/top/GeniusPilot2016/BaWaMI_modernized?style=flat-square)](https://github.com/GeniusPilot2016/BaWaMI_modernized)
 [![Last commit](https://img.shields.io/github/last-commit/GeniusPilot2016/BaWaMI_modernized?style=flat-square)](https://github.com/GeniusPilot2016/BaWaMI_modernized/commits/master)
 [![Issues](https://img.shields.io/github/issues-raw/GeniusPilot2016/BaWaMI_modernized?style=flat-square)](https://github.com/GeniusPilot2016/BaWaMI_modernized/issues)
 [![PRs](https://img.shields.io/github/issues-pr/GeniusPilot2016/BaWaMI_modernized?style=flat-square)](https://github.com/GeniusPilot2016/BaWaMI_modernized/pulls)
 [![GitHub forks](https://img.shields.io/github/forks/GeniusPilot2016/BaWaMI_modernized?style=social)](https://github.com/GeniusPilot2016/BaWaMI_modernized/network/members)
-[![Pre-Alpha](https://img.shields.io/badge/status-pre--alpha-orange?style=flat-square)](https://github.com/GeniusPilot2016/BaWaMI_modernized)
+[![Alpha](https://img.shields.io/badge/status-alpha-orange?style=flat-square)](https://github.com/GeniusPilot2016/BaWaMI_modernized/releases)
 
 > [!WARNING]
 > **Early Development**
