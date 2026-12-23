@@ -148,10 +148,15 @@ public sealed class PcSpeaker : IDisposable
         SendBatch(high?DirectHigh:DirectLow);
         directGate=state;lastDivisor=0;
     }
+    internal void ForceSilence()
+    {
+        SendBatch(DirectLow);
+        lastDivisor=0;directGate=-1;
+    }
     public void Silence()
     {
         if(lastDivisor==0&&directGate<0)return;
-        Batch(Cmd(5,0x300)); lastDivisor=0;directGate=-1;
+        ForceSilence();
     }
     public void Dispose()
     {

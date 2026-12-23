@@ -7,7 +7,7 @@
   <ItemGroup>
     <PackageReference Include="NAudio" Version="2.2.1"/>
     <Compile Include="PlaybackTests.cs"/>
-    <Compile Include="../Engine/Synth.cs;../Engine/SoundCardPercussion.cs;../Engine/SpeakerPercussion.cs;../Engine/PitMath.cs;../Engine/PcSpeaker.cs;../Engine/SpeakerDetection.cs;../Engine/Presets.cs;../Engine/InstrumentEdits.cs;../Engine/Options.cs;../Engine/MidiSong.cs;../Engine/CanvasLcd.cs;../Engine/MidiOutputQueue.cs;../Settings.cs;../Rev134Arguments.cs;../Engine/AudioExport.cs;../Engine/PitDumpRecorder.cs" />
+    <Compile Include="../Engine/AudioSafety.cs;../Engine/Synth.cs;../Engine/SoundCardPercussion.cs;../Engine/SpeakerPercussion.cs;../Engine/PitMath.cs;../Engine/PcSpeaker.cs;../Engine/SpeakerDetection.cs;../Engine/Presets.cs;../Engine/InstrumentEdits.cs;../Engine/Options.cs;../Engine/MidiSong.cs;../Engine/CanvasLcd.cs;../Engine/MidiOutputQueue.cs;../Settings.cs;../Rev134Arguments.cs;../Engine/AudioExport.cs;../Engine/PitDumpRecorder.cs" />
     <None Include="../Data/**/*" Link="Data/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
   </ItemGroup>
 </Project>

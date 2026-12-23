@@ -359,3 +359,52 @@ Expect(!PcSpeaker.TimerResponded(probeReadings), "Invalid gate readback");
 Expect(!PcSpeaker.TimerResponded(Array.Empty<long>()), "Incomplete batch");
 foreach (var state in Enum.GetValues<SpeakerState>())
     Expect(new SpeakerCheck(state,"").CanInstall == (state == SpeakerState.MissingDriver), "Install only when missing");
+
+static void CheckSafety()
+{
+    var policy=new SafetyOptions();
+    Expect(policy.LimitPeaks&&policy.BlockDc&&policy.SmoothAttack&&policy.AdaptiveDisplay&&policy.StrictMidi,
+        "Playback protection defaults");
+    Expect(!policy.Workplace&&!policy.HideGraphics&&!policy.FilterText&&!policy.HideLyrics,"Optional display filters");
+    var processor=new AudioSafety();
+    float l=1,r=-.5f;
+    processor.Process(ref l,ref r,policy);
+    Expect(l==AudioSafety.Ceiling&&r==-l/2,"Linked stereo ceiling");
+    l=float.NaN;r=1;
+    processor.Process(ref l,ref r,policy);
+    Expect(l==0&&r==0,"Invalid pair silenced");
+    for(int n=0;n<Synth.Rate;n++){
+        l=r=.5f;
+        processor.Process(ref l,ref r,policy);
+    }
+    Expect(Math.Abs(l)<.00001&&Math.Abs(r)<.00001,"DC rejection");
+    var panel=new CanvasLcd();
+    panel.Handle([0x41,16,0x45,0x12,16,0,0,..System.Text.Encoding.ASCII.GetBytes("shit and more text"),0],0);
+    panel.Handle([0x41,16,0x45,0x12,16,1,0,..new byte[64],0],0);
+    Expect(panel.View(.3,policy with{FilterText=true}).Item1.StartsWith("*** "),"Mask before scroll");
+    Expect(panel.View(0,policy with{HideGraphics=true}).Item2==null,"Graphics hidden");
+    var hidden=panel.View(0,policy with{Workplace=true});
+    Expect(hidden.Item1==""&&hidden.Item2==null,"Workplace mode");
+    Expect(panel.View(0).Item2!=null,"Unfiltered graphics preserved");
+    string path=Path.GetTempFileName();
+    try{
+        void Track(params byte[] bytes)=>File.WriteAllBytes(path,
+            [77,84,104,100,0,0,0,6,0,0,0,1,1,224,77,84,114,107,0,0,0,(byte)bytes.Length,..bytes]);
+        void Reject(){
+            try{MidiSong.Load(path);}catch(InvalidDataException){return;}
+            throw new Exception("Malformed MIDI accepted");
+        }
+        Track(0,255,47,0);
+        Expect(MidiSong.Load(path).Messages.Count==1,"Valid MIDI");
+        Track(0,144,60);
+        Reject();
+        Track(0,255,81,3,0,0,0,0,255,47,0);
+        Reject();
+        Track(0,240,3,1);
+        Reject();
+        Track(0,144,60,96);
+        Reject();
+        Expect(MidiSong.Load(path,false).Messages.Count==1,"Relaxed missing end marker");
+    }finally{File.Delete(path);}
+}
+CheckSafety();

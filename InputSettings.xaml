@@ -14,9 +14,9 @@
     </UserControl.Resources>
     <Canvas>
         <Border Width="650" Height="279" BorderBrush="Gray" BorderThickness="1"/>
-        <Border Canvas.Left="11" Canvas.Top="17" Width="629" Height="252" BorderBrush="Gray" BorderThickness="1"/>
+        <Border Canvas.Left="11" Canvas.Top="17" Width="629" Height="252" BorderBrush="Gray" BorderThickness="1" CornerRadius="3,3,3,3"/>
         <CheckBox x:Name="CheckEnableLiveMIDIInput" Canvas.Left="21" Canvas.Top="9" Width="245" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
-            <TextBlock Text="Enable live MIDI input" Width="226" Height="20" VerticalAlignment="Center"/>
+            <TextBlock Text="Enable live MIDI input" Width="137" Height="20" VerticalAlignment="Center" Background="#FFF0F0F0"/>
         </CheckBox>
         <TextBlock x:Name="LabelMIDIInputDeviceToUse" Canvas.Left="31" Canvas.Top="38" Width="245" Height="20" Text="MIDI input device to use:" TextAlignment="Left"/>
         <ComboBox x:Name="Combo4" Canvas.Left="41" Canvas.Top="59" Width="229" Height="24" Margin="0" MinWidth="0" MinHeight="0" Padding="3,0,1,0" HorizontalContentAlignment="Left" VerticalContentAlignment="Center"/>

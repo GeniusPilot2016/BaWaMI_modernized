@@ -18,7 +18,7 @@ public sealed partial class Synth : ISampleProvider
     readonly CanvasLcd lcd=new();
     // Live MIDI can update the LCD even when the song clock is stopped.
     static double LcdTime=>Environment.TickCount64/1000.0;
-    public (string,bool[,]?) Lcd(){lock(sync)return lcd.View(LcdTime);}
+    public (string,bool[,]?) Lcd(){lock(sync)return lcd.View(LcdTime,options.Safety);}
     sealed class Channel
     {
         public bool? Rhythm;
@@ -102,6 +102,7 @@ public sealed partial class Synth : ISampleProvider
     Channel[] channels=Enumerable.Range(0,16).Select(_=>new Channel()).ToArray();
     readonly List<Voice> voices=new();
     ChannelOverride[] overrides=Enumerable.Range(0,16).Select(_=>new ChannelOverride()).ToArray();
+    readonly AudioSafety protection=new();
     EngineOptions options=new();
     readonly float[,] channelScope=new float[16,128];
     readonly double[] drumLeft=new double[16],drumRight=new double[16];
@@ -232,12 +233,12 @@ public sealed partial class Synth : ISampleProvider
         var mute=channels.Select(c=>c.Muted).ToArray();
         channels=Enumerable.Range(0,16).Select(i=>new Channel{Muted=mute[i],Reverb=options.DefaultReverb,Chorus=options.DefaultChorus}).ToArray();
         ResetTuning();
-        drumSeed=134; speakerNoiseSeed=134;Array.Clear(receiveDrumOff);voices.Clear();lastNoiseHit=null;lastSpeakerSlot=-1;drumUntil=0;cursor=0;globalCursor=0;globalTime=0;sectionCursor=-1;sectionRemaining=0;frame=0;lastEffectFrame=-1000000;eventTime=0;paused=false;lcd.Reset();Array.Clear(echoL);Array.Clear(echoR);Array.Clear(chorusL);Array.Clear(chorusR);Array.Clear(channelScope);
+        protection.Reset();drumSeed=134; speakerNoiseSeed=134;Array.Clear(receiveDrumOff);voices.Clear();lastNoiseHit=null;lastSpeakerSlot=-1;drumUntil=0;cursor=0;globalCursor=0;globalTime=0;sectionCursor=-1;sectionRemaining=0;frame=0;lastEffectFrame=-1000000;eventTime=0;paused=false;lcd.Reset();Array.Clear(echoL);Array.Clear(echoR);Array.Clear(chorusL);Array.Clear(chorusR);Array.Clear(channelScope);
     }
     public void Play(){lock(sync){if(song==null)return;if(eventTime>=song.Duration)Reset();paused=false;playing=true;}}
     public void Pause(){lock(sync){playing=false;paused=true;Array.Clear(channelScope);}}
     public void Stop(){lock(sync){playing=false;Reset();}}
-    public void Panic(){lock(sync){lastEffectFrame=-1000000;voices.Clear();Array.Clear(echoL);Array.Clear(echoR);Array.Clear(chorusL);Array.Clear(chorusR);Array.Clear(channelScope);}}
+    public void Panic(){lock(sync){protection.Reset();lastEffectFrame=-1000000;voices.Clear();Array.Clear(echoL);Array.Clear(echoR);Array.Clear(chorusL);Array.Clear(chorusR);Array.Clear(channelScope);}}
     public void Seek(double seconds)
     {
         lock(sync){
@@ -606,6 +607,7 @@ public sealed partial class Synth : ISampleProvider
                 v.NoisePhase+=ratio;if(v.NoisePhase>=1){v.NoisePhase%=1;v.Noise=random.NextDouble()*2-1;}sample=v.Noise;
             }else{v.Phase=Advance(v.Phase,hz);sample=Shape(wave,v.Phase);}
             if(options.Glitches){if(!v.SampleInitialized||(frame&3)==0){v.HeldSample=sample;v.SampleInitialized=true;}sample=v.HeldSample;}
+            if(options.Safety.SmoothAttack && !v.Drum && v.Age<.001)sample*=v.Age*1000;
             sample*=v.Env*(v.Velocity/127.0)*expressionGain[v.Channel]*v.Boost*v.Tremolo;
             if(options.Filters&&v.UseFilter){
                 double filtered=v.B0*sample+v.Z1;
@@ -658,7 +660,12 @@ public sealed partial class Synth : ISampleProvider
         if(collect){for(int i=0;i<16;i++)channelScope[i,channelScopePos]=(float)Math.Tanh(channelMix[i]);channelScopePos=(channelScopePos+1)%128;}
         if(playing)eventTime+=speed/Rate;
         frame++;
-        left=(float)Math.Tanh(l*gain);right=(float)Math.Tanh(r*gain);if(options.Mix8Bit){left=Math.Clamp(MathF.Round(left*128),-128,127)/128;right=Math.Clamp(MathF.Round(right*128),-128,127)/128;}
+        left=(float)Math.Tanh(l*gain);right=(float)Math.Tanh(r*gain);
+        if(sound){
+            if(gain<=0||!double.IsFinite(gain)){left=right=0;protection.Reset();}
+            else protection.Process(ref left,ref right,options.Safety);
+        }
+        if(options.Mix8Bit){left=Math.Clamp(MathF.Round(left*128),-128,127)/128;right=Math.Clamp(MathF.Round(right*128),-128,127)/128;}
     }
     public int Read(float[] buffer,int offset,int count)
     {
@@ -668,7 +675,7 @@ public sealed partial class Synth : ISampleProvider
             int end=Math.Min(count,block+512);
             lock(sync){
                 if(paused||(!playing&&voices.Count==0&&(!options.Effects||frame-lastEffectFrame>Rate*8))){
-                    Array.Clear(buffer,offset+block,end-block);
+                    protection.Reset();Array.Clear(buffer,offset+block,end-block);
                     if(!paused){Array.Clear(channelScope);}
 
                 }else for(int i=block;i+1<end;i+=2){Step(true,out var l,out var r);buffer[offset+i]=l;buffer[offset+i+1]=r;}

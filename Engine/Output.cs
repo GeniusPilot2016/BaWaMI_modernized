@@ -58,6 +58,50 @@ public sealed class Output : IDisposable
         }){IsBackground=true,Name="Silent MIDI clock"};
         thread.Start();
     }
+    // Only the worker owns the PawnIO lease. The timer may mute the gate,
+    // but never takes the synth lock or disposes the worker's handle.
+    sealed class SpeakerGuard : IDisposable
+    {
+        readonly PcSpeaker device;
+        readonly object gate=new();
+        readonly System.Threading.Timer timer;
+        long lastUpdate=Environment.TickCount64;
+        bool disposed,tripped,muted;
+        public SpeakerGuard(PcSpeaker speaker)
+        {
+            device=speaker;
+            timer=new System.Threading.Timer(Check,null,200,200);
+        }
+        void Check(object? state)
+        {
+            lock(gate){
+                if(disposed||muted||Environment.TickCount64-lastUpdate<1500)return;
+                tripped=true;
+                try{device.ForceSilence();muted=true;}
+                catch(Exception){ /* Retry on the next tick while the worker is stalled. */ }
+            }
+        }
+        public void Write(double hz,int count)
+        {
+            lock(gate){
+                if(tripped||Environment.TickCount64-lastUpdate>=1500)
+                    throw new TimeoutException("PC speaker playback stalled. Output stopped.");
+                if(count==SpeakerPercussion.DirectNoise)device.DirectGate(hz>0);
+                else if(count==SpeakerPercussion.PitchedDrum)device.PercussionTone(hz);
+                else device.Tone(hz);
+                lastUpdate=Environment.TickCount64;
+            }
+        }
+        public void Dispose()
+        {
+            lock(gate){
+                disposed=true;
+                timer.Dispose();
+                device.ForceSilence();
+            }
+        }
+    }
+
     public void Hardware(Synth synth,int sliceMs,double min,double cutoff,Action<Exception> failed,int cycleMs=0,int minCycles=1,(int Interval,int Seconds,int Silence)? dump=null)
     {
         Stop();var c=new CancellationTokenSource();cancel=c;
@@ -68,6 +112,7 @@ public sealed class Output : IDisposable
                 using var speaker=new PcSpeaker();using var trace=dump is { } d?
                     new PitDumpRecorder(Path.Combine(AppContext.BaseDirectory,"pitdump.bin"),d.Interval,d.Seconds,d.Silence):
                     PitDumpRecorder.FromEnvironment();
+                using var guard=new SpeakerGuard(speaker);
                 started.TrySetResult(true);
                 var clock=Stopwatch.StartNew();long last=clock.ElapsedTicks;double remainder=0;
                 long next=last,rotate=last;int previousCount=0;
@@ -83,9 +128,8 @@ public sealed class Output : IDisposable
                     var frames=(int)Math.Min(exact,Synth.Rate/4);remainder=exact-Math.Floor(exact);last=now;
                     bool advance=now>=rotate;
                     var (hz,count)=synth.SpeakerStep(frames,min,cutoff,advance);
-                    if(count==SpeakerPercussion.DirectNoise)speaker.DirectGate(hz>0);
-                    else if(count==SpeakerPercussion.PitchedDrum)speaker.PercussionTone(hz);
-                    else speaker.Tone(hz);
+                    if(c.IsCancellationRequested)break;
+                    guard.Write(hz,count);
                     // Poll for percussion even during long melodic arpeggio slots.
                     // Noise needs sub-millisecond direct gate updates. Only spin
                     // while a qualifying noise hit has priority; never queue stale edges.

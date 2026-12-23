@@ -40,6 +40,8 @@ internal static class PawnIoInstaller
             if (Convert.ToHexString(hash) != Sha256)
                 throw new InvalidDataException("PawnIO 2.2.0 checksum mismatch. Setup was not started.");
             cancellation.ThrowIfCancellationRequested();
+            await Task.Run(()=>InstallerTrust.Verify(path),cancellation);
+            cancellation.ThrowIfCancellationRequested();
             using var setup = Process.Start(new ProcessStartInfo
             {
                 FileName = path, WorkingDirectory = folder.FullName,

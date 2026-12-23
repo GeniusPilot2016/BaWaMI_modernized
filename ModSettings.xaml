@@ -20,11 +20,11 @@
         <CheckBox x:Name="CheckAnimate" Canvas.Left="31" Canvas.Top="182" Width="110" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
             <TextBlock Text="Animate" Width="91" Height="20" VerticalAlignment="Center"/>
         </CheckBox>
-        <Border Canvas.Left="161" Canvas.Top="47" Width="229" Height="152" BorderBrush="Gray" BorderThickness="1"/>
+        <Border Canvas.Left="161" Canvas.Top="47" Width="229" Height="152" BorderBrush="Gray" BorderThickness="1" CornerRadius="3,3,3,3"/>
         <TextBlock Canvas.Left="169" Canvas.Top="39" Width="103.6" Height="17" Background="#F0F0F0" Padding="3,0" Text="Basic shape #1"/>
-        <Border Canvas.Left="400" Canvas.Top="47" Width="230" Height="212" BorderBrush="Gray" BorderThickness="1"/>
+        <Border Canvas.Left="400" Canvas.Top="47" Width="230" Height="212" BorderBrush="Gray" BorderThickness="1" CornerRadius="3,3,3,3"/>
         <CheckBox x:Name="CheckMixWithShape2" Canvas.Left="410" Canvas.Top="38" Width="190" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
-            <TextBlock Text="Mix with shape #2" Width="171" Height="20" VerticalAlignment="Center"/>
+            <TextBlock Text="Mix with shape #2" Width="115" Height="20" VerticalAlignment="Center" Background="#FFF0F0F0"/>
         </CheckBox>
         <RadioButton x:Name="RadioHalfSine" Canvas.Left="172" Canvas.Top="69" Width="208" Height="20" Margin="0" MinWidth="0" MinHeight="0" GroupName="shape1" VerticalContentAlignment="Center">
             <TextBlock Text="Half-Sine" Width="189" Height="20" VerticalAlignment="Center"/>

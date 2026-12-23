@@ -8,7 +8,7 @@
   </PropertyGroup>
   <PropertyGroup>
     <!-- Set VersionSuffix to alpha.1, beta.2, rc.1, preview.3, etc. Leave empty for a stable build. -->
-    <VersionPrefix>0.3.0</VersionPrefix>
+    <VersionPrefix>0.4.0</VersionPrefix>
     <RevisionNumber>0</RevisionNumber>
     <VersionSuffix>alpha</VersionSuffix>
     <AssemblyVersion>$(VersionPrefix).$(RevisionNumber)</AssemblyVersion>

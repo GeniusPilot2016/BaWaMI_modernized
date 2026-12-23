@@ -35,11 +35,11 @@ public sealed class Presets
     static Dictionary<string,double> Read(string file)
     {
         var result=new Dictionary<string,double>(StringComparer.OrdinalIgnoreCase);
-        if(!File.Exists(file))return result;
+        if(!File.Exists(file)||new FileInfo(file).Length>262144)return result;
         foreach(var line in File.ReadLines(file)){
             var content=line.Split("//",2,StringSplitOptions.None)[0].Trim();
             var p=content.Split((char[]?)null,StringSplitOptions.RemoveEmptyEntries);
-            if(p.Length>=2 && double.TryParse(p[1],NumberStyles.Float,CultureInfo.InvariantCulture,out var v)&&double.IsFinite(v))result[p[0]]=v;
+            if(p.Length>=2 && double.TryParse(p[1],NumberStyles.Float,CultureInfo.InvariantCulture,out var v)&&InstrumentEdits.IsValid(p[0],v))result[p[0]]=v;
         }
         return result;
     }
@@ -51,12 +51,13 @@ public sealed class Presets
     {
         if(drumMaps.TryGetValue(note,out var map))return map;
         var file=Path.Combine(root,"percmap",$"{note:D3}.txt");
-        if(File.Exists(file))foreach(var line in File.ReadLines(file)){
+        if(File.Exists(file)&&new FileInfo(file).Length<=262144)foreach(var line in File.ReadLines(file)){
             var p=line.Trim().Split((char[]?)null,StringSplitOptions.RemoveEmptyEntries);
             if(p.Length>=2&&p[0].Equals("REMAP",StringComparison.OrdinalIgnoreCase)&&int.TryParse(p[1],out var dest))return drumMaps[note]=(Math.Clamp(dest,0,127),null);
             if(p.Length>=3&&p[0].Equals("TONE",StringComparison.OrdinalIgnoreCase)&&int.TryParse(p[2],out var pitch)){
                 var components=p[1].Split('_');if(!int.TryParse(components[0],out var program))continue;
                 int msb=components.Length>1&&int.TryParse(components[1],out var m)?m:0,lsb=components.Length>2&&int.TryParse(components[2],out var l)?l:0;
+                if((uint)program>127||(uint)msb>127||(uint)lsb>127)continue;
                 return drumMaps[note]=(Math.Clamp(pitch,0,127),new InstrumentChoice(program,msb,lsb,Name(program,msb,lsb)));
             }
         }
@@ -78,7 +79,7 @@ public sealed class Presets
         }
         foreach(var file in Directory.EnumerateFiles(Path.Combine(root,"inst"),"*_*.txt")){
             string id=Path.GetFileNameWithoutExtension(file);string[] parts=id.Split('_');
-            if(parts.Length!=3||!int.TryParse(parts[0],out int p)||!int.TryParse(parts[1],out int m)||!int.TryParse(parts[2],out int l)||p<0||p>127)continue;
+            if(parts.Length!=3||!int.TryParse(parts[0],out int p)||!int.TryParse(parts[1],out int m)||!int.TryParse(parts[2],out int l)||(uint)p>127||(uint)m>127||(uint)l>127)continue;
             var values=new Dictionary<string,double>(cache[(p,0,0)],StringComparer.OrdinalIgnoreCase);
             foreach(var kv in Read(file))values[kv.Key]=kv.Value;
             cache[(p,m,l)]=values;

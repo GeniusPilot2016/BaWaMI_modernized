@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Input;
 using Bawami.Engine;
 
 namespace Bawami;
@@ -16,12 +17,19 @@ public partial class App : Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        EventManager.RegisterClassHandler(typeof(Window),Keyboard.PreviewKeyDownEvent,
+            new KeyEventHandler((sender,key)=>{
+                if(key.Key!=Key.F12 || Keyboard.Modifiers!=(ModifierKeys.Control|ModifierKeys.Shift))return;
+                key.Handled=true;
+                if(sender is ExportWindow export)export.CancelRender();
+                if(MainWindow is Bawami.MainWindow player)player.EmergencyStop();
+            }),true);
         ShutdownMode=ShutdownMode.OnExplicitShutdown;
         try{
             var settings=AppSettings.Load();
             var args=Rev134Arguments.Parse(e.Args,settings);
             if(args.Destination!=null){
-                var song=MidiSong.Load(args.FileName!);
+                var song=MidiSong.Load(args.FileName!,settings.Engine.Safety.StrictMidi,lifetime.Token);
                 var synth=new Synth{Options=settings.Engine,Gain=settings.Gain};
                 args.Apply(synth);
                 await AudioExport.Render(song,synth,args.Destination,args.Quality,null,CancellationToken.None);

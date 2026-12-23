@@ -25,7 +25,10 @@ internal static class AudioExport
                     if(useMute&&current[i].Muted)synth.Mute(i,true);
                 }
                 synth.Play();
-                long total=(long)Math.Ceiling((song.Duration/speed+tail)*Synth.Rate);
+                double framesRequired=Math.Ceiling((song.Duration/speed+tail)*Synth.Rate);
+                if(!double.IsFinite(framesRequired)||framesRequired<0||framesRequired>uint.MaxValue||channels is not (1 or 2))
+                    throw new InvalidOperationException("Invalid export length or channel count.");
+                long total=(long)framesRequired;
                 if(total*channels*(floating?4:2)>uint.MaxValue-128)
                     throw new InvalidOperationException("WAV would exceed the RIFF size limit.");
                 var format=floating?WaveFormat.CreateIeeeFloatWaveFormat(Synth.Rate,channels):new WaveFormat(Synth.Rate,16,channels);

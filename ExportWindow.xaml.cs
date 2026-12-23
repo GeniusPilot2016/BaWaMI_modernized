@@ -27,6 +27,7 @@ public sealed partial class ExportWindow:Window
     readonly MidiSong song = null!;
     readonly Synth source = null!;
     CancellationTokenSource? cancellation;
+    internal void CancelRender()=>cancellation?.Cancel();
     // Preview only the XAML when no runtime services are supplied.
     public ExportWindow() => InitializeComponent();
 

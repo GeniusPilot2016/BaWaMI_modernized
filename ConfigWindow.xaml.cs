@@ -50,8 +50,8 @@ public sealed partial class ConfigWindow : Window
         this.owner = owner; draft = settings with { ChannelMap = (int[])settings.ChannelMap.Clone() };
         Owner = owner;
         ControlTheme.SettingsCaption(this);
-        pages = new ContentControl[] { SoundHost, InterfaceHost, ParamsHost, ModHost, InputHost, OutputHost, InstrumentsHost, SpeakerHost, ArduinoHost };
-        tabs = new Button[] { SoundTab, InterfaceTab, ParamsTab, ModTab, InputTab, OutputTab, InstrumentsTab, SpeakerTab, ArduinoTab };
+        pages = new ContentControl[] { SoundHost, InterfaceHost, ParamsHost, ModHost, InputHost, OutputHost, InstrumentsHost, SpeakerHost, ArduinoHost, SafetyHost };
+        tabs = new Button[] { SoundTab, InterfaceTab, ParamsTab, ModTab, InputTab, OutputTab, InstrumentsTab, SpeakerTab, ArduinoTab, SafetyTab };
         for (int i = 0; i < tabs.Length; i++)
         {
             int index = i;
@@ -67,6 +67,7 @@ public sealed partial class ConfigWindow : Window
         editor.Attach(owner.Synth, owner.OpenLibrary);
         BuildSpeaker((SpeakerSettings)SpeakerHost.Content);
         BuildArduino((ArduinoSettings)ArduinoHost.Content);
+        BuildSafety((SafetySettings)SafetyHost.Content);
         ReloadButton.Click += (_, _) => { if (editor.Reload()) Message("Instruments reloaded."); };
         ResetButton.Click += (_, _) => { owner.ResetMidi(); Message("MIDI System reset."); };
         MouseMove += (_, e) => { if (e.OriginalSource is FrameworkElement el) { while (el != null) { if (el.ToolTip is string t) { Message(t); break; } el = VisualTreeHelper.GetParent(el) as FrameworkElement; } } };
@@ -210,12 +211,25 @@ public sealed partial class ConfigWindow : Window
     bool Commit() { if (building) return true; try { owner.ApplySettings(draft with { ChannelMap = (int[])draft.ChannelMap.Clone() }); dirty = false; if (apply != null) apply.IsEnabled = false; return true; } catch (Exception ex) { Message(ex.Message); return false; } }
     void Select(int index)
     {
-        if (!building && dirty && !Commit()) return; current = index; if (index == 3) phase = 0; for (int i = 0; i < 9; i++) { pages[i].Visibility = i == index ? Visibility.Visible : Visibility.Collapsed; tabs[i].Background = i == index ? Brushes.AliceBlue : Face; tabs[i].BorderBrush = i == index ? Brushes.SteelBlue : Brushes.Silver; }
+        if (!building && dirty && !Commit()) return; current = index; if (index == 3) phase = 0; for (int i = 0; i < tabs.Length; i++) { pages[i].Visibility = i == index ? Visibility.Visible : Visibility.Collapsed; tabs[i].Background = i == index ? Brushes.AliceBlue : Face; tabs[i].BorderBrush = i == index ? Brushes.SteelBlue : Brushes.Silver; }
         PrimaryTabs.RenderTransform = new TranslateTransform(0, index < 4 ? 0 : -24);
         SecondaryTabs.RenderTransform = new TranslateTransform(0, index < 4 ? 0 : 24);
         if (arduinoWarning != null) arduinoWarning.Visibility = index == 8 ? Visibility.Visible : Visibility.Collapsed; Message("(Move mouse over any item for more information.)"); Preview();
     }
     static string[] Devices(bool input) => Enumerable.Range(0, input ? MidiIn.NumberOfDevices : MidiOut.NumberOfDevices).Select(i => input ? MidiIn.DeviceInfo(i).ProductName : MidiOut.DeviceInfo(i).ProductName).ToArray();
+    void BuildSafety(SafetySettings c)
+    {
+        var currentSafety=draft.Engine.Safety;
+        Check(c.LimitPeaks,currentSafety.LimitPeaks,v=>E(o=>o with{Safety=o.Safety with{LimitPeaks=v}}),"Linked stereo sample limiter for NAudio and export. Physical speaker volume is independent.");
+        Check(c.BlockDc,currentSafety.BlockDc,v=>E(o=>o with{Safety=o.Safety with{BlockDc=v}}),"Apply a 10 Hz high-pass filter to both audio channels.");
+        Check(c.SmoothAttack,currentSafety.SmoothAttack,v=>E(o=>o with{Safety=o.Safety with{SmoothAttack=v}}),"Fade in melodic voices over the first millisecond to reduce clicks.");
+        Check(c.AdaptiveDisplay,currentSafety.AdaptiveDisplay,v=>E(o=>o with{Safety=o.Safety with{AdaptiveDisplay=v}}),"Refresh at up to 12 FPS during sound card overload.");
+        Check(c.StrictMidi,currentSafety.StrictMidi,v=>E(o=>o with{Safety=o.Safety with{StrictMidi=v}}),"Require a final end-of-track event. Limit files to 64 MiB, 1,024 tracks, one million events, 1 MiB per payload and 24 hours. Higher limits still apply when disabled.");
+        Check(c.Workplace,currentSafety.Workplace,v=>E(o=>o with{Safety=o.Safety with{Workplace=v}}),"Hide all LCD content and omit lyrics and SysEx from the message log. Does not change external MIDI output or file names.");
+        Check(c.FilterText,currentSafety.FilterText,v=>E(o=>o with{Safety=o.Safety with{FilterText=v}}),"Mask a short list of English words in LCD text before scrolling. This also omits SysEx from the log.");
+        Check(c.HideGraphics,currentSafety.HideGraphics,v=>E(o=>o with{Safety=o.Safety with{HideGraphics=v}}),"Hide LCD images and omit SysEx from the message log.");
+        Check(c.HideLyrics,currentSafety.HideLyrics,v=>E(o=>o with{Safety=o.Safety with{HideLyrics=v}}),"Omit lyric events from the internal monitor and new log entries.");
+    }
     void BuildSound(SoundSettings c)
     {
         var dev = new[] { "Default sound device" }.Concat(Enumerable.Range(0, WaveOut.DeviceCount).Select(i => WaveOut.GetCapabilities(i).ProductName)).ToArray();
@@ -248,7 +262,7 @@ public sealed partial class ConfigWindow : Window
         Check(c.CheckDisableAllOverrides, draft.ClearOverrides, x => draft.ClearOverrides = x);
         Check(c.CheckStartPlayingImmediately, draft.AutoPlay, x => draft.AutoPlay = x);
         Combo(c.Combo20, new[] { "Default" }, 0, _ => { });
-        Combo(c.Combo22, new[] { "English (UK)" }, 0, _ => { });
+        Combo(c.Combo22, new[] { "English" }, 0, _ => { });
         Combo(c.Combo24, new[] { "None", "Sound + MIDI Channels", "MIDI Messages" }, owner.InternalView, owner.SelectInternalView);
     }
     void BuildParams(ParamsSettings c)

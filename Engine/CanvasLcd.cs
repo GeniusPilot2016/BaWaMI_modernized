@@ -17,14 +17,19 @@ public sealed class CanvasLcd
 
     public void Hide(){text="";page=-1;}
 
-    public (string,bool[,]?) View(double now)
+    public (string,bool[,]?) View(double now,SafetyOptions? safety=null)
     {
+        if(safety?.Workplace==true)return ("",null);
         string visible=text;
+        if(safety?.FilterText==true)
+            visible=System.Text.RegularExpressions.Regex.Replace(visible,@"\b(fuck|shit|bitch|cunt|asshole)\b",
+                m=>new string('*',m.Length),System.Text.RegularExpressions.RegexOptions.IgnoreCase |
+                System.Text.RegularExpressions.RegexOptions.CultureInvariant);
         if(text.Length>16){
             int shift=(int)(Math.Max(0,now-textStart)/.3+1e-9)%(text.Length+4);
-            visible=(text+"    "+text).Substring(shift,16);
+            visible=(visible+"    "+visible).Substring(shift,16);
         }
-        return (visible,page>=0&&now<expires?pages[page]:null);
+        return (visible,safety?.HideGraphics!=true&&page>=0&&now<expires?pages[page]:null);
     }
 
     public void Handle(byte[] bytes,double now)

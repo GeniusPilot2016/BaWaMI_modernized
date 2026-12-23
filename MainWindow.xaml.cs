@@ -76,7 +76,7 @@ public partial class MainWindow : Window
         if(args.FileName!=null)Loaded+=(_,_)=>Load(args.FileName,args);
         else args.Apply(Synth);
         Closing+=(_,e)=>{if(exporting!=null){e.Cancel=true;exporting.Cancel();}};
-        Closed+=(_,_)=>{closed=true;timer.Stop();Motors.Dispose();output.Dispose();CloseInput();midiQueue.Dispose();CloseMidiOut();try{settings.Loop=Synth.Loop;SaveSettings();}catch{}};
+        Closed+=(_,_)=>{closed=true;loading?.Cancel();timer.Stop();Motors.Dispose();output.Dispose();CloseInput();midiQueue.Dispose();CloseMidiOut();try{settings.Loop=Synth.Loop;SaveSettings();}catch{}};
     }
     // Native Windows 11 DWM attributes; 36 is TEXT, not the border.
     private const int DwmwaBorderColor = 34;
@@ -144,6 +144,13 @@ public partial class MainWindow : Window
         }
         if (s.Backend == 1 && hardware) temporarySoundCard = false;
         s.Loop=Synth.Loop;settings=s;Motors.Config=s.Motors;
+        if(previous.Engine.Safety.Workplace!=s.Engine.Safety.Workplace||
+           previous.Engine.Safety.FilterText!=s.Engine.Safety.FilterText||
+           previous.Engine.Safety.HideLyrics!=s.Engine.Safety.HideLyrics||
+           previous.Engine.Safety.HideGraphics!=s.Engine.Safety.HideGraphics){
+            ClearLog();
+            Player.LcdText="";Player.LcdGraphic=null;
+        }
         if(!settings.CpuWarning){output.ResetLoadMeter();Player.CpuLow=false;}
         if(previous.PreferFps!=s.PreferFps||!timerStarted&&s.PreferFps){
             timer.Stop();timer.Tick-=Tick;timer=new DispatcherTimer(s.PreferFps?DispatcherPriority.Render:DispatcherPriority.Background);
@@ -155,12 +162,12 @@ public partial class MainWindow : Window
     void StartOutput(AppSettings s){
         hardware=false;
         if(s.Backend==1){
-            output.Hardware(Synth,s.Slice,s.Minimum,s.Cutoff,e=>Dispatcher.BeginInvoke(new Action(()=>{outputReady=false;hardware=false;Show(e.Message);})),s.Cycle,s.MinWaveCycles,launch.PitDump);hardware=true;
+            output.Hardware(Synth,s.Slice,s.Minimum,s.Cutoff,e=>Dispatcher.BeginInvoke(new Action(()=>{if(closed)return;outputReady=false;hardware=false;EmergencyStop();Show(e.Message);})),s.Cycle,s.MinWaveCycles,launch.PitDump);hardware=true;
         }else if(launch.Silent){
             output.Silent(Synth);
         }else{
             int device=-1;for(int i=0;i<WaveOut.DeviceCount;i++)if(WaveOut.GetCapabilities(i).ProductName==s.SoundDevice){device=i;break;}
-            output.SoundCard(Synth,device,s.Latency,s.Buffers,e=>Dispatcher.BeginInvoke(new Action(()=>{if(closed)return;outputReady=false;Show("Audio output: "+e.Message);})));
+            output.SoundCard(Synth,device,s.Latency,s.Buffers,e=>Dispatcher.BeginInvoke(new Action(()=>{if(closed)return;outputReady=false;EmergencyStop();Show("Audio output: "+e.Message);})));
         }
         outputReady=true;
     }
@@ -171,7 +178,7 @@ public partial class MainWindow : Window
         }
         Synth.Play();
     }
-    public void ResetMidi(){Synth.Stop();ClearCpuWarning();MidiPanic();Show("All notes off; transport reset.");}
+    public void ResetMidi(){loading?.Cancel();Synth.Stop();ClearCpuWarning();MidiPanic();Show("All notes off; transport reset.");}
     void ClearCpuWarning(){output.ResetLoadMeter();Player.CpuLow=false;UpdatePlayer();}
     void ApplyChannels(int ch,Action<int> action){if(Keyboard.Modifiers.HasFlag(ModifierKeys.Shift)){for(int i=0;i<16;i++)action(i);}else action(ch);}
     void ToggleMute(int ch){bool muted=!Synth.Snapshot()[ch].Muted;ApplyChannels(ch,i=>Synth.Mute(i,muted));}
@@ -195,11 +202,26 @@ public partial class MainWindow : Window
     void Open_Click(object s,RoutedEventArgs e)=>OpenFile();
     void OpenFile(){var d=new OpenFileDialog{Filter="MIDI files (*.mid;*.midi)|*.mid;*.midi|All files|*.*"};if(d.ShowDialog()==true)Load(d.FileName);}
     void OnDrop(object s,DragEventArgs e){if(e.Data.GetData(DataFormats.FileDrop) is string[] paths&&paths.Length>0)Load(paths[0]);}
-    void Load(string path,Rev134Arguments? args=null)
+    CancellationTokenSource? loading;
+    internal void EmergencyStop()
+    {
+        exporting?.Cancel();
+        Motors.Disconnect();
+        ResetMidi();
+        try{CloseInput();}catch(Exception error){Show("MIDI input: "+error.Message);return;}
+        Show("Emergency stop. Live input and motor output disconnected.");
+    }
+
+    async void Load(string path,Rev134Arguments? args=null)
     {
         if(exporting!=null)return;
+        loading?.Cancel();
+        using var request=new CancellationTokenSource();
+        loading=request;
+        bool strict=settings.Engine.Safety.StrictMidi;
         try{
-            var loaded=MidiSong.Load(path);
+            var loaded=await Task.Run(()=>MidiSong.Load(path,strict,request.Token),request.Token);
+            if(closed||request.IsCancellationRequested||exporting!=null)return;
             double start=args?.StartTime(loaded)??0;
             MidiPanic();
             song=loaded;
@@ -215,7 +237,8 @@ public partial class MainWindow : Window
                 Player.Status="";
                 if((args?.PlayNow??(settings.AutoPlay?1:0))>0)StartPlayback();
             }
-        }catch(Exception ex){Show(ex.Message);}
+        }catch(Exception ex){if(!closed&&!request.IsCancellationRequested)Show(ex.Message);}
+        finally{if(loading==request)loading=null;}
     }
     void Exit_Click(object s,RoutedEventArgs e)=>Close();
     void Rewind_Click(object s,RoutedEventArgs e){Seek(0);}
@@ -233,6 +256,11 @@ public partial class MainWindow : Window
             UpdatePlayer();
             return;
         }
+        int fps=Math.Clamp(settings.Fps,10,60);
+        if(settings.Engine.Safety.AdaptiveDisplay&&!hardware&&output.SoundThreadOverloaded)
+            fps=Math.Min(12,fps);
+        var refresh=TimeSpan.FromMilliseconds(1000.0/fps);
+        if(timer.Interval!=refresh)timer.Interval=refresh;
         // Rev134 measured the sound thread; GUI delays, modal dialogs and
         // the system's total CPU usage must never generate this graphic.
         if(!Synth.TryReadDisplay(()=>{
@@ -461,7 +489,11 @@ public partial class MainWindow : Window
     void CloseMidiOut(){midiQueue.Discard();lock(midiLock){MidiPanicNow();midiOut?.Dispose();midiOut=null;}}
     void Log(Engine.MidiMessage m,string source){
         if(!captureMessages||(m.Status&0xf0)<0x80)return;
-        lock(logLock){if(log.Count>=4096)log.Dequeue();log.Enqueue(new(m.Time,source,(m.Status&0xf0)==0xf0?0:(m.Status&15)+1,m.Status,m.A,m.B,m.Data,++messageSequence,source=="File"?Synth.EventIndex:-1,source=="File"?Synth.LastSlot:-1));}
+        lock(logLock){
+            var safety=settings.Engine.Safety;
+            if(m.Status==0xff&&m.A==5&&(safety.Workplace||safety.HideLyrics))return;
+            if((m.Status is 0xf0 or 0xf7) && (safety.Workplace||safety.HideGraphics||safety.FilterText))return;
+            if(log.Count>=4096)log.Dequeue();log.Enqueue(new(m.Time,source,(m.Status&0xf0)==0xf0?0:(m.Status&15)+1,m.Status,m.A,m.B,m.Data,++messageSequence,source=="File"?Synth.EventIndex:-1,source=="File"?Synth.LastSlot:-1));}
     }
     public MessageRow[] ReadLog(){lock(logLock)return log.ToArray();}
     public void ClearLog(){lock(logLock)log.Clear();}

@@ -1,6 +1,7 @@
 namespace Bawami.Engine;
 public sealed record EngineOptions
 {
+    public SafetyOptions Safety {get;init;}=new();
     public int Polyphony {get;init;}=24;
     public bool Mix8Bit {get;init;}
     public double ModDepth {get;init;}=1;

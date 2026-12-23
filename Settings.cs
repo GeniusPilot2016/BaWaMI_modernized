@@ -54,7 +54,7 @@ public sealed record AppSettings
     public int ResetType {get;set;}
     public EngineOptions Engine {get;set;}=new();
     static string FilePath=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"BaWaMI-WPF","settings.rev134.json");
-    public static AppSettings Load(){try{var s=JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath))??new();if(s.ChannelMap==null||s.ChannelMap.Length!=16)s.ChannelMap=Enumerable.Range(0,16).ToArray();s.Minimum=PitMath.CanonicalMinimum(s.Minimum);return s;}catch{return new();}}
+    public static AppSettings Load(){try{var s=JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath))??new();s.Engine??=new();if(s.Engine.Safety==null)s.Engine=s.Engine with{Safety=new()};if(s.ChannelMap==null||s.ChannelMap.Length!=16)s.ChannelMap=Enumerable.Range(0,16).ToArray();s.Minimum=PitMath.CanonicalMinimum(s.Minimum);return s;}catch{return new();}}
     public void Save(){Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);File.WriteAllText(FilePath,JsonSerializer.Serialize(this,new JsonSerializerOptions{WriteIndented=true}));}
 }
 

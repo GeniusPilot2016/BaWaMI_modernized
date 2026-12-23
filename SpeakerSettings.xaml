@@ -14,11 +14,11 @@
     </UserControl.Resources>
     <Canvas>
         <Border Width="650" Height="279" BorderBrush="Gray" BorderThickness="1"/>
-        <Border Canvas.Left="11" Canvas.Top="17" Width="629" Height="202" BorderBrush="Gray" BorderThickness="1"/>
+        <Border Canvas.Left="11" Canvas.Top="17" Width="629" Height="202" BorderBrush="Gray" BorderThickness="1" CornerRadius="3,3,3,3"/>
         <CheckBox x:Name="CheckUsePCSpeaker" Canvas.Left="21" Canvas.Top="8" Width="230" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
-            <TextBlock Text="Use PC speaker" Width="211" Height="20" VerticalAlignment="Center"/>
+            <TextBlock Text="Use PC speaker" Width="102" Height="20" VerticalAlignment="Center" Background="#FFF0F0F0"/>
         </CheckBox>
-        <Border Canvas.Left="21" Canvas.Top="48" Width="269" Height="160" BorderBrush="Gray" BorderThickness="1"/>
+        <Border Canvas.Left="21" Canvas.Top="48" Width="269" Height="160" BorderBrush="Gray" BorderThickness="1" CornerRadius="3,3,3,3"/>
         <TextBlock Canvas.Left="29" Canvas.Top="40" Width="59.2" Height="17" Background="#F0F0F0" Padding="3,0" Text="Arpeggio"/>
         <TextBlock x:Name="LabelAFullCycleOfNotesShouldIde" Canvas.Left="31" Canvas.Top="67" Width="157" Height="40" Text="A full cycle of notes&#10;should ideally last:" TextAlignment="Left"/>
         <TextBox x:Name="Num6" Canvas.Left="191" Canvas.Top="78" Width="30" Height="23" Margin="0" MinWidth="0" MinHeight="0" Padding="1" VerticalContentAlignment="Center"/>
