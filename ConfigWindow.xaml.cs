@@ -75,6 +75,7 @@ public sealed partial class ConfigWindow : Window
         Closing += (_, e) => { if (!editor.ConfirmChanges()) { e.Cancel = true; return; } if (dirty && !Commit()) { var choice = MessageBox.Show(this, "The settings could not be applied. Close and discard the unapplied changes?", "Configuration", MessageBoxButton.YesNo, MessageBoxImage.Warning); e.Cancel = choice != MessageBoxResult.Yes; } }; Closed += (_, _) => previewTimer.Stop();
         building = false; Select(0);
     }
+    // The old label widths are rather optimistic with some Windows fonts. Fit them to the available space.
     internal static void FitPage(UserControl page)
     {
         if (page.Content is not Canvas canvas) return;
@@ -208,6 +209,7 @@ public sealed partial class ConfigWindow : Window
         help.TextAlignment = initial ? TextAlignment.Center : TextAlignment.Left;
     }
     void Changed() { if (building) return; dirty = true; Preview(); if (current == 0) { if (apply != null) apply.IsEnabled = true; } else if (current != 2) Commit(); }
+    // Apply the draft in one go. Keep a copy of the channel mapping so later edits cannot change it accidentally.
     bool Commit() { if (building) return true; try { owner.ApplySettings(draft with { ChannelMap = (int[])draft.ChannelMap.Clone() }); dirty = false; if (apply != null) apply.IsEnabled = false; return true; } catch (Exception ex) { Message(ex.Message); return false; } }
     void Select(int index)
     {
@@ -217,6 +219,7 @@ public sealed partial class ConfigWindow : Window
         if (arduinoWarning != null) arduinoWarning.Visibility = index == 8 ? Visibility.Visible : Visibility.Collapsed; Message("(Move mouse over any item for more information.)"); Preview();
     }
     static string[] Devices(bool input) => Enumerable.Range(0, input ? MidiIn.NumberOfDevices : MidiOut.NumberOfDevices).Select(i => input ? MidiIn.DeviceInfo(i).ProductName : MidiOut.DeviceInfo(i).ProductName).ToArray();
+    // Content hiding is optional. The audio and MIDI safeguards have their own independent settings.
     void BuildSafety(SafetySettings c)
     {
         var currentSafety=draft.Engine.Safety;

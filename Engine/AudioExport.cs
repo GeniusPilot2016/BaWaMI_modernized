@@ -6,6 +6,8 @@ namespace Bawami.Engine;
 
 internal static class AudioExport
 {
+    // The MIDI can run as fast as the CPU will let it when writing to a file.
+    // Use a separate synth so the player need not go on an unexpected holiday.
     public static async Task Render(MidiSong song,Synth source,string path,int? quality,
         IProgress<double>? report,CancellationToken token,int channels=2,bool floating=false,
         bool useLocks=true,bool useMute=true,double speed=1,double tail=2)
@@ -75,6 +77,7 @@ internal static class AudioExport
                     throw new IOException($"OGG encoding failed ({encoder.ExitCode}).");
             }
             token.ThrowIfCancellationRequested();
+            // Only replace the destination once the whole file is ready. A half-song is of rather little use.
             File.Move(quality.HasValue?ogg:wav,path,true);
             report?.Report(100);
         }finally{

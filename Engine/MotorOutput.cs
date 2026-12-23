@@ -11,6 +11,7 @@ internal sealed class MotorOutput : IDisposable
     public volatile MotorConfig Config=new();
     sealed record Test(int Motor,int Speed,long Until);
     volatile Test? test;
+    // A calibration request expires fairly quickly, in case the GUI stops talking to us.
     public void Calibrate(int motor,int speed)=>test=new(motor,Math.Clamp(speed,0,511),Environment.TickCount64+300);
     public void EndCalibration()=>test=null;
     public void Connect(Synth synth,string port)
@@ -22,6 +23,7 @@ internal sealed class MotorOutput : IDisposable
     }
     public void Disconnect(){stop=true;test=null;}
     public void Dispose(){Disconnect();worker?.Join(500);}
+    // Wait for the firmware to identify itself before asking any motors to do anything.
     void Run(Synth synth,string name)
     {
         try{
@@ -64,6 +66,7 @@ internal sealed class MotorOutput : IDisposable
                         }
                     }
                     string line=FormattableString.Invariant($"M {values[0]} {values[1]} {values[2]} {values[3]}");
+                    // Send the latest speeds on change, and repeat them regularly even during uneventful bits of the song.
                     if(line!=last||Environment.TickCount64-sent>=80){
                         port.WriteLine(line);sent=Environment.TickCount64;last=line;
                     }

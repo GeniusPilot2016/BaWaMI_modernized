@@ -43,6 +43,7 @@ internal static class PawnIoStartup
         return service != null;
     }
 
+    // Do not keep popping up setup windows every time something is wrong with an existing installation.
     static async Task<string?> EnsureInstalledAsync(CancellationToken token)
     {
         try

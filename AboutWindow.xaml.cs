@@ -10,6 +10,7 @@ public partial class AboutWindow : Window
         InitializeComponent();
         if (System.ComponentModel.DesignerProperties.GetIsInDesignMode(this)) return;
         ControlTheme.SettingsCaption(this);
+        // Get the version from the build itself so the About box need not be updated by hand each time.
         var assembly = typeof(AboutWindow).Assembly;
         var stage = assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
             .FirstOrDefault(a => a.Key == "ReleaseStage")?.Value;

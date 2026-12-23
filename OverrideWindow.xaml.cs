@@ -170,6 +170,7 @@ public sealed partial class OverrideWindow : Window
     // Mouse input
     // -------------------------------------------------------
 
+    // Catch Alt-click before the slider has a chance to move. Otherwise locking without changing is rather pointless!
     private void HandleMouseDown(
         int row,
         MouseButtonEventArgs e)
@@ -220,6 +221,7 @@ public sealed partial class OverrideWindow : Window
     // Lock current value without changing it
     // -------------------------------------------------------
 
+    // For an all-channel lock, keep each channel at its own present value.
     private void LockWithoutChanging(int row, int col)
     {
         if (syncing)

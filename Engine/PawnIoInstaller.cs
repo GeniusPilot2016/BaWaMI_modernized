@@ -17,6 +17,7 @@ internal static class PawnIoInstaller
         MaxResponseContentBufferSize = 32 * 1024 * 1024
     };
 
+    // Prefer the included installer if there is one. Otherwise fetch the pinned release and check it before use.
     internal static async Task<bool> InstallAsync(CancellationToken cancellation)
     {
         var folder = Directory.CreateTempSubdirectory("BaWaMI-PawnIO-");

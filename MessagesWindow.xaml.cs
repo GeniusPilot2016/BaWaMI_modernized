@@ -14,6 +14,7 @@ public sealed partial class MessagesWindow:Window
     // Preview only the XAML when no runtime services are supplied.
     public MessagesWindow() => InitializeComponent();
 
+    // The MIDI-message window is a rolling view, so do not try to draw the entire history every time.
     public MessagesWindow(MainWindow owner) : this()
     {
       this.owner=owner; Owner=owner;

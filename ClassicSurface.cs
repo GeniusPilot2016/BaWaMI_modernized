@@ -104,6 +104,7 @@ public sealed class ClassicSurface : FrameworkElement
     }
     static void Rect(DrawingContext d, double x, double y, double w, double h, Brush fill, Pen? pen = null) { if (w > 0 && h > 0) d.DrawRectangle(fill, pen, new Rect(x, y, w, h)); }
     void DrawBitmap(DrawingContext dc, string name, double x, double y, double w, double h, bool transparent = false) => dc.DrawImage(Asset(name, transparent), new Rect(x, y, w, h));
+    // Keep the old artwork coordinates. The title bar belongs to Windows these days.
     protected override void OnRender(DrawingContext dc)
     {
         base.OnRender(dc); dc.PushClip(bounds); dc.PushTransform(new TranslateTransform(0, -LegacyCaptionHeight));
@@ -127,6 +128,7 @@ public sealed class ClassicSurface : FrameworkElement
     static readonly Typeface LcdFont = new("Courier New");
     static readonly Brush LcdOff = new SolidColorBrush(Color.FromRgb(43, 80, 255));
 
+    // Think of this as the extra display on a hardware synth, only drawn on a computer screen.
     void DrawCanvasLcd(DrawingContext dc)
     {
         // The text strip and FrameDraw grid have separate, fixed positions.
@@ -151,6 +153,7 @@ public sealed class ClassicSurface : FrameworkElement
     }
 
     void ResetPress() { held = ""; heldChannel = -1; }
+    // Here is the little collection of displays for one MIDI channel. Draw it from its current snapshot.
     void DrawChannel(DrawingContext dc, int i, ChannelView c)
     {
         var r = ChannelRect(i); var nr = NameRect(i); Text(dc, c.Drum ? "* PERC *" : c.Instrument == "Grand Piano" ? "Grand\nPiano" : c.Instrument, nr.X + 1, nr.Y + 1, nr.Width - 2, 11.5, c.Override.Program.HasValue || c.Override.Drum.HasValue ? Locked : InstrumentCyan, TextAlignment.Center, true);

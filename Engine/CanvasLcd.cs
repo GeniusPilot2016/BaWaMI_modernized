@@ -17,6 +17,7 @@ public sealed class CanvasLcd
 
     public void Hide(){text="";page=-1;}
 
+    // There is only so much room on that little LCD. Let long messages wander past.
     public (string,bool[,]?) View(double now,SafetyOptions? safety=null)
     {
         if(safety?.Workplace==true)return ("",null);
@@ -32,6 +33,7 @@ public sealed class CanvasLcd
         return (visible,safety?.HideGraphics!=true&&page>=0&&now<expires?pages[page]:null);
     }
 
+    // Roland display messages have their own little address space. The rest of SysEx lives elsewhere.
     public void Handle(byte[] bytes,double now)
     {
         ReadOnlySpan<byte> b=bytes;

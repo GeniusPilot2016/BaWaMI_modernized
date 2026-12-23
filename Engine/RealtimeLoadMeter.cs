@@ -11,6 +11,7 @@ public sealed class RealtimeLoadMeter
     readonly object gate = new();
     int consecutiveOverruns;
     double warningUntil;
+    // A single late buffer may be a fluke. Three consecutive ones are worth showing the warning for.
     public void Observe(bool active, double renderMilliseconds, double bufferMilliseconds, double nowMilliseconds)
     {
         lock(gate)

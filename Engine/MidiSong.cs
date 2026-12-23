@@ -5,6 +5,7 @@ public readonly record struct MidiMessage(double Time,int Status,int A,int B,byt
 public sealed record MidiSong(string Name,List<MidiMessage> Messages,double Duration)
 {
     sealed record Raw(long Tick,int Status,int A,int B,byte[]? Data);
+    // MIDI numbers of the variable-length variety can occupy up to four bytes.
     static int ReadVar(BinaryReader r,long end)
     {
         int v=0;for(int i=0;i<4;i++){if(r.BaseStream.Position>=end)throw new InvalidDataException("Truncated MIDI event.");int b=r.ReadByte();v=(v<<7)|(b&127);if(b<128)return v;}throw new InvalidDataException("Invalid MIDI variable-length number.");
@@ -18,6 +19,7 @@ public sealed record MidiSong(string Name,List<MidiMessage> Messages,double Dura
         if(r.BaseStream.Position>=end)throw new InvalidDataException("Truncated MIDI event.");
         return r.ReadByte();
     }
+    // Keep the checking here too (even if the file has a very innocent-looking name).
     public static MidiSong Load(string path,bool strict=true,CancellationToken cancellation=default)
     {
         using var r=new BinaryReader(File.OpenRead(path));
@@ -59,6 +61,7 @@ public sealed record MidiSong(string Name,List<MidiMessage> Messages,double Dura
         }
         cancellation.ThrowIfCancellationRequested();
         var list=new List<MidiMessage>(all.Count);double tempo=500000,time=0;long before=0;
+        // Now that the tracks are together, turn MIDI ticks into seconds using each intervening tempo.
         foreach(var e in all.OrderBy(x=>x.Tick)){
             time+=(e.Tick-before)*tempo/(division*1e6);before=e.Tick;
             if((list.Count&4095)==0)cancellation.ThrowIfCancellationRequested();

@@ -51,6 +51,7 @@ public static class ControlTheme
         Source=new Uri("/BaWaMI;component/ContextMenus.xaml",UriKind.Relative)
     });
 
+    // Context menus open in their own popup, so give them the intended style explicitly.
     public static void StyleMenu(ContextMenu menu)
     {
         if(SystemParameters.HighContrast)return;

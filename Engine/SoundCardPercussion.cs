@@ -17,6 +17,7 @@ public sealed partial class Synth
     // Rev134 0x4B2CD0: the same exponential curve is used for note
     // velocity, CC7 and CC11. Keep the lookup out of the sample loop.
     static readonly float[] DrumGains=BuildDrumGains();
+    // Calculate the little volume table once, instead of doing the same sums for every cymbal hit.
     static float[] BuildDrumGains()
     {
         const float slope=.67f;
@@ -32,6 +33,7 @@ public sealed partial class Synth
     static bool UsesNotePitch(int key)=>key is 42 or 44 or 46 or 49 or 55 or 57;
 
     static bool Tom(int key)=>key is 41 or 43 or 45 or 47 or 48 or 50;
+    // Set up the transient and oscillator for this particular hit; drums are quite a varied bunch.
     static void StartDrum(Voice v,bool retro,int pan,uint seed,double stereo,ref uint vbSeed)
     {
         int key=v.DrumKey;

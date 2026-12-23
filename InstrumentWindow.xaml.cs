@@ -28,6 +28,7 @@ public sealed partial class InstrumentWindow:Window
     // Preview only the XAML when no runtime services are supplied.
     public InstrumentWindow() => InitializeComponent();
 
+    // The same list is used to browse instruments and to pick one for a channel.
     public InstrumentWindow(MainWindow owner,Synth synth,bool picker) : this()
     {
         this.synth=synth;items=synth.Instruments();Owner=owner;

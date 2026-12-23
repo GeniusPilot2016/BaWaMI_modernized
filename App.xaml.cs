@@ -14,6 +14,7 @@ public partial class App : Application
         base.OnExit(e);
     }
 
+    // The command-line file writer and the normal GUI start from the same place.
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);

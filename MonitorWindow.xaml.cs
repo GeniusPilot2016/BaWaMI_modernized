@@ -66,6 +66,7 @@ public sealed class MonitorBoard:FrameworkElement
     static string PanText(int pan)=>pan==64?"C":Math.Round(Math.Abs(pan-64)*100.0/(pan<64?64:63))+(pan<64?" L":" R");
     static string Controller(int value)=>value==64?"--":value.ToString();
     public VoiceView[] Voices=Array.Empty<VoiceView>(); public ChannelView[] Channels=Array.Empty<ChannelView>();
+    // The two columns count different things: synth voices on the left, MIDI channels on the right.
     protected override void OnRender(DrawingContext dc)
     {
         dc.DrawRectangle(Brushes.Black,null,new Rect(RenderSize)); double sx=RenderSize.Width/1260.0, sy=RenderSize.Height/644.0; dc.PushTransform(new ScaleTransform(sx,sy));

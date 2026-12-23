@@ -2,6 +2,7 @@ namespace Bawami;
 
 internal static class ReleaseVersion
 {
+    // Leave zero revisions out of sight; show the release stage when one has been specified.
     internal static string Format(Version version, string? suffix)
     {
         var result = version.ToString(3);

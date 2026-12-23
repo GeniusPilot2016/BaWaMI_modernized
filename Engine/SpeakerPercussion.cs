@@ -14,7 +14,9 @@ internal static class SpeakerPercussion
         57 or 59 or 69 or 70 or 82;
 
     // The original speaker selection explicitly skips these four long cymbals.
+    // Some of the sound-card drums have no corresponding native PC speaker sound.
     internal static bool SpeakerSupported(int key)=>Supported(key)&&key is not (46 or 51 or 53 or 59);
+    // These negative values are instructions to the output code; they are not counts of playing notes.
     internal const int DirectNoise = -2;
     internal const int PitchedDrum = -1;
     internal const float EndEnvelope=.003f;

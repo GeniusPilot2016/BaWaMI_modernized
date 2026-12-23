@@ -22,6 +22,7 @@ internal sealed class AudioSafety
     double prevL,prevR,dcL,dcR,level=1;
     public void Reset(){prevL=prevR=dcL=dcR=0;level=1;}
 
+    // If the maths has gone horribly wrong, output silence and start the filters afresh.
     public void Process(ref float left,ref float right,SafetyOptions settings)
     {
         if(!float.IsFinite(left)||!float.IsFinite(right)){
@@ -31,6 +32,7 @@ internal sealed class AudioSafety
         dcL=l-prevL+pole*dcL;dcR=r-prevR+pole*dcR;
         prevL=l;prevR=r;
         if(settings.BlockDc){l=dcL;r=dcR;}
+        // Turn down both sides together, or a loud sound on the left could shift the stereo image.
         if(settings.LimitPeaks){
             double peak=Math.Max(Math.Abs(l),Math.Abs(r));
             level=Math.Min(1-(1-level)*release,peak>Ceiling?Ceiling/peak:1);

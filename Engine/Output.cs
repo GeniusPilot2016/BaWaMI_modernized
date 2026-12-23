@@ -28,6 +28,7 @@ public sealed class Output : IDisposable
     WaveOutEvent? wave;
     CancellationTokenSource? cancel;
     Thread? thread;
+    // DesiredLatency below is for the whole set of buffers. Small buffers are nice until they start running out!
     public void SoundCard(Synth synth,int device,int latency=93,int buffers=3,Action<Exception>? failed=null)
     {
         Stop();buffers=Math.Clamp(buffers,2,8);
@@ -40,6 +41,7 @@ public sealed class Output : IDisposable
     static extern uint timeBeginPeriod(uint period);
     [System.Runtime.InteropServices.DllImport("winmm.dll")]
     static extern uint timeEndPeriod(uint period);
+    // No sound device? A MIDI still needs a clock, even if nobody is going to hear it.
     public void Silent(Synth synth)
     {
         Stop();
@@ -60,6 +62,7 @@ public sealed class Output : IDisposable
     }
     // Only the worker owns the PawnIO lease. The timer may mute the gate,
     // but never takes the synth lock or disposes the worker's handle.
+    // A tone can continue in hardware after the thread stops updating it. Hence this separate timeout.
     sealed class SpeakerGuard : IDisposable
     {
         readonly PcSpeaker device;

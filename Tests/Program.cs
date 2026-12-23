@@ -1,4 +1,5 @@
 using Bawami.Engine;
+// Exercise the warning with invented timings so this test does not depend on how fast the test PC is.
 var meter=new RealtimeLoadMeter();
 void Expect(bool condition,string name){if(!condition)throw new Exception(name);Console.WriteLine("PASS: "+name);}
 Expect(!meter.WarningVisible(100),"startup hidden");

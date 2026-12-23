@@ -8,6 +8,7 @@ Expect(defaults.Gain==.88&&defaults.Loop&&defaults.Engine.Detune==.04&&defaults.
        defaults.Engine.Stereo==1&&!defaults.Engine.Mix8Bit&&!defaults.Engine.Glitches&&!defaults.Engine.RetroPercussion&&
        defaults.Engine.Filters&&defaults.Engine.Effects&&defaults.Fps==30,"Rev134 factory defaults");
 var synth=new Synth{Loop=false,Options=new EngineOptions{Effects=false}};
+// Give the synth a thoroughly unreasonable number of notes and see if any get left behind.
 var events=new List<MidiMessage>();
 for(int i=0;i<16;i++)events.Add(new(0,0xb0+i,64,127));
 for(int i=0;i<3200;i++)events.Add(new(0,0x90+(i%16),36+(i%60),100));

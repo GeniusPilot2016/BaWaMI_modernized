@@ -30,6 +30,7 @@ internal static class InstallerTrust
     [DllImport("wintrust.dll",ExactSpelling=true)]
     static extern int WinVerifyTrust(IntPtr window,ref Guid action,ref TrustData data);
 
+    // Before letting setup anywhere near administrator privileges, ask Windows to verify its signature.
     internal static void Verify(string path)
     {
         var action=new Guid("00AAC56B-CD44-11D0-8CC2-00C04FC295EE");

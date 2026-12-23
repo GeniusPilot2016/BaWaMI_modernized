@@ -42,6 +42,7 @@ internal static class SpeakerDetection
 
     internal static bool IsSystemSpeakerExist() => Check(false).Ready;
 
+    // A Windows device entry is useful evidence, but it does not establish that the output works.
     internal static SpeakerCheck Check(bool active)
     {
         if (RuntimeInformation.OSArchitecture != Architecture.X64)

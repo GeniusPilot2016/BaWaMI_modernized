@@ -17,6 +17,7 @@ public sealed class MidiOutputQueue : IDisposable
         worker=new Thread(Run){IsBackground=true,Name="External MIDI output"};
         worker.Start();
     }
+    // If the external MIDI device is hopelessly behind, clear the backlog and send all-sound-off.
     public void Submit(MidiMessage m){
         lock(gate){
             if(closed)return;
@@ -35,6 +36,7 @@ public sealed class MidiOutputQueue : IDisposable
         }
     }
     public void Discard(){lock(gate){pending.Clear();Interlocked.Increment(ref generation);}}
+    // Do the potentially slow work here. The sound thread has enough to do already!
     void Run(){
         while(true){
             (MidiMessage? Message,int Generation) item;

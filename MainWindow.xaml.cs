@@ -110,6 +110,7 @@ public partial class MainWindow : Window
         else if (message != "PawnIO installed." || statusUntil < DateTime.UtcNow) Show(message);
     }
     public bool HardwareActive=>hardware;
+    // Only restart the output when the device or its timing parameters require it.
     public void ApplySettings(AppSettings s)
     {
         var previous=settings;
@@ -203,6 +204,7 @@ public partial class MainWindow : Window
     void OpenFile(){var d=new OpenFileDialog{Filter="MIDI files (*.mid;*.midi)|*.mid;*.midi|All files|*.*"};if(d.ShowDialog()==true)Load(d.FileName);}
     void OnDrop(object s,DragEventArgs e){if(e.Data.GetData(DataFormats.FileDrop) is string[] paths&&paths.Length>0)Load(paths[0]);}
     CancellationTokenSource? loading;
+    // One command for stopping playback, pending work and the other connected outputs.
     internal void EmergencyStop()
     {
         exporting?.Cancel();
@@ -212,6 +214,7 @@ public partial class MainWindow : Window
         Show("Emergency stop. Live input and motor output disconnected.");
     }
 
+    // Loading a large MIDI on the GUI thread makes the window look rather dead. Do the parsing elsewhere.
     async void Load(string path,Rev134Arguments? args=null)
     {
         if(exporting!=null)return;
@@ -247,6 +250,7 @@ public partial class MainWindow : Window
     void Stop_Click(object s,RoutedEventArgs e)=>ResetMidi();
     void Panic_Click(object s,RoutedEventArgs e){Synth.Panic();MidiPanic();Show("All notes off.");}
     void Seek(double pos){MidiPanic();Synth.Seek(pos);ClearCpuWarning();}
+    // This is the display timer. Actual MIDI timing comes from the output/synth clock.
     void Tick(object? sender,EventArgs e)
     {
         if(closed)return;

@@ -239,6 +239,7 @@ public sealed partial class Synth : ISampleProvider
     public void Pause(){lock(sync){playing=false;paused=true;Array.Clear(channelScope);}}
     public void Stop(){lock(sync){playing=false;Reset();}}
     public void Panic(){lock(sync){protection.Reset();lastEffectFrame=-1000000;voices.Clear();Array.Clear(echoL);Array.Clear(echoR);Array.Clear(chorusL);Array.Clear(chorusR);Array.Clear(channelScope);}}
+    // Replay the controller/program history so that jumping into the middle does not change all the instruments.
     public void Seek(double seconds)
     {
         lock(sync){
@@ -317,6 +318,7 @@ public sealed partial class Synth : ISampleProvider
         }
         else if(id==(gs?0x13:5)&&value<=1)Apply(0xb0|ch,value==0?126:127,0);
     }
+    // The various manufacturers did not agree on everything. Deal with the supported formats here.
     void SystemMessage(byte[] bytes)
     {
         ReadOnlySpan<byte> b=bytes;
@@ -483,6 +485,7 @@ public sealed partial class Synth : ISampleProvider
         else if(c.RpnLsb==1&&options.Tuning)c.FineTune=(((c.DataMsb<<7)|c.DataLsb)-8192)/8192.0;
         else if(c.RpnLsb==2&&options.Tuning)c.CoarseTune=c.DataMsb-64;
     }
+    // A busy MIDI may have hundreds of messages due at once. Give the audio a chance to keep up.
     void Events()
     {
         if(!playing||song==null)return;
@@ -546,10 +549,12 @@ public sealed partial class Synth : ISampleProvider
     }
     double ModWave(double phase)=>ModulationSample(options,phase);
     const int SineSize=4096;
+    // A table saves having to ask the maths library for thousands of identical sine calculations.
     static readonly double[] sine=Enumerable.Range(0,SineSize+1).Select(i=>Math.Sin(2*Math.PI*i/SineSize)).ToArray();
     static double Sine(double p){double x=p*SineSize;int i=Math.Min(SineSize-1,(int)x);return sine[i]+(sine[i+1]-sine[i])*(x-i);}
     static double Shape(int wave,double p)=>wave switch{0=>Sine(p),1=>p<.5?1:-1,2=>2*p-1,3=>1-2*p,4=>1-4*Math.Abs(p-.5),_=>0};
     static double Advance(double phase,double frequency){double next=phase+frequency/Rate;return next>=1?next-1:next;}
+    // The note-off message begins the release stage. It does not necessarily mean silence just yet.
     void Envelope(Voice v)
     {
         if(v.Released||v.Drum&&v.Age>.25){v.ReleaseAge+=1.0/Rate;v.Env=v.ReleaseLinear?v.Env-v.ReleaseFactor:v.Env*v.ReleaseFactor;}
@@ -574,6 +579,7 @@ public sealed partial class Synth : ISampleProvider
         v.B0=(1-cos)/(2*a0);v.B1=2*v.B0;v.B2=v.B0;
         v.A1=-2*cos/a0;v.A2=(1-alpha)/a0;
     }
+    // One step of the synth clock, with or without sound-card output.
     void Step(bool sound,out float left,out float right)
     {
         if(paused){left=right=0;return;}
@@ -684,6 +690,7 @@ public sealed partial class Synth : ISampleProvider
         if((count&1)!=0)buffer[offset+count-1]=0;
         return count;
     }
+    // If the sound thread is busy, skip this frame of the GUI. Its next frame will be along shortly.
     public bool TryReadDisplay(Action read){
         if(!Monitor.TryEnter(sync))return false;
         try{read();return true;}finally{Monitor.Exit(sync);}
@@ -718,6 +725,7 @@ public sealed partial class Synth : ISampleProvider
     readonly Voice?[] drumSlots=new Voice?[256];
     readonly HashSet<int> speakerDivisors=new();
     readonly Voice?[] speakerSlots=new Voice?[256];
+    // The PC speaker has rather fewer physical voices than the sound card (one!). Pick a note accordingly.
     public (double Frequency,int Count) SpeakerStep(int frames,double minimum,double cutoff,bool advance=true)
     {
         lock(sync){

@@ -2,6 +2,7 @@ namespace Bawami.Engine;
 public sealed record EngineOptions
 {
     public SafetyOptions Safety {get;init;}=new();
+    // This is the number of sound voices, not the number of MIDI channels.
     public int Polyphony {get;init;}=24;
     public bool Mix8Bit {get;init;}
     public double ModDepth {get;init;}=1;

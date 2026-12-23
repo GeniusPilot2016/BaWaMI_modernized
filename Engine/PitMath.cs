@@ -11,6 +11,7 @@ public static class PitMath
         if(!double.IsFinite(hz)||hz<=0)return LowestNoteHz(36);
         return LowestNoteHz((int)Math.Clamp(Math.Round(69+12*Math.Log2(hz/880)),12,95));
     }
+    // If a note is below the chosen minimum, try the same note one or more octaves up.
     public static double Fold(double hz,double minimum)
     {
         if(!double.IsFinite(hz)||hz<=0)return 0;

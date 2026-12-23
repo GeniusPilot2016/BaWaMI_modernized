@@ -16,6 +16,7 @@ internal static class InstrumentEdits
         double.TryParse(text.Trim().Replace(',', '.'), NumberStyles.Float,
             CultureInfo.InvariantCulture, out value) && double.IsFinite(value);
 
+    // An instrument file is meant to describe a sound. Infinity is not a particularly useful setting. :)
     internal static bool IsValid(string key, double v)
     {
         if (!double.IsFinite(v)) return false;
@@ -38,6 +39,7 @@ internal static class InstrumentEdits
         };
     }
 
+    // Keep the edited values in the user folder so the supplied instrument can be brought back.
     internal static void Save(string folder, InstrumentChoice choice, IReadOnlyDictionary<string,double> changes)
     {
         string file = FileName(folder, choice);

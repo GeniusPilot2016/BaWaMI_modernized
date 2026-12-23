@@ -47,6 +47,7 @@ public partial class SpeakerSettings : UserControl
             result.Ready || result.State == SpeakerState.NotDetected);
     }
 
+    // This check may involve the driver and hardware. Keep the UI alive while waiting for the result.
     async Task RefreshAsync(bool install = false)
     {
         if (busy || active == null || lifetime.IsCancellationRequested) return;

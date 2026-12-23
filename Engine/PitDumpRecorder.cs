@@ -26,6 +26,7 @@ public sealed class PitDumpRecorder : IDisposable
         string? path=Environment.GetEnvironmentVariable("BAWAMI_PIT_DUMP");
         return string.IsNullOrWhiteSpace(path)?null:new PitDumpRecorder(Path.GetFullPath(path));
     }
+    // Record the divisor, i.e. the thing the timer works with, rather than an approximation of the resulting pitch.
     public void Sample(int divisor)
     {
         int target=(int)Math.Min(data.Length/2,watch.ElapsedMilliseconds/interval+1);

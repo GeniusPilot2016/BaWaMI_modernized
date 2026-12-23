@@ -15,6 +15,7 @@ public sealed class PcSpeaker : IDisposable
     readonly SafeFileHandle handle;
     int lastDivisor = -1;
     int directGate = -1;
+    // Two copies of Bawami fighting over the same timer would make for some very peculiar music.
     readonly Mutex lease = new(false, @"Local\Bawami.Wpf.PcSpeaker");
     bool owned, disposed;
     [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
@@ -148,6 +149,7 @@ public sealed class PcSpeaker : IDisposable
         SendBatch(high?DirectHigh:DirectLow);
         directGate=state;lastDivisor=0;
     }
+    // Clear the actual output gate, even if the cached state claims everything is quiet.
     internal void ForceSilence()
     {
         SendBatch(DirectLow);

@@ -14,6 +14,7 @@ internal sealed class Rev134Arguments
 
     public void Apply(Synth synth){foreach(var edit in edits)edit(synth);}
 
+    // The old command-line switches are still handy, particularly when converting files in batches.
     public static Rev134Arguments Parse(string[] args,AppSettings settings,bool clipboard=false)
     {
         var result=new Rev134Arguments();
@@ -124,6 +125,7 @@ internal sealed class Rev134Arguments
         return t;
     }
 
+    // Generate a set of parameter switches which can be fed back into the same parser.
     public static string Copy(Synth synth)
     {
         var list=new List<string>();

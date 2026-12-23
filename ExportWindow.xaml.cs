@@ -43,6 +43,7 @@ public sealed partial class ExportWindow:Window
         Closing+=(_,e)=>{if(cancellation!=null){cancellation.Cancel();e.Cancel=true;}};
     }
 
+    // The export can take a while; keep the window responsive and let the user cancel it.
     async Task Run()
     {
         string path;try{path=Path.GetFullPath(destination.Text);}catch(Exception e){info.Text=e.Message;return;}

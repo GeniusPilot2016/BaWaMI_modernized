@@ -71,6 +71,7 @@ public sealed class ChannelStrip:Border
         Child=grid;
     }
     static SolidColorBrush Brush(string code)=>(SolidColorBrush)new BrushConverter().ConvertFromString(code)!;
+    // Copy the latest channel state into the controls, rather than having each meter ask the synth separately.
     public void Update(ChannelView data,int mode)
     {
         name.Text=data.Instrument;name.Foreground=data.Override.Program.HasValue||data.Override.Drum.HasValue?Brush("#A9F4BF"):Brush("#D9E9E6");

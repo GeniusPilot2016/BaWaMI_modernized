@@ -1,5 +1,6 @@
 using Bawami;
 
+// Alpha, beta, RC, etc. should all be readable without needing to decode the build metadata.
 var cases = new (int Revision, string? Suffix, string Expected)[]
 {
     (0, null, "1.2.3"),

@@ -56,6 +56,7 @@ public partial class InstrumentsSettings : UserControl
         }
     }
 
+    // If the user has spent some time making a lovely sound, ask before throwing the edits away.
     internal bool ConfirmChanges()
     {
         if (!fields.Any(f => f.Dirty)) return true;
@@ -75,6 +76,7 @@ public partial class InstrumentsSettings : UserControl
         }
     }
 
+    // Show the inherited values as well as the edited ones, even for bank variations.
     void LoadInstrument(InstrumentChoice choice)
     {
         if (synth == null) return;

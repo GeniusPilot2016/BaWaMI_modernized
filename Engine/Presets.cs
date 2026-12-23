@@ -24,6 +24,7 @@ public sealed class Presets
         new(originals[(choice.Program,choice.Msb,choice.Lsb)],StringComparer.OrdinalIgnoreCase);
 
     // Apply user values only after all bank variants have inherited their factory program.
+    // Begin with the original values; a handful of edits should not erase the rest of the instrument.
     internal void ApplyEdits(InstrumentChoice choice, IReadOnlyDictionary<string,double> edits)
     {
         var values=Original(choice);
@@ -64,6 +65,7 @@ public sealed class Presets
         return drumMaps[note]=(note,null);
     }
     // Never open instrument or name files from the real-time output thread.
+    // Do the disk reading up front. Hard drives have no obligation to finish in time for the next sample.
     public void Reload()
     {
         cache.Clear();names.Clear();variantNames.Clear();drumMaps.Clear();

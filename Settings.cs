@@ -20,6 +20,7 @@ using Bawami.Engine;
 namespace Bawami;
 public sealed record AppSettings
 {
+    // These are initial defaults for a fresh copy. Loaded user settings may of course differ.
     public MotorConfig Motors {get;set;}=new();
     public int Backend {get;set;}
     public string SoundDevice {get;set;}="Default sound device";
