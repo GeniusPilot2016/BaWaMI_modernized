@@ -19,12 +19,6 @@
 >
 > BaWaMI Modernized is currently in early development. Features may be incomplete, experimental, unstable, or subject to change. Expect bugs and missing functionality.
 
-## Rev134 resource restoration
-
-This workspace copy restores 1,572 original skin, preset, percussion, font, and language resource files byte for byte from the user-provided BaWaMI revision 134 release. The main window keeps the original 640×510 client layout and original artwork; the system title bar uses the requested Windows-native caption. Playback labels use Microsoft Sans Serif. The title is “BaWaMI” before loading and “BaWaMI - filename.mid” after loading.
-
-The original executable is not used. WPF rendering and the NAudio/PawnIO engine are reimplementations, so matching all rendered pixels and every sound sample to the original program is not established. The supplied archive contained a compiled VB6 release, not its source.
-
 ## About
 
 **BaWaMI Modernized** is an independent, modern reimplementation of BaWaMI (Basic Waveform MIDI Software Synthesizer), originally created by **Robbi-985**, also known as **SomethingUnreal**.
@@ -55,7 +49,7 @@ The application currently targets 64-bit Windows.
 
 To build the project, you will need:
 
-- Windows 10 or newer (64-bit).
+- Windows 10 2004 or newer (64-bit).
 - A compatible .NET SDK supporting the project's target framework.
 - NuGet package access for dependency restoration.
 - Git (recommended).
