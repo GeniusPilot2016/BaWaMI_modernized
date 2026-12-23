@@ -14,7 +14,7 @@
     </UserControl.Resources>
     <Canvas>
         <Border Width="650" Height="279" BorderBrush="Gray" BorderThickness="1"/>
-        <Border Canvas.Left="11" Canvas.Top="17" Width="629" Height="252" BorderBrush="Gray" BorderThickness="1"/>
+        <Border Canvas.Left="11" Canvas.Top="17" Width="629" Height="252" BorderBrush="Gray" BorderThickness="1" CornerRadius="3,3,3,3"/>
         <TextBlock Canvas.Left="19" Canvas.Top="9" Width="185.0" Height="17" Background="#F0F0F0" Padding="3,0" Text="Modulation waveform shape"/>
         <TextBlock x:Name="LabelPreview" Canvas.Left="60" Canvas.Top="49" Width="100" Height="20" Text="Preview:" TextAlignment="Left"/>
         <CheckBox x:Name="CheckAnimate" Canvas.Left="31" Canvas.Top="182" Width="110" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
