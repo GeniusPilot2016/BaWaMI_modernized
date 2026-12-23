@@ -5,24 +5,19 @@
 **A modern reimplementation of Robbi-985 (SomethingUnreal)'s BaWaMI — Basic Waveform MIDI Software Synthesizer.**
 
 [![GitHub stars](https://img.shields.io/github/stars/GeniusPilot2016/BaWaMI_modernized?style=social)](https://github.com/GeniusPilot2016/BaWaMI_modernized/stargazers)
+[![Downloads](https://img.shields.io/github/downloads/GeniusPilot2016/BaWaMI_modernized/total?style=flat-square)](https://github.com/GeniusPilot2016/BaWaMI_modernized/releases)
 [![License](https://img.shields.io/github/license/GeniusPilot2016/BaWaMI_modernized?style=flat-square)](https://github.com/GeniusPilot2016/BaWaMI_modernized/blob/main/LICENSE)
 [![Top language](https://img.shields.io/github/languages/top/GeniusPilot2016/BaWaMI_modernized?style=flat-square)](https://github.com/GeniusPilot2016/BaWaMI_modernized)
 [![Last commit](https://img.shields.io/github/last-commit/GeniusPilot2016/BaWaMI_modernized?style=flat-square)](https://github.com/GeniusPilot2016/BaWaMI_modernized/commits/master)
 [![Issues](https://img.shields.io/github/issues-raw/GeniusPilot2016/BaWaMI_modernized?style=flat-square)](https://github.com/GeniusPilot2016/BaWaMI_modernized/issues)
 [![PRs](https://img.shields.io/github/issues-pr/GeniusPilot2016/BaWaMI_modernized?style=flat-square)](https://github.com/GeniusPilot2016/BaWaMI_modernized/pulls)
 [![GitHub forks](https://img.shields.io/github/forks/GeniusPilot2016/BaWaMI_modernized?style=social)](https://github.com/GeniusPilot2016/BaWaMI_modernized/network/members)
-[![Pre-Alpha](https://img.shields.io/badge/status-pre--alpha-orange?style=flat-square)](https://github.com/GeniusPilot2016/BaWaMI_modernized)
+[![Alpha](https://img.shields.io/badge/status-alpha-orange?style=flat-square)](https://github.com/GeniusPilot2016/BaWaMI_modernized/releases)
 
 > [!WARNING]
 > **Early Development**
 >
 > BaWaMI Modernized is currently in early development. Features may be incomplete, experimental, unstable, or subject to change. Expect bugs and missing functionality.
-
-## Rev134 resource restoration
-
-This workspace copy restores 1,572 original skin, preset, percussion, font, and language resource files byte for byte from the user-provided BaWaMI revision 134 release. The main window keeps the original 640×510 client layout and original artwork; the system title bar uses the requested Windows-native caption. Playback labels use Microsoft Sans Serif. The title is “BaWaMI” before loading and “BaWaMI - filename.mid” after loading.
-
-The original executable is not used. WPF rendering and the NAudio/PawnIO engine are reimplementations, so matching all rendered pixels and every sound sample to the original program is not established. The supplied archive contained a compiled VB6 release, not its source.
 
 ## About
 
@@ -54,7 +49,7 @@ The application currently targets 64-bit Windows.
 
 To build the project, you will need:
 
-- Windows 10 or newer (64-bit).
+- Windows 10 2004 or newer (64-bit).
 - A compatible .NET SDK supporting the project's target framework.
 - NuGet package access for dependency restoration.
 - Git (recommended).

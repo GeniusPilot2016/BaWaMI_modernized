@@ -3,9 +3,21 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:Bawami"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d"
-        Title="Manual channel overrides" WindowStartupLocation="CenterOwner"
-        FontFamily="Tahoma" FontSize="11" UseLayoutRounding="True" Background="#D4D0C8" Width="435" Height="575" MinWidth="410" MinHeight="360">
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Override Other Controls"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="Microsoft Sans Serif"
+        FontSize="11"
+        Background="Black"
+        Foreground="White"
+        ResizeMode="CanMinimize"
+        SizeToContent="WidthAndHeight"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType">
+
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -13,37 +25,160 @@
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Window.Resources>
-    <DockPanel Margin="10">
-        <WrapPanel DockPanel.Dock="Top">
-            <TextBlock Text="Drag a slider to override; uncheck to release." VerticalAlignment="Center" Margin="4,0,8,0"/>
-            <CheckBox x:Name="all" Content="Apply to all channels"/>
-            <Button x:Name="clear" Content="Clear all locks"/>
-        </WrapPanel>
-        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
-            <StackPanel>
-                <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="40"/><ColumnDefinition Width="155"/><ColumnDefinition Width="155"/></Grid.ColumnDefinitions>
-                    <TextBlock Text="Ch" FontWeight="Bold" Margin="5"/>
-                    <TextBlock Grid.Column="1" Text="Reverb mix" FontWeight="Bold" Margin="5"/>
-                    <TextBlock Grid.Column="2" Text="Chorus mix" FontWeight="Bold" Margin="5"/>
-                </Grid>
-                <local:OverrideRow x:Name="Channel1" Tag="01" Background="White"/>
-                <local:OverrideRow x:Name="Channel2" Tag="02" Background="AliceBlue"/>
-                <local:OverrideRow x:Name="Channel3" Tag="03" Background="White"/>
-                <local:OverrideRow x:Name="Channel4" Tag="04" Background="AliceBlue"/>
-                <local:OverrideRow x:Name="Channel5" Tag="05" Background="White"/>
-                <local:OverrideRow x:Name="Channel6" Tag="06" Background="AliceBlue"/>
-                <local:OverrideRow x:Name="Channel7" Tag="07" Background="White"/>
-                <local:OverrideRow x:Name="Channel8" Tag="08" Background="AliceBlue"/>
-                <local:OverrideRow x:Name="Channel9" Tag="09" Background="White"/>
-                <local:OverrideRow x:Name="Channel10" Tag="10" Background="AliceBlue"/>
-                <local:OverrideRow x:Name="Channel11" Tag="11" Background="White"/>
-                <local:OverrideRow x:Name="Channel12" Tag="12" Background="AliceBlue"/>
-                <local:OverrideRow x:Name="Channel13" Tag="13" Background="White"/>
-                <local:OverrideRow x:Name="Channel14" Tag="14" Background="AliceBlue"/>
-                <local:OverrideRow x:Name="Channel15" Tag="15" Background="White"/>
-                <local:OverrideRow x:Name="Channel16" Tag="16" Background="AliceBlue"/>
-            </StackPanel>
-        </ScrollViewer>
-    </DockPanel>
+
+    <Canvas Width="270"
+            Height="512"
+            Background="Black">
+
+        <!-- Column headers -->
+
+        <TextBlock Canvas.Left="7"
+                   Canvas.Top="7"
+                   Text="Channel:"
+                   Foreground="#DDDDDD"/>
+
+        <TextBlock Canvas.Left="65"
+                   Canvas.Top="7"
+                   Width="94"
+                   Text="Chorus:"
+                   TextAlignment="Center"
+                   Foreground="#DDDDDD"/>
+
+        <TextBlock Canvas.Left="169"
+                   Canvas.Top="7"
+                   Width="94"
+                   Text="Reverb:"
+                   TextAlignment="Center"
+                   Foreground="#DDDDDD"/>
+
+        <!-- Channels 1–4 -->
+
+        <local:OverrideRow x:Name="Channel1"
+                           Canvas.Top="32"
+                           Tag="1"
+                           Foreground="#FF0000"/>
+
+        <local:OverrideRow x:Name="Channel2"
+                           Canvas.Top="56"
+                           Tag="2"
+                           Foreground="#FF8000"/>
+
+        <local:OverrideRow x:Name="Channel3"
+                           Canvas.Top="80"
+                           Tag="3"
+                           Foreground="#FFCC00"/>
+
+        <local:OverrideRow x:Name="Channel4"
+                           Canvas.Top="104"
+                           Tag="4"
+                           Foreground="#CCFF00"/>
+
+        <Border Canvas.Top="136"
+                Width="270"
+                Height="1"
+                Background="#484848"/>
+
+        <!-- Channels 5–8 -->
+
+        <local:OverrideRow x:Name="Channel5"
+                           Canvas.Top="152"
+                           Tag="5"
+                           Foreground="#80FF00"/>
+
+        <local:OverrideRow x:Name="Channel6"
+                           Canvas.Top="176"
+                           Tag="6"
+                           Foreground="#00FF00"/>
+
+        <local:OverrideRow x:Name="Channel7"
+                           Canvas.Top="200"
+                           Tag="7"
+                           Foreground="#00FF80"/>
+
+        <local:OverrideRow x:Name="Channel8"
+                           Canvas.Top="224"
+                           Tag="8"
+                           Foreground="#00FFCC"/>
+
+        <Border Canvas.Top="256"
+                Width="270"
+                Height="1"
+                Background="#484848"/>
+
+        <!-- Channels 9–12 -->
+
+        <local:OverrideRow x:Name="Channel9"
+                           Canvas.Top="272"
+                           Tag="9"
+                           Foreground="#00CCFF"/>
+
+        <local:OverrideRow x:Name="Channel10"
+                           Canvas.Top="296"
+                           Tag="10"
+                           Foreground="#0080FF"/>
+
+        <local:OverrideRow x:Name="Channel11"
+                           Canvas.Top="320"
+                           Tag="11"
+                           Foreground="#0040FF"/>
+
+        <local:OverrideRow x:Name="Channel12"
+                           Canvas.Top="344"
+                           Tag="12"
+                           Foreground="#4000FF"/>
+
+        <Border Canvas.Top="376"
+                Width="270"
+                Height="1"
+                Background="#484848"/>
+
+        <!-- Channels 13–16 -->
+
+        <local:OverrideRow x:Name="Channel13"
+                           Canvas.Top="392"
+                           Tag="13"
+                           Foreground="#8000FF"/>
+
+        <local:OverrideRow x:Name="Channel14"
+                           Canvas.Top="416"
+                           Tag="14"
+                           Foreground="#CC00FF"/>
+
+        <local:OverrideRow x:Name="Channel15"
+                           Canvas.Top="440"
+                           Tag="15"
+                           Foreground="#FF0080"/>
+
+        <local:OverrideRow x:Name="Channel16"
+                           Canvas.Top="464"
+                           Tag="16"
+                           Foreground="#FF0040"/>
+
+        <!-- Bottom information text -->
+
+        <TextBlock Canvas.Left="65"
+                   Canvas.Top="494"
+                   Width="204"
+                   Foreground="#909090"
+                   Background="Transparent"
+                   Text="(Alt-click to lock without changing.)"
+                   ToolTip="Right-click for additional options.">
+
+            <TextBlock.ContextMenu>
+                <ContextMenu>
+                    <MenuItem x:Name="all"
+                              Header="Apply to all channels"
+                              IsCheckable="True"
+                              StaysOpenOnClick="True"/>
+
+                    <Separator/>
+
+                    <MenuItem x:Name="clear"
+                              Header="Clear all locks"/>
+                </ContextMenu>
+            </TextBlock.ContextMenu>
+
+        </TextBlock>
+
+    </Canvas>
 </Window>

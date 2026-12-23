@@ -3,28 +3,474 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="clr-namespace:Bawami"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d"
-    FontFamily="Tahoma" FontSize="11" d:DesignWidth="385">
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Width="270"
+    Height="24"
+    MinWidth="0"
+    MinHeight="0"
+    Background="Black"
+    Foreground="Red"
+    FontFamily="Microsoft Sans Serif"
+    FontSize="11"
+    UseLayoutRounding="True"
+    SnapsToDevicePixels="True"
+    TextOptions.TextFormattingMode="Display"
+    TextOptions.TextRenderingMode="ClearType"
+    d:Tag="1">
+
     <UserControl.Resources>
+
         <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="ConfigurationControls.xaml"/>
-                <ResourceDictionary Source="ArtworkSlider.xaml"/>
-            </ResourceDictionary.MergedDictionaries>
+
+            <!-- ========================================= -->
+            <!-- Invisible slider repeat buttons           -->
+            <!-- ========================================= -->
+
+            <Style x:Key="RailButton"
+                   TargetType="{x:Type RepeatButton}">
+
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="IsTabStop" Value="False"/>
+                <Setter Property="Margin" Value="0"/>
+                <Setter Property="Padding" Value="0"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="BorderThickness" Value="0"/>
+
+                <Setter Property="Template">
+                    <Setter.Value>
+
+                        <ControlTemplate TargetType="{x:Type RepeatButton}">
+
+                            <Border Background="Transparent"
+                                    BorderThickness="0"/>
+
+                        </ControlTemplate>
+
+                    </Setter.Value>
+                </Setter>
+
+            </Style>
+
+            <!-- ========================================= -->
+            <!-- Original BaWaMI slider thumb              -->
+            <!-- ========================================= -->
+
+            <Style x:Key="OverrideThumb"
+                   TargetType="{x:Type Thumb}">
+
+                <Setter Property="Width" Value="8"/>
+                <Setter Property="Height" Value="16"/>
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="Margin" Value="0"/>
+                <Setter Property="Padding" Value="0"/>
+                <Setter Property="SnapsToDevicePixels" Value="True"/>
+
+                <Setter Property="Template">
+                    <Setter.Value>
+
+                        <ControlTemplate TargetType="{x:Type Thumb}">
+
+                            <Grid Width="8"
+                                  Height="16"
+                                  Background="Transparent"
+                                  SnapsToDevicePixels="True">
+
+                                <Image x:Name="Knob"
+                                       Width="8"
+                                       Height="16"
+                                       Stretch="Fill"
+                                       SnapsToDevicePixels="True"
+                                       RenderOptions.BitmapScalingMode="NearestNeighbor"
+                                       Source="/BaWaMI;component/Data/image/slider_tab_n.ico"/>
+
+                            </Grid>
+
+                            <ControlTemplate.Triggers>
+
+                                <!-- Mouse hover -->
+
+                                <Trigger Property="IsMouseOver"
+                                         Value="True">
+
+                                    <Setter TargetName="Knob"
+                                            Property="Source"
+                                            Value="/BaWaMI;component/Data/image/slider_tab_mo.ico"/>
+
+                                </Trigger>
+
+                                <!-- Dragging -->
+
+                                <Trigger Property="IsDragging"
+                                         Value="True">
+
+                                    <Setter TargetName="Knob"
+                                            Property="Source"
+                                            Value="/BaWaMI;component/Data/image/slider_tab_mo.ico"/>
+
+                                </Trigger>
+
+                            </ControlTemplate.Triggers>
+
+                        </ControlTemplate>
+
+                    </Setter.Value>
+                </Setter>
+
+            </Style>
+
+            <!-- ========================================= -->
+            <!-- Moving numeric value label                -->
+            <!-- ========================================= -->
+
+            <Style x:Key="OverrideValueThumb"
+                   TargetType="{x:Type Thumb}">
+
+                <Setter Property="Width" Value="18"/>
+                <Setter Property="Height" Value="10"/>
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="IsHitTestVisible" Value="False"/>
+                <Setter Property="Background" Value="Transparent"/>
+
+                <Setter Property="Template">
+                    <Setter.Value>
+
+                        <ControlTemplate TargetType="{x:Type Thumb}">
+
+                            <TextBlock x:Name="ValueLabel"
+                                       FontFamily="Microsoft Sans Serif"
+                                       FontSize="9"
+                                       Foreground="White"
+                                       Background="Transparent"
+                                       TextAlignment="Left"
+                                       VerticalAlignment="Top"
+                                       HorizontalAlignment="Left"
+                                       IsHitTestVisible="False"
+                                       SnapsToDevicePixels="True"
+                                       TextOptions.TextFormattingMode="Display"
+                                       Text="{Binding Value,
+                                           RelativeSource={RelativeSource AncestorType={x:Type Slider}},
+                                           StringFormat={}{0:0}}"/>
+
+                            <ControlTemplate.Triggers>
+
+                                <!-- Locked value -->
+
+                                <DataTrigger
+                                    Binding="{Binding Tag,
+                                        RelativeSource={RelativeSource AncestorType={x:Type Slider}}}"
+                                    Value="True">
+
+                                    <Setter TargetName="ValueLabel"
+                                            Property="Foreground"
+                                            Value="#FFCC00"/>
+
+                                </DataTrigger>
+
+                            </ControlTemplate.Triggers>
+
+                        </ControlTemplate>
+
+                    </Setter.Value>
+                </Setter>
+
+            </Style>
+
+            <!-- ========================================= -->
+            <!-- Original BaWaMI horizontal slider         -->
+            <!-- ========================================= -->
+
+            <Style x:Key="OverrideSlider"
+                   TargetType="{x:Type Slider}">
+
+                <Setter Property="Width" Value="100"/>
+                <Setter Property="Height" Value="24"/>
+
+                <Setter Property="MinWidth" Value="0"/>
+                <Setter Property="MinHeight" Value="0"/>
+
+                <Setter Property="Minimum" Value="0"/>
+                <Setter Property="Maximum" Value="127"/>
+
+                <Setter Property="SmallChange" Value="1"/>
+                <Setter Property="LargeChange" Value="10"/>
+
+                <Setter Property="TickFrequency" Value="1"/>
+                <Setter Property="TickPlacement" Value="None"/>
+
+                <Setter Property="IsSnapToTickEnabled" Value="True"/>
+                <Setter Property="IsMoveToPointEnabled" Value="True"/>
+
+                <Setter Property="Orientation" Value="Horizontal"/>
+
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="BorderBrush" Value="Transparent"/>
+                <Setter Property="BorderThickness" Value="0"/>
+
+                <Setter Property="Margin" Value="0"/>
+                <Setter Property="Padding" Value="0"/>
+
+                <Setter Property="Focusable" Value="True"/>
+                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+
+                <Setter Property="SnapsToDevicePixels" Value="True"/>
+                <Setter Property="UseLayoutRounding" Value="True"/>
+
+                <Setter Property="AutoToolTipPlacement" Value="None"/>
+                <Setter Property="ClipToBounds" Value="False"/>
+
+                <Setter Property="Template">
+                    <Setter.Value>
+
+                        <ControlTemplate TargetType="{x:Type Slider}">
+
+                            <Grid Width="100"
+                                  Height="24"
+                                  Background="Transparent"
+                                  SnapsToDevicePixels="True"
+                                  UseLayoutRounding="True"
+                                  ClipToBounds="False">
+
+                                <!-- Normal blue slider rail -->
+
+                                <Border x:Name="Rail"
+                                        Width="92"
+                                        Height="4"
+                                        CornerRadius="2"
+                                        Background="#507FFF"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        SnapsToDevicePixels="True"
+                                        IsHitTestVisible="False"/>
+
+                                <!-- Interactive slider track -->
+
+                                <Track x:Name="PART_Track"
+                                       Width="100"
+                                       Height="16"
+                                       VerticalAlignment="Center"
+                                       HorizontalAlignment="Center"
+                                       Orientation="Horizontal"
+                                       Minimum="{TemplateBinding Minimum}"
+                                       Maximum="{TemplateBinding Maximum}"
+                                       IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
+                                       Value="{Binding Value,
+                                           RelativeSource={RelativeSource TemplatedParent},
+                                           Mode=TwoWay}">
+
+                                    <Track.DecreaseRepeatButton>
+
+                                        <RepeatButton
+                                            Command="Slider.DecreaseLarge"
+                                            Style="{StaticResource RailButton}"/>
+
+                                    </Track.DecreaseRepeatButton>
+
+                                    <Track.Thumb>
+
+                                        <Thumb Style="{StaticResource OverrideThumb}"/>
+
+                                    </Track.Thumb>
+
+                                    <Track.IncreaseRepeatButton>
+
+                                        <RepeatButton
+                                            Command="Slider.IncreaseLarge"
+                                            Style="{StaticResource RailButton}"/>
+
+                                    </Track.IncreaseRepeatButton>
+
+                                </Track>
+
+                                <!--
+                                    Independent numeric display track.
+                                    Keeps values from 0 to 127 visible
+                                    without intercepting mouse input.
+                                -->
+
+                                <Track x:Name="ValueTrack"
+                                       Width="90"
+                                       Height="10"
+                                       Margin="8,0,2,0"
+                                       HorizontalAlignment="Left"
+                                       VerticalAlignment="Top"
+                                       Orientation="Horizontal"
+                                       IsHitTestVisible="False"
+                                       Focusable="False"
+                                       Minimum="{TemplateBinding Minimum}"
+                                       Maximum="{TemplateBinding Maximum}"
+                                       IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
+                                       Value="{Binding Value,
+                                           RelativeSource={RelativeSource TemplatedParent},
+                                           Mode=OneWay}">
+
+                                    <Track.Thumb>
+
+                                        <Thumb Style="{StaticResource OverrideValueThumb}"/>
+
+                                    </Track.Thumb>
+
+                                </Track>
+
+                            </Grid>
+
+                            <ControlTemplate.Triggers>
+
+                                <!-- Mouse hover -->
+
+                                <Trigger Property="IsMouseOver"
+                                         Value="True">
+
+                                    <Setter TargetName="Rail"
+                                            Property="Background"
+                                            Value="#00FF00"/>
+
+                                </Trigger>
+
+                                <!--
+                                    Locked parameter.
+                                    This trigger takes priority over hover.
+                                -->
+
+                                <DataTrigger
+                                    Binding="{Binding Tag,
+                                        RelativeSource={RelativeSource TemplatedParent}}"
+                                    Value="True">
+
+                                    <Setter TargetName="Rail"
+                                            Property="Background"
+                                            Value="#FFCC00"/>
+
+                                </DataTrigger>
+
+                                <!-- Disabled slider -->
+
+                                <Trigger Property="IsEnabled"
+                                         Value="False">
+
+                                    <Setter TargetName="Rail"
+                                            Property="Opacity"
+                                            Value="0.45"/>
+
+                                    <Setter TargetName="PART_Track"
+                                            Property="Opacity"
+                                            Value="0.45"/>
+
+                                    <Setter TargetName="ValueTrack"
+                                            Property="Opacity"
+                                            Value="0.45"/>
+
+                                </Trigger>
+
+                            </ControlTemplate.Triggers>
+
+                        </ControlTemplate>
+
+                    </Setter.Value>
+                </Setter>
+
+            </Style>
+
         </ResourceDictionary>
+
     </UserControl.Resources>
-    <Border x:Name="Frame" Padding="3" BorderBrush="LightGray" BorderThickness="0,0,0,1" Background="{Binding Background, RelativeSource={RelativeSource AncestorType=UserControl}}">
-        <Grid>
-            <Grid.ColumnDefinitions><ColumnDefinition Width="40"/><ColumnDefinition Width="155"/><ColumnDefinition Width="155"/></Grid.ColumnDefinitions>
-            <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource AncestorType=UserControl}}" d:Text="01" FontWeight="SemiBold" VerticalAlignment="Center" Margin="5"/>
-            <DockPanel Grid.Column="1">
-                <CheckBox x:Name="ReverbLock" ToolTip="Lock this parameter" Margin="2"/>
-                <Slider x:Name="ReverbValue" Maximum="127" TickFrequency="1" IsSnapToTickEnabled="True" Style="{StaticResource Rev134OverrideSlider}" AutoToolTipPlacement="TopLeft" AutoToolTipPrecision="0"/>
-            </DockPanel>
-            <DockPanel Grid.Column="2">
-                <CheckBox x:Name="ChorusLock" ToolTip="Lock this parameter" Margin="2"/>
-                <Slider x:Name="ChorusValue" Maximum="127" TickFrequency="1" IsSnapToTickEnabled="True" Style="{StaticResource Rev134OverrideSlider}" AutoToolTipPlacement="TopLeft" AutoToolTipPrecision="0"/>
-            </DockPanel>
-        </Grid>
-    </Border>
+
+    <!-- ============================================= -->
+    <!-- Channel row                                   -->
+    <!-- ============================================= -->
+
+    <Grid Width="270"
+          Height="24"
+          Background="Black"
+          Margin="0"
+          SnapsToDevicePixels="True"
+          UseLayoutRounding="True">
+
+        <!-- Existing code-behind compatibility -->
+
+        <Border x:Name="Frame"
+                Width="270"
+                Height="24"
+                Background="Black"
+                BorderBrush="Transparent"
+                BorderThickness="0"
+                IsHitTestVisible="False"/>
+
+        <Canvas Width="270"
+                Height="24"
+                Background="Black"
+                ClipToBounds="False">
+
+            <!-- Channel number -->
+
+            <TextBlock Canvas.Left="6"
+                       Canvas.Top="4"
+                       Width="36"
+                       Height="18"
+                       FontFamily="Tahoma"
+                       FontSize="13"
+                       FontWeight="Bold"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       IsHitTestVisible="False"
+                       Foreground="{Binding Foreground,
+                           RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                       Text="{Binding Tag,
+                           RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                       d:Text="1"/>
+
+            <!-- Hidden Chorus lock state -->
+
+            <CheckBox x:Name="ChorusLock"
+                      Visibility="Collapsed"
+                      Width="0"
+                      Height="0"
+                      Margin="0"
+                      Padding="0"
+                      Focusable="False"
+                      IsTabStop="False"
+                      IsChecked="False"/>
+
+            <!-- Hidden Reverb lock state -->
+
+            <CheckBox x:Name="ReverbLock"
+                      Visibility="Collapsed"
+                      Width="0"
+                      Height="0"
+                      Margin="0"
+                      Padding="0"
+                      Focusable="False"
+                      IsTabStop="False"
+                      IsChecked="False"/>
+
+            <!-- Chorus slider -->
+
+            <Slider x:Name="ChorusValue"
+                    Canvas.Left="63"
+                    Canvas.Top="0"
+                    Value="0"
+                    Tag="{Binding IsChecked,
+                        ElementName=ChorusLock,
+                        Mode=OneWay}"
+                    Style="{StaticResource OverrideSlider}"
+                    AutomationProperties.Name="Chorus mix"
+                    ToolTip="Alt-click to lock without changing. Right-click to unlock."/>
+
+            <!-- Reverb slider -->
+
+            <Slider x:Name="ReverbValue"
+                    Canvas.Left="167"
+                    Canvas.Top="0"
+                    Value="32"
+                    Tag="{Binding IsChecked,
+                        ElementName=ReverbLock,
+                        Mode=OneWay}"
+                    Style="{StaticResource OverrideSlider}"
+                    AutomationProperties.Name="Reverb mix"
+                    ToolTip="Alt-click to lock without changing. Right-click to unlock."/>
+
+        </Canvas>
+
+    </Grid>
+
 </UserControl>
