@@ -248,6 +248,22 @@ public partial class MainWindow : Window
         try{
             var loaded=await Task.Run(()=>MidiSong.Load(path,strict,request.Token),request.Token);
             if(closed||request.IsCancellationRequested||exporting!=null)return;
+            InstallSong(loaded,args,null);
+        }catch(Exception ex){if(!closed&&!request.IsCancellationRequested)Show(ex.Message);}
+        finally{if(loading==request)loading=null;}
+    }
+    byte[]? generatedMidi;
+
+    internal void RefreshSongTitle()
+    {
+        if (generatedMidi != null)
+            Title = Localization.T("BaWaMI - AI Generated Music");
+        else if (song != null)
+            Title = $"BaWaMI - {song.Name}";
+    }
+
+    void InstallSong(MidiSong loaded, Rev134Arguments? args, byte[]? generated)
+    {
             double start=args?.StartTime(loaded)??0;
             MidiPanic();
             song=loaded;
@@ -258,14 +274,33 @@ public partial class MainWindow : Window
             args?.Apply(Synth);
             ClearCpuWarning();
             ClearLog();
-            Title=$"BaWaMI - {Path.GetFileName(path)}";
+            generatedMidi=generated;
+            RefreshSongTitle();
             if(outputReady){
                 Player.Status="";
                 if((args?.PlayNow??(settings.AutoPlay?1:0))>0)StartPlayback();
             }
-        }catch(Exception ex){if(!closed&&!request.IsCancellationRequested)Show(ex.Message);}
-        finally{if(loading==request)loading=null;}
     }
+
+    void OpenMusicMaker()
+    {
+        if (closed || exporting!=null || loading!=null) return;
+        var dialog=new AiMusicWindow { Owner=this, Strict=settings.Engine.Safety.StrictMidi };
+        if (dialog.ShowDialog()!=true || closed || dialog.Song==null || dialog.Midi==null) return;
+        try { InstallSong(dialog.Song,null,dialog.Midi); }
+        catch(Exception error) { Show(error.Message); }
+    }
+
+    void SaveGeneratedMidi()
+    {
+        if (generatedMidi is not { } bytes) return;
+        var dialog=new SaveFileDialog { FileName="AI Generated Music.mid",DefaultExt=".mid",
+            Filter=Localization.T("MIDI files")+" (*.mid)|*.mid" };
+        if (dialog.ShowDialog(this)!=true) return;
+        try { File.WriteAllBytes(dialog.FileName,bytes); }
+        catch(Exception error) { Show(error.Message); }
+    }
+
     void Exit_Click(object s,RoutedEventArgs e)=>Close();
     void Rewind_Click(object s,RoutedEventArgs e){Seek(0);}
     void Play_Click(object s,RoutedEventArgs e)=>PlayPause();
@@ -462,7 +497,12 @@ public partial class MainWindow : Window
     void GeneralMenu()
     {
         var menu=new ContextMenu();
-        menu.Items.Add(Menu("Open MIDI file…",OpenFile));foreach(bool ogg in new[]{false,true}){
+        menu.Items.Add(Menu("Open MIDI file…",OpenFile));
+        var maker=Menu("AI Music Maker…",OpenMusicMaker);
+        maker.IsEnabled=exporting==null && loading==null;
+        menu.Items.Add(maker);
+        if(generatedMidi!=null)menu.Items.Add(Menu("Save generated MIDI…",SaveGeneratedMidi));
+        foreach(bool ogg in new[]{false,true}){
             var convert=Menu(ogg?"Convert this MIDI file to O_GG...":"Convert this MIDI file to _WAV...",()=>ConvertSong(ogg));
             convert.IsEnabled=song!=null;
             menu.Items.Add(convert);

@@ -23,7 +23,7 @@
     <None Remove="Data/localization/settings-help.json" />
     <None Remove="Data/fonts/BaWaMIInstrumentSans-Regular.ttf" />
   </ItemGroup>
-  <ItemGroup><PackageReference Include="NAudio" Version="2.2.1" /><PackageReference Include="System.IO.Ports" Version="8.0.0" /></ItemGroup>
+  <ItemGroup><PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" /><PackageReference Include="NAudio" Version="2.2.1" /><PackageReference Include="System.IO.Ports" Version="8.0.0" /></ItemGroup>
   <ItemGroup><None Update="Data/**/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" /></ItemGroup>
   <!-- Add the official signed binary at this exact project-relative path.
        It is embedded in the assembly, not copied beside the executable. -->

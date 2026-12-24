@@ -141,6 +141,7 @@ public static class Localization
                 if (child is DependencyObject dependency) Visit(dependency);
         }
         Visit(root);
+        if (root is MainWindow playerWindow) playerWindow.RefreshSongTitle();
         if (root is ConfigWindow config) config.RefreshLanguage();
         if (root is InstrumentWindow library) library.RefreshLanguage();
     }

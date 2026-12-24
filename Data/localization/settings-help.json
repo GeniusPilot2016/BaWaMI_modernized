@@ -162,7 +162,8 @@
     "instrument.MultiNote2": "Sets the frequency multiplier of the third oscillator relative to the main oscillator.",
     "instrument.MultiVol2": "Sets the relative signal level of the third oscillator.",
     "defaultHelp": "(Move mouse over any item for more information.)",
-    "notImplemented": "Retained from the original interface; this option is not implemented in the port."
+    "notImplemented": "Retained from the original interface; this option is not implemented in the port.",
+    "aiTab": "Manage API keys for AI Music Maker."
   },
   "de": {
     "adaptiveDisplay": "Aktualisierung mit bis zu 12 FPS bei Überlastung der Soundkarte.",
@@ -327,7 +328,8 @@
     "instrument.MultiNote2": "Legt den Frequenzfaktor des dritten Oszillators relativ zum Hauptoszillator fest.",
     "instrument.MultiVol2": "Legt den relativen Signalpegel des dritten Oszillators fest.",
     "defaultHelp": "(Bewegen Sie die Maus über ein beliebiges Element, um weitere Informationen zu erhalten.)",
-    "notImplemented": "Von der ursprünglichen Schnittstelle übernommen; Diese Option ist im Port nicht implementiert."
+    "notImplemented": "Von der ursprünglichen Schnittstelle übernommen; Diese Option ist im Port nicht implementiert.",
+    "aiTab": "API-Schlüssel für den KI-Musikgenerator verwalten."
   },
   "fr": {
     "adaptiveDisplay": "Actualisation jusqu'à 12 FPS en cas de surcharge de la carte son.",
@@ -492,7 +494,8 @@
     "instrument.MultiNote2": "Définit le multiplicateur de fréquence du troisième oscillateur par rapport au principal.",
     "instrument.MultiVol2": "Définit le niveau relatif du signal du troisième oscillateur.",
     "defaultHelp": "(Déplacez la souris sur n'importe quel élément pour plus d'informations.)",
-    "notImplemented": "Conservé de l'interface d'origine ; cette option n'est pas implémentée dans le port."
+    "notImplemented": "Conservé de l'interface d'origine ; cette option n'est pas implémentée dans le port.",
+    "aiTab": "Gérez les clés API pour la création musicale par IA."
   },
   "it": {
     "adaptiveDisplay": "Aggiornamento fino a 12 FPS durante il sovraccarico della scheda audio.",
@@ -657,7 +660,8 @@
     "instrument.MultiNote2": "Imposta il moltiplicatore di frequenza del terzo oscillatore rispetto al principale.",
     "instrument.MultiVol2": "Imposta il livello relativo del segnale del terzo oscillatore.",
     "defaultHelp": "(Muovi il mouse su qualsiasi elemento per ulteriori informazioni.)",
-    "notImplemented": "Mantenuto dall'interfaccia originale; questa opzione non è implementata nel porto."
+    "notImplemented": "Mantenuto dall'interfaccia originale; questa opzione non è implementata nel porto.",
+    "aiTab": "Gestisci le chiavi API del generatore musicale IA."
   },
   "es": {
     "adaptiveDisplay": "Actualiza hasta 12 FPS durante la sobrecarga de la tarjeta de sonido.",
@@ -822,7 +826,8 @@
     "instrument.MultiNote2": "Define el multiplicador de frecuencia del tercer oscilador respecto al principal.",
     "instrument.MultiVol2": "Define el nivel de señal relativo del tercer oscilador.",
     "defaultHelp": "(Mueva el mouse sobre cualquier elemento para obtener más información).",
-    "notImplemented": "Conservado de la interfaz original; esta opción no está implementada en el puerto."
+    "notImplemented": "Conservado de la interfaz original; esta opción no está implementada en el puerto.",
+    "aiTab": "Gestiona las claves de API del generador de música."
   },
   "tr": {
     "adaptiveDisplay": "Ses kartının aşırı yüklenmesi sırasında 12 FPS'ye kadar yenileme.",
@@ -833,9 +838,9 @@
     "cbMIDIOutResetTrans": "Bawami'de bir MIDI çalmaya başladığında harici MIDI sentezinin beklendiği gibi varsayılan ayarlarıyla başlamasını sağlar. Örneğin; Daha önce çalınan bir MIDI'den kalan ses perdeleri veya ses seviyeleri. | '%a' SysEx: %b|'CCs & insts': H000.L000 kümesinde 'Tüm Denetleyicileri Sıfırla', ses seviyesi, pan, viraj ve hassasiyet, yankı, koro, Kuyruklu Piyano gönderir.",
     "cbPCSpkMinNote": "Minimum nota frekansı: Bundan daha düşük frekansa sahip notalar, bundan daha düşük olmayana kadar bir oktav yukarı kaydırılacaktır. Düşük notalar bilgisayar hoparlöründe karışık ses çıkarabilir, yüksek frekanslı çalınan notaların çok kısa olmasına neden olabilir ve notaların döngüsünü ciddi şekilde yavaşlatabilir.",
     "chk8BitMix": "Sesi 16 bit yerine 8 bit olarak işler. Bu biraz daha az CPU zamanı gerektirir, ancak daha sessiz notalar daha kötü ses çıkarır ve çok sessiz notalar tamamen kaybolabilir. Daha gürültülü geliyor. UYARI: Bazı ses sürücüleri 8 bitlik örnekleri desteklemez ancak yine de bunları kabul eder ve çok yüksek ses çıkışı sağlar!",
-    "chkAttackTimeAC": "Saldırı süresi: MIDI kanalının saldırı süresi, CC #73, NRPN H001.L099 veya SysEx mesajları kullanılarak cihaz için normalden daha kısa veya daha uzun yapılabilir.",
+    "chkAttackTimeAC": "Atak süresi: MIDI kanalının atak süresi, CC #73, NRPN H001.L099 veya SysEx mesajları kullanılarak enstrüman için normalden daha kısa ya da daha uzun yapılabilir.",
     "chkAutoModAllAC": "Otomatik modülasyon: MIDI'lerin, enstrümanın normalde kullandığı herhangi bir otomatik modülasyonun (örn. flüt) derinliğini (NRPN H001.L009) ve gecikmesini (NRPN H001.L010) değiştirmesine veya enstrüman normalde otomatik modülasyon kullanmıyorsa (örn. Bas ve Lead) bir miktar eklemesine izin verin. MIDI'ler bunları SysEx mesajlarını kullanarak da değiştirebilir.",
-    "chkBendExp": "Küçük kıvrımları üstel olarak ölçeklendir: 1 yarım tondan daha az olan kıvrımların giderek daha az etkiye sahip olmasına neden olur. Bazen bir insan sesinin doğru notaya ulaşmasını simüle etmek için 1'den 0'a yarım tonluk doğrusal kıvrımlar kullanılır, ancak insan aslında yavaşlamadan önce hızlı hareket eder. Bu nedenle bu tür kıvrımlar doğrusal olduğunda doğal görünmemektedir; bu seçenek, küçük kıvrımların doğrusal olmasını engelleyerek sorunu düzeltmeye çalışır.",
+    "chkBendExp": "Bir yarım tondan küçük perde bükmelerinin etkisini sıfıra yaklaştıkça azaltır. Böylece bir şarkıcının hedef notaya önce hızlı, sonra daha yavaş yaklaşması taklit edilebilir.",
     "chkBendSensitivityAC": "Varsayılan pitch-bend hassasiyeti: Bu, pitch-bend çarkı maksimum konumdayken bir notanın perdesinin artacağı yarım ton sayısıdır (perde bu kadar aşağı veya yukarı bükülebilir). Bükümü ters çevirmek için negatif bir sayı kullanın (aşağı = yukarı ve tam tersi). MIDI'ler bunu RPN H000.L000 veya SysEx mesajlarını kullanarak değiştirebilir.",
     "chkDecayTimeAC": "Bozulma süresi: MIDI kanalının bozulma süresi, CC #75, NRPN H001.L100 veya SysEx mesajları kullanılarak enstrüman için normalden daha kısa veya daha uzun yapılabilir. MIDI'lerin bazı enstrümanların (özellikle sessiz bir seviyeye kadar bozulanların) bozulma süresini değiştirmesine izin vermek, sesin daha kötü olmasına neden olabilir. Bu durumda lütfen bu seçeneği devre dışı bırakın.",
     "chkGUIAutoPlay": "Yeni seçilen MIDI dosyasını yükleme biter bitmez çalmaya başlayın.",
@@ -856,10 +861,10 @@
     "chkMWSAnimate": "Yukarıdaki önizlemeyi sola kaydırmak için bunu işaretleyin. Bu, dalga formunun başlangıç ​​konumuna nasıl geri döndüğünü kolayca görmenizi sağlar.",
     "chkModDepthAC": "Varsayılan modülasyon derinliği: Daha yüksek değerler vibrato bükülme aralığını büyütür (perde daha fazla değişir). Bu mümkün olan maksimum bükülmedir (modülasyon tekerleği CC #1, 127'de olduğunda). MIDI'ler bunu RPN H000.L005 veya SysEx mesajlarını kullanarak değiştirebilir.",
     "chkModSpeedAC": "Varsayılan modülasyon hızı: Daha düşük değerler, titreşimin daha yavaş olacağı anlamına gelir, yani tam bir düşük-yüksek-düşük döngüsünü tamamlamak daha fazla zaman alır. Bu hem manuel modülasyonu (CC #1) hem de otomatik modülasyonu (bazı cihazlar tarafından uygulanır) etkiler. MIDI'ler bunu NRPN H001.L008 veya SysEx mesajlarını kullanarak değiştirebilir.",
-    "chkPCSpkUse": "Notları dahili bilgisayar hoparlöründe çalın. Bu hoparlör aynı anda yalnızca bir nota çalabiliyor, bu nedenle nota çalma arasında hızlı bir şekilde geçiş yapmamız gerekiyor. Bunu tam olarak nasıl yapacağımız aşağıda kontrol edilmektedir.",
-    "chkPCSpkVolUseChanExp": "MIDI kanalının ifadesi çok düşükse notaların çalınmasını engeller. Bu, örneğin; PC hoparlöründe çalışacak geçiş efektleri. Varsayılan: Devre Dışı",
+    "chkPCSpkUse": "Dahili PC hoparlörü aynı anda tek nota çalabilir. Birden çok nota çalınırken BaWaMI bunlar arasında hızla geçiş yapar. Aşağıdaki ayarlar bu geçişleri belirler.",
+    "chkPCSpkVolUseChanExp": "MIDI kanalının ifade değeri çok düşükse notaları çalmaz. Böylece gate gibi efektler PC hoparlöründe de duyulur.\n\nVarsayılan: Kapalı",
     "chkPCSpkVolUseChanVol": "MIDI kanalının ses düzeyi çok düşükse notaların çalınmasını engeller. Amaç, önemsiz notaların PC hoparlörünün sesini karıştırmasını önlemektir. Ancak MIDI'ye bağlı olarak önemli kanalların tamamen susturulmasına neden olabilir. Varsayılan: Devre Dışı",
-    "chkPCSpkVolUseInstEnv": "Zarfı yeterince soluklaştığında notanın çalınmasının durdurulmasına izin verir. Örneğin; Uzun süre tutulan piyano notalarının neden olduğu dağınık ses. Notların çok geç başlayacakmış gibi görünmesini önlemek için atak dönemi göz ardı edilir. Varsayılan: Etkin",
+    "chkPCSpkVolUseInstEnv": "Ses düzeyi yeterince düştüğünde notayı durdurur. Böylece uzun süre basılı tutulan piyano notaları üst üste birikmez. Notaların geç başlamaması için atak evresi hesaba katılmaz.\n\nVarsayılan: Açık",
     "chkPortaAC": "Portamento: MIDI'lerin portamentoyu açmasına/kapatmasına (CC #65), portamento süresini ayarlamasına (CC #5) ve yalnızca bir sonraki nota için portamento kullanmasına izin verin (CC #84). Bawami şu anda portamento süresini GS ve XG MIDI'lerle uyumsuz bir şekilde ayarlıyor, dolayısıyla kulağa kötü gelebilir. Eğer öyleyse, lütfen portamentoyu devre dışı bırakın.",
     "chkReleaseTimeAC": "Yayın süresi: MIDI kanalının yayın süresi, CC #72, NRPN H001.L102 veya SysEx mesajları kullanılarak enstrüman için normalden daha kısa veya daha uzun yapılabilir. Normalde hiçbiri olmayan enstrümanlara MIDI'lerin yayın süresi eklemesine izin vermek, notaların çakışmasına neden olabilir ve bu, enstrüman distorsiyon kullanıyorsa kulağa kötü gelebilir. Bu durumda lütfen seçeneği devre dışı bırakın.",
     "chkUseEffects": "Bazı MIDI'ler yankı ve koro gibi efektleri kullanabilir. Bunu işaretlemek biraz daha fazla CPU zamanı kullanır (MIDI dosyası tarafından yankı veya koro kullanılmasa bile).",
@@ -873,7 +878,7 @@
     "cmdMWS2MixMinNoLang": "Yalnızca şekil #1'i kullanın.",
     "cmdMWS2OffsetXCentreNoLang": "Şekil #2'nin X uzaklığını %50'ye ayarlar. Bu onu şekil #1 ile tamamen senkronize dışı hale getirir (şekil #1 maksimum noktasındayken şekil #2 minimum noktasındadır).",
     "cmdMWS2OffsetXMinNoLang": "X uzaklığını 0'a sıfırlayarak şekil #2'nin şekil #1 ile mükemmel şekilde hizalanmasını sağlar.",
-    "cmdReloadInsts": "Aletleri yaptığınız değişikliklerle güncellemek için tüm /inst/###.txt dosyalarını yeniden okuyun.",
+    "cmdReloadInsts": "Yaptığınız değişiklikleri enstrümanlara uygulamak için tüm /inst/###.txt dosyalarını yeniden okur.",
     "cmdSoundApply": "Ses sistemini yeniden başlatır. Bu, ses cihazında yapılan değişikliklerin ve maksimum sayıda çalınan notanın etkili olmasını sağlar. Diğer değişiklikler anında yürürlüğe girer.",
     "cpuWarning": "NAudio ses dizisi ses arabelleği son tarihini tekrar tekrar aşarsa orijinal uyarıyı gösterir. 10 saniye sonra veya ses durduğunda hemen silinir.",
     "editorLibrary": "Kullanılabilir ön ayarlara göz atmak için enstrüman kitaplığını açın.",
@@ -924,7 +929,7 @@
     "optMaxNumOscs8": "8 - Bu yalnızca en basit MIDI'ler için gerçekten uygundur. Ancak bu ayar en az CPU süresini kullanır.",
     "optMaxNumOscsCustom": "Özel: Teorik olarak 1'den 256'ya kadar herhangi bir değer kabul edilebilir. Ancak sınırlama CPU'nuzun hızıdır. Boşluk payı bırakmak için CPU'nuzu maksimuma çıkarmamanız tavsiye edilir (örneğin, filtrelerin/modülasyonun aniden yoğun şekilde kullanılması durumunda). UYARI: Yüksek değerler (>200) Windows'un donmasına neden olabilir!",
     "outputDevice": "İletileri alacak harici MIDI aygıtını seçin.",
-    "picMIDIInVelCurve": "Hızın (hacmin) tam olarak nasıl ölçeklendirileceğini gösterir. Yatay eksen orijinal (giriş) hızı, dikey eksen ise notanın gerçekten çalınacağı hızı temsil eder. Eğriyi değiştirmek için sağdaki kaydırıcıyı kullanın. NOT: Bu yalnızca MIDI girişinden alınan notalar için geçerlidir.",
+    "picMIDIInVelCurve": "Yatay eksen gelen MIDI notasının vuruş şiddetini, dikey eksen ise çalınırken kullanılacak vuruş şiddetini gösterir. Eğriyi sağdaki kaydırıcıyla değiştirin.\n\nBu ayar yalnızca MIDI girişinden alınan notalar için geçerlidir.",
     "picMWS": "Sağdaki kontrollere göre oluşturulan gerçek dalga formunu gösterir. Modülasyon bu modeli takip edecektir. Başka bir deyişle, vibratonun perdesi ve tremolonun hacmi bu düzende artacak ve azalacaktır. Yatay eksen zamanı temsil eder. Dikey eksen perdeyi/hacimi temsil eder. Dikey olarak ortalanmış, normal perde/ses seviyesi anlamına gelir.",
     "preferFps": "Ekran güncellemelerine daha yüksek öncelik verir. Arayüz yükünü artırabilir.",
     "refreshInput": "Kullanılabilir MIDI giriş aygıtlarının listesini yenileyin.",
@@ -932,7 +937,7 @@
     "safetyTab": "Ses korumasını, MIDI dosya sınırlarını ve LCD içerik filtrelerini ayarlayın.",
     "skin": "Ana pencerede kullanılacak görünümü seçin.",
     "sldGUIFPS": "Daha yüksek hızlar daha fazla CPU zamanı gerektirir. Bu yalnızca bir sınırlamadır; sesi iyileştirmek için, CPU maksimum seviyeye ulaşmasa bile (sağdaki onay kutusu işaretlenmediği sürece) ekran daha yavaş güncellenebilir.",
-    "sldMIDIInVelCurve": "MIDI girişinden alınan notaların hızını (ses düzeyini) artırmak için kaydırıcıyı yukarı doğru hareket ettirin. Bu, MIDI cihazınız notaları düşük hızda aktarsa ​​bile, bir MIDI dosyasıyla birlikte çalarken kendinizi duymanıza olanak tanır. Kaydırıcıyı aşağıya doğru hareket ettirerek de hızı azaltabilirsiniz. Kaydırıcıyı hızlı bir şekilde ortaya sıfırlamak için sağdaki düğmeye tıklayın.",
+    "sldMIDIInVelCurve": "MIDI girişinden gelen notaların vuruş şiddetini artırmak için kaydırıcıyı yukarı, azaltmak için aşağı çekin. Böylece düşük vuruş şiddeti gönderen bir klavyeyle MIDI dosyasına eşlik ederken kendinizi duyabilirsiniz. Sağdaki düğme kaydırıcıyı ortaya getirir.",
     "sldMWS2Mix": "İki şekil arasındaki geçişler. Soldaki dalga formu şekil #1 olacaktır. Sağda dalga formu şekil #2 olacaktır. Bu konumlar arasında dalga biçimi şekillerin bir karışımı olacaktır.",
     "sldMWS2OffsetX": "Şekil #2'yi şekil #1 ile karıştırmadan önce ne kadar sağa kaydırılacağı.",
     "sldPCSpkMinEnv": "Minimum nota ses düzeyi: Yalnızca ses düzeyi bundan daha yüksek olan notalar bilgisayar hoparlöründe çalınacaktır. Bu, notanın yalnızca en önemli olduğunda duyulabilmesini sağlar. Yalnızca aşağıdaki en az bir onay kutusunun işaretlenmesi durumunda etkili olur.",
@@ -987,7 +992,8 @@
     "instrument.MultiNote2": "Üçüncü osilatörün ana osilatöre göre frekans çarpanını ayarlar.",
     "instrument.MultiVol2": "Üçüncü osilatörün göreli sinyal düzeyini ayarlar.",
     "defaultHelp": "(Daha fazla bilgi için fareyi herhangi bir öğenin üzerine getirin.)",
-    "notImplemented": "Orijinal arayüzden korunmuştur; bu seçenek bağlantı noktasında uygulanmaz."
+    "notImplemented": "Bu seçenek özgün arayüzden korunmuştur. Bu sürümde henüz çalışmıyor.",
+    "aiTab": "Müzik oluşturmak için kullanılan API anahtarlarını yönetin."
   },
   "ru": {
     "adaptiveDisplay": "Обновление со скоростью до 12 кадров в секунду при перегрузке звуковой карты.",
@@ -1152,7 +1158,8 @@
     "instrument.MultiNote2": "Задаёт множитель частоты третьего генератора относительно основного.",
     "instrument.MultiVol2": "Задаёт относительный уровень сигнала третьего генератора.",
     "defaultHelp": "(Наведите указатель мыши на любой элемент, чтобы получить дополнительную информацию.)",
-    "notImplemented": "Сохранено из исходного интерфейса; эта опция не реализована в порту."
+    "notImplemented": "Сохранено из исходного интерфейса; эта опция не реализована в порту.",
+    "aiTab": "Управление ключами API для генератора музыки."
   },
   "uk": {
     "adaptiveDisplay": "Оновлення зі швидкістю до 12 FPS під час перевантаження звукової карти.",
@@ -1317,7 +1324,8 @@
     "instrument.MultiNote2": "Задає множник частоти третього генератора відносно основного.",
     "instrument.MultiVol2": "Задає відносний рівень сигналу третього генератора.",
     "defaultHelp": "(Наведіть курсор миші на будь-який елемент, щоб дізнатися більше.)",
-    "notImplemented": "Збережено з оригінального інтерфейсу; ця опція не реалізована в порту."
+    "notImplemented": "Збережено з оригінального інтерфейсу; ця опція не реалізована в порту.",
+    "aiTab": "Керування ключами API для генератора музики."
   },
   "vi": {
     "adaptiveDisplay": "Làm mới ở tốc độ lên tới 12 FPS khi card âm thanh bị quá tải.",
@@ -1482,6 +1490,7 @@
     "instrument.MultiNote2": "Đặt hệ số tần số của bộ dao động thứ ba so với bộ dao động chính.",
     "instrument.MultiVol2": "Đặt mức tín hiệu tương đối của bộ dao động thứ ba.",
     "defaultHelp": "(Di chuyển chuột qua bất kỳ mục nào để biết thêm thông tin.)",
-    "notImplemented": "Được giữ lại từ giao diện gốc; tùy chọn này không được triển khai trong cổng."
+    "notImplemented": "Được giữ lại từ giao diện gốc; tùy chọn này không được triển khai trong cổng.",
+    "aiTab": "Quản lý khóa API để tạo nhạc bằng AI."
   }
 }

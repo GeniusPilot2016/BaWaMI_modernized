@@ -45,29 +45,38 @@
         <ContentControl x:Name="ArduinoHost" Canvas.Top="51" Visibility="Collapsed">
             <local:ArduinoSettings/>
         </ContentControl>
+        <ContentControl x:Name="AiHost" Canvas.Top="51" Visibility="Collapsed">
+            <local:AiSettings/>
+        </ContentControl>
         <Canvas x:Name="PrimaryTabs" Canvas.Top="26" Width="650" Height="24">
-            <Button x:Name="SoundTab" local:SettingsHelp.Topic="soundTab" Canvas.Left="2" Width="176" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
+            <Button x:Name="SoundTab" local:SettingsHelp.Topic="soundTab" Canvas.Left="2" Width="156" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Image Source="{local:SkinImage Path=icon/config/cwsound.bmp}" Width="17" Height="17" Margin="0,0,4,0"/>
                     <TextBlock Text="Sound system" VerticalAlignment="Center"/>
                 </StackPanel>
             </Button>
-            <Button x:Name="InterfaceTab" local:SettingsHelp.Topic="interfaceTab" Canvas.Left="178" Width="146" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
+            <Button x:Name="InterfaceTab" local:SettingsHelp.Topic="interfaceTab" Canvas.Left="158" Width="128" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Image Source="{local:SkinImage Path=icon/config/cwgui.bmp}" Width="17" Height="17" Margin="0,0,4,0"/>
                     <TextBlock Text="Interface" VerticalAlignment="Center"/>
                 </StackPanel>
             </Button>
-            <Button x:Name="ParamsTab" local:SettingsHelp.Topic="frmMIDICC" Canvas.Left="324" Width="167" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
+            <Button x:Name="ParamsTab" local:SettingsHelp.Topic="frmMIDICC" Canvas.Left="286" Width="146" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Image Source="{local:SkinImage Path=icon/config/cwmidicc.bmp}" Width="17" Height="17" Margin="0,0,4,0"/>
                     <TextBlock Text="MIDI params" VerticalAlignment="Center"/>
                 </StackPanel>
             </Button>
-            <Button x:Name="ModTab" local:SettingsHelp.Topic="picMWS" Canvas.Left="491" Width="159" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
+            <Button x:Name="ModTab" local:SettingsHelp.Topic="picMWS" Canvas.Left="432" Width="138" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Image Source="{local:SkinImage Path=icon/config/cwmodsha.bmp}" Width="17" Height="17" Margin="0,0,4,0"/>
                     <TextBlock Text="Mod shape" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="AiTab" local:SettingsHelp.Topic="aiTab" Canvas.Left="570" Width="80" Height="24" Padding="1" Margin="0" MinHeight="0" Background="#F0F0F0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Image Source="{local:SkinImage Path=icon/config/cwai.bmp}" Width="17" Height="17" Margin="0,0,4,0" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+                    <TextBlock Text="AI" VerticalAlignment="Center"/>
                 </StackPanel>
             </Button>
         </Canvas>

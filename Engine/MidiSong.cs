@@ -22,7 +22,13 @@ public sealed record MidiSong(string Name,List<MidiMessage> Messages,double Dura
     // Keep the checking here too (even if the file has a very innocent-looking name).
     public static MidiSong Load(string path,bool strict=true,CancellationToken cancellation=default)
     {
-        using var r=new BinaryReader(File.OpenRead(path));
+        return ReadStream(File.OpenRead(path),path,strict,cancellation);
+    }
+
+    // The reader owns the stream for both disk files and generated MIDI.
+    internal static MidiSong ReadStream(Stream stream,string path,bool strict,CancellationToken cancellation)
+    {
+        using var r=new BinaryReader(stream);
         if(r.BaseStream.Length>(strict?64L:128L)*1024*1024)throw new InvalidDataException("MIDI file exceeds the size limit.");
         if(r.BaseStream.Length<14||Tag(r)!="MThd")throw new InvalidDataException("Not a Standard MIDI File.");
         uint header=U32(r);if(header<6||header>r.BaseStream.Length-r.BaseStream.Position)throw new InvalidDataException("Invalid MIDI header.");

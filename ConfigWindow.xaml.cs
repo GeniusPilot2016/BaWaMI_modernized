@@ -91,8 +91,8 @@ public sealed partial class ConfigWindow : Window
         this.owner = owner; draft = settings with { ChannelMap = (int[])settings.ChannelMap.Clone() };
         Owner = owner;
         ControlTheme.SettingsCaption(this);
-        pages = new ContentControl[] { SoundHost, InterfaceHost, ParamsHost, ModHost, InputHost, OutputHost, InstrumentsHost, SpeakerHost, ArduinoHost, SafetyHost };
-        tabs = new Button[] { SoundTab, InterfaceTab, ParamsTab, ModTab, InputTab, OutputTab, InstrumentsTab, SpeakerTab, ArduinoTab, SafetyTab };
+        pages = new ContentControl[] { SoundHost, InterfaceHost, ParamsHost, ModHost, InputHost, OutputHost, InstrumentsHost, SpeakerHost, ArduinoHost, SafetyHost, AiHost };
+        tabs = new Button[] { SoundTab, InterfaceTab, ParamsTab, ModTab, InputTab, OutputTab, InstrumentsTab, SpeakerTab, ArduinoTab, SafetyTab, AiTab };
         for (int i = 0; i < tabs.Length; i++)
         {
             int index = i;
@@ -240,8 +240,8 @@ public sealed partial class ConfigWindow : Window
     void Select(int index)
     {
         if (!building && dirty && !Commit()) return; current = index; if (index == 3) phase = 0; for (int i = 0; i < tabs.Length; i++) { pages[i].Visibility = i == index ? Visibility.Visible : Visibility.Collapsed; tabs[i].Background = i == index ? Brushes.AliceBlue : Face; tabs[i].BorderBrush = i == index ? Brushes.SteelBlue : Brushes.Silver; }
-        PrimaryTabs.RenderTransform = new TranslateTransform(0, index < 4 ? 0 : -24);
-        SecondaryTabs.RenderTransform = new TranslateTransform(0, index < 4 ? 0 : 24);
+        PrimaryTabs.RenderTransform = new TranslateTransform(0, PrimaryTabs.Children.Contains(tabs[index]) ? 0 : -24);
+        SecondaryTabs.RenderTransform = new TranslateTransform(0, PrimaryTabs.Children.Contains(tabs[index]) ? 0 : 24);
         if (arduinoWarning != null) arduinoWarning.Visibility = index == 8 ? Visibility.Visible : Visibility.Collapsed; hoverDescription = null; Message(DefaultHelp); Preview();
     }
     static string[] Devices(bool input) => Enumerable.Range(0, input ? MidiIn.NumberOfDevices : MidiOut.NumberOfDevices).Select(i => input ? MidiIn.DeviceInfo(i).ProductName : MidiOut.DeviceInfo(i).ProductName).ToArray();
