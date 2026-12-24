@@ -8,6 +8,7 @@
 [![Downloads](https://img.shields.io/github/downloads/GeniusPilot2016/BaWaMI_modernized/total?style=flat-square)](https://github.com/GeniusPilot2016/BaWaMI_modernized/releases)
 [![License](https://img.shields.io/github/license/GeniusPilot2016/BaWaMI_modernized?style=flat-square)](https://github.com/GeniusPilot2016/BaWaMI_modernized/blob/main/LICENSE)
 [![Top language](https://img.shields.io/github/languages/top/GeniusPilot2016/BaWaMI_modernized?style=flat-square)](https://github.com/GeniusPilot2016/BaWaMI_modernized)
+[![AI Powered](https://img.shields.io/badge/AI-Powered-7C4DFF?style=flat&logo=artificialintelligence&logoColor=white)](https://github.com/GeniusPilot2016/BaWaMI_modernized)
 [![Last commit](https://img.shields.io/github/last-commit/GeniusPilot2016/BaWaMI_modernized?style=flat-square)](https://github.com/GeniusPilot2016/BaWaMI_modernized/commits/master)
 [![Issues](https://img.shields.io/github/issues-raw/GeniusPilot2016/BaWaMI_modernized?style=flat-square)](https://github.com/GeniusPilot2016/BaWaMI_modernized/issues)
 [![PRs](https://img.shields.io/github/issues-pr/GeniusPilot2016/BaWaMI_modernized?style=flat-square)](https://github.com/GeniusPilot2016/BaWaMI_modernized/pulls)
