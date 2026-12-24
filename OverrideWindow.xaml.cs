@@ -358,14 +358,14 @@ public sealed partial class OverrideWindow : Window
                         slider.Value = displayValue;
                     }
 
+                    var title = $"{Localization.T(fields[j])}: {displayValue}";
                     slider.ToolTip = isLocked
-                        ? $"{fields[j]}: {displayValue} (Locked)\n" +
-                          "Right-click to unlock.\n" +
-                          "Shift + right-click to unlock all channels."
-                        : $"{fields[j]}: {displayValue}\n" +
-                          "Drag to override.\n" +
-                          "Alt-click to lock without changing.\n" +
-                          "Shift + Alt-click to lock all channels.";
+                        ? $"{title} ({Localization.T("Locked")})\n" +
+                          Localization.T("Right-click to unlock.") + "\n" +
+                          Localization.T("Shift + right-click to unlock all channels.")
+                        : title + "\n" + Localization.T("Drag to override.") + "\n" +
+                          Localization.T("(Alt-click to lock without changing.)").Trim('(', ')') + "\n" +
+                          Localization.T("Shift + Alt-click to lock all channels.");
                 }
             }
         }

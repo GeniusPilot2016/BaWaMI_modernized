@@ -2,8 +2,12 @@
  xmlns:local="clr-namespace:Bawami" Title="BaWaMI" Icon="Assets/BaWaMI.ico" SizeToContent="WidthAndHeight" ResizeMode="CanMinimize" WindowStyle="SingleBorderWindow"
  AllowsTransparency="False" Background="#000055" WindowStartupLocation="CenterScreen" AllowDrop="True" Drop="OnDrop" PreviewKeyDown="Keys" SnapsToDevicePixels="True" UseLayoutRounding="True">
     <Window.Resources>
+        <SolidColorBrush x:Key="PlayerButtonFace" Color="#02B9C2"/>
+        <SolidColorBrush x:Key="WavePlayerButtonFace" Color="#ECC94B"/>
+        <SolidColorBrush x:Key="WaveText" Color="#ECC94B"/>
+        <SolidColorBrush x:Key="WaveBase" Color="#2B2A2F"/>
         <Style x:Key="Transport" TargetType="Button">
-            <Setter Property="Background" Value="#02B9C2"/>
+            <Setter Property="Background" Value="{DynamicResource PlayerButtonFace}"/>
             <Setter Property="Focusable" Value="False"/>
             <Setter Property="FontFamily" Value="Microsoft Sans Serif"/>
             <Setter Property="FontSize" Value="11"/>
@@ -39,17 +43,17 @@
         <Canvas x:Name="TransportBar" Canvas.Top="480" Width="640" Height="30" Background="Transparent"
                 TextElement.FontFamily="Microsoft Sans Serif" TextElement.Foreground="Cyan" TextElement.FontSize="12"
                 MouseRightButtonUp="TransportMenu">
-            <Grid x:Name="SeekBar" Canvas.Left="5" Canvas.Top="1" Width="372" Height="27"
+            <Grid x:Name="SeekBar" Canvas.Left="5" Canvas.Top="1" Width="354" Height="27"
                   MouseLeftButtonDown="BeginSeek" MouseLeftButtonUp="EndSeek">
-                <Image Source="{local:SkinImage Path=posback.bmp}" Stretch="Fill"/>
-                <Image Source="{local:SkinImage Path=posfront.bmp}" Stretch="Fill">
-                    <Image.Clip><RectangleGeometry x:Name="FillClip" Rect="0,0,372,27"/></Image.Clip>
+                <Image x:Name="SeekBackground" Source="{local:SkinImage Path=posback.bmp}" Stretch="Fill"/>
+                <Image x:Name="SeekForeground" Source="{local:SkinImage Path=posfront.bmp}" Stretch="Fill">
+                    <Image.Clip><RectangleGeometry x:Name="FillClip" Rect="0,0,354,27"/></Image.Clip>
                 </Image>
-                <TextBlock x:Name="StatusText" TextAlignment="Center" FontSize="10" Margin="5,8,7,0" TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="StatusText" TextAlignment="Center" FontSize="12" VerticalAlignment="Center" Margin="5,0,7,0" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" TextTrimming="CharacterEllipsis"/>
             </Grid>
-            <TextBlock x:Name="TimeText" Canvas.Left="379" Width="53" TextAlignment="Center" Text="00:00,00"/>
-            <TextBlock x:Name="PercentText" Canvas.Left="379" Canvas.Top="15" Width="53" TextAlignment="Center" Text="0,00%"/>
-            <Button Style="{StaticResource Transport}" Tag="rewind" Canvas.Left="434" Canvas.Top="8" Width="24" Height="16" Click="TransportClick">
+            <TextBlock x:Name="TimeText" Canvas.Left="361" Width="53" TextAlignment="Center" Text="00:00,00"/>
+            <TextBlock x:Name="PercentText" Canvas.Left="361" Canvas.Top="15" Width="53" TextAlignment="Center" Text="0,00%"/>
+            <Button Style="{StaticResource Transport}" Tag="rewind" Canvas.Left="416" Canvas.Top="8" Width="24" Height="16" Click="TransportClick">
                 <Image x:Name="RewindIcon" IsEnabled="False" Width="21" Height="14">
                     <Image.Style>
                         <Style TargetType="Image">
@@ -63,7 +67,7 @@
                     </Image.Style>
                 </Image>
             </Button>
-            <Button Style="{StaticResource Transport}" Tag="play" Canvas.Left="458" Canvas.Top="8" Width="16" Height="16" Click="TransportClick">
+            <Button Style="{StaticResource Transport}" Tag="play" Canvas.Left="440" Canvas.Top="8" Width="16" Height="16" Click="TransportClick">
                 <Image x:Name="PlayIcon" IsEnabled="False" Width="14" Height="14">
                     <Image.Style>
                         <Style TargetType="Image">
@@ -77,7 +81,7 @@
                     </Image.Style>
                 </Image>
             </Button>
-            <Button Style="{StaticResource Transport}" Tag="stop" Canvas.Left="474" Canvas.Top="8" Width="16" Height="16" Click="TransportClick">
+            <Button Style="{StaticResource Transport}" Tag="stop" Canvas.Left="456" Canvas.Top="8" Width="16" Height="16" Click="TransportClick">
                 <Image x:Name="StopIcon" IsEnabled="False" Width="14" Height="14">
                     <Image.Style>
                         <Style TargetType="Image">
@@ -95,9 +99,9 @@
                 <Image Source="{local:SkinImage Path=icon/mwconfig.bmp}" Width="21" Height="14"/>
             </Button>
             <Button Style="{StaticResource Transport}" Tag="open" Canvas.Left="573" Canvas.Top="6" Width="63" Height="22" Click="TransportClick">
-                <TextBlock Text="Open..." Foreground="Black" TextDecorations="Underline"/>
+                <TextBlock Text="Open..." FontSize="12" Foreground="Black" TextDecorations="Underline"/>
             </Button>
-            <CheckBox x:Name="LoopBox" Canvas.Left="497" Canvas.Top="8" Width="45" Height="16" Margin="0"
+            <CheckBox x:Name="LoopBox" Canvas.Left="477" Canvas.Top="8" Width="65" Height="16" Margin="0"
                       Focusable="False" Foreground="Cyan" Content="Loop" Tag="loop" Click="TransportClick">
                 <CheckBox.Template>
                     <ControlTemplate TargetType="CheckBox">

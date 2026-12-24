@@ -47,15 +47,11 @@ public sealed class ClassicSurface : FrameworkElement
     static readonly Pen Frame = new(Yellow, 1);
     static readonly Pen MutedCross = new(Brushes.Red, 1);
     static readonly Brush InstrumentCyan = new SolidColorBrush(Color.FromRgb(112, 255, 255)), ReleaseOrange = new SolidColorBrush(Color.FromRgb(255, 128, 0)), PercussionOrange = new SolidColorBrush(Color.FromRgb(255, 192, 32));
-    static readonly Typeface Font = new(
-        new FontFamily(
-            new Uri(Path.Combine(
-                AppContext.BaseDirectory,
-                "Data",
-                "fonts"
-            ) + Path.DirectorySeparatorChar),
-            "./#Balsamiq Sans"
-        ),
+    // Keep one typeface in every language. The bundled extension preserves
+    // Balsamiq Sans glyphs and adds the missing Vietnamese letters.
+    static readonly Typeface InstrumentFont = new(
+        new FontFamily(new Uri("pack://application:,,,/"),
+            "./Data/fonts/#BaWaMI Instrument Sans"),
         FontStyles.Normal,
         FontWeights.Normal,
         FontStretches.Normal
@@ -67,13 +63,15 @@ public sealed class ClassicSurface : FrameworkElement
     const double LegacyCaptionHeight = 10;
     readonly RectangleGeometry bounds = new(new Rect(0, 0, 640, 510));
     Point LegacyPosition(MouseEventArgs e) { var p = e.GetPosition(this); return new Point(p.X, p.Y + LegacyCaptionHeight); }
-    static string SkinPath => Path.Combine(AppContext.BaseDirectory, "Data", "image", "skin", "Default");
+    public static string ActiveSkin { get; private set; } = "Default";
+    public static void SelectSkin(string? skin) => ActiveSkin = skin == "Waveforms" ? "Waveforms" : "Default";
     public static BitmapSource Asset(string name, bool transparent = false)
     {
-        var key = name + (transparent ? "#t" : ""); if (cache.TryGetValue(key, out var img)) return img;
-        var source = new BitmapImage(); source.BeginInit(); var file = Path.Combine(SkinPath, name.Replace('/', Path.DirectorySeparatorChar));
+        var skin = name is "backmain.bmp" or "cpulow.bmp" or "posback.bmp" or "posfront.bmp" ? ActiveSkin : "Default";
+        var key = skin + "/" + name + (transparent ? "#t" : ""); if (cache.TryGetValue(key, out var img)) return img;
+        var source = new BitmapImage(); source.BeginInit(); var file = Path.Combine(AppContext.BaseDirectory, "Data", "image", "skin", skin, name.Replace('/', Path.DirectorySeparatorChar));
         source.UriSource = File.Exists(file) ? new Uri(file) :
-            new Uri("pack://application:,,,/BaWaMI;component/Data/image/skin/Default/" + name);
+            new Uri("pack://application:,,,/BaWaMI;component/Data/image/skin/" + skin + "/" + name);
         source.CacheOption = BitmapCacheOption.OnLoad; source.EndInit(); source.Freeze();
         if (!transparent) return cache[key] = source;
         var f = new FormatConvertedBitmap(source, PixelFormats.Bgra32, null, 0); int stride = f.PixelWidth * 4; var bytes = new byte[stride * f.PixelHeight]; f.CopyPixels(bytes, stride, 0);
@@ -93,7 +91,7 @@ public sealed class ClassicSurface : FrameworkElement
     static uint ClampColor(int v) => (uint)Math.Clamp(v, 0, 255);
     void Text(DrawingContext dc, string text, double x, double y, double width, double size, Brush brush, TextAlignment align = TextAlignment.Left, bool wrap = false, bool control = false)
     {
-        if (width <= 0) return; var f = new FormattedText(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, control ? ControlFont : Font, size, brush, VisualTreeHelper.GetDpi(this).PixelsPerDip) { MaxTextWidth = width, TextAlignment = align, Trimming = wrap ? TextTrimming.None : TextTrimming.CharacterEllipsis };
+        if (width <= 0) return; var f = new FormattedText(Localization.T(text).Normalize(System.Text.NormalizationForm.FormC), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, control ? ControlFont : InstrumentFont, size, brush, VisualTreeHelper.GetDpi(this).PixelsPerDip) { MaxTextWidth = width, TextAlignment = align, Trimming = wrap ? TextTrimming.None : TextTrimming.CharacterEllipsis };
         if (wrap)
         {
             f.MaxLineCount = 3;

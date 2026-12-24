@@ -15,50 +15,50 @@
     <Canvas>
         <Border Width="650" Height="279" BorderBrush="Gray" BorderThickness="1"/>
         <Border Canvas.Left="11" Canvas.Top="17" Width="629" Height="252" BorderBrush="Gray" BorderThickness="1" CornerRadius="3,3,3,3"/>
-        <TextBlock Canvas.Left="19" Canvas.Top="9" Width="95" Height="17" Background="#F0F0F0" Padding="3,0" Text="Sound system" HorizontalAlignment="Left" VerticalAlignment="Center"/>
-        <TextBlock x:Name="LabelDriverDevice" Canvas.Left="31" Canvas.Top="37" Width="160" Height="20" Text="Driver + device:" TextAlignment="Left"/>
-        <ComboBox x:Name="Combo4" Canvas.Left="41" Canvas.Top="59" Width="289" Height="24" Margin="0" MinWidth="0" MinHeight="0" Padding="3,0,1,0" HorizontalContentAlignment="Left" VerticalContentAlignment="Center"/>
-        <TextBlock x:Name="LabelBufferLength" Canvas.Left="31" Canvas.Top="89" Width="98" Height="20" Text="Buffer length:" TextAlignment="Left"/>
-        <TextBlock x:Name="Label6" Canvas.Left="221" Canvas.Top="89" Width="140" Height="20" Text="" TextAlignment="Left"/>
-        <Slider x:Name="Slide7" Canvas.Left="117" Canvas.Top="86" Width="98" Height="27" Margin="0" MinWidth="0" MinHeight="0" Orientation="Horizontal" TickPlacement="BottomRight"/>
-        <CheckBox x:Name="CheckMixSoundTo8Bit" Canvas.Left="31" Canvas.Top="129" Width="250" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
+        <TextBlock Canvas.Left="19" Canvas.Top="9" Height="17" Background="#F0F0F0" Padding="3,0" Text="Sound system" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+        <TextBlock x:Name="LabelDriverDevice" local:SettingsHelp.Topic="soundDevice" Canvas.Left="31" Canvas.Top="37" Width="160" Height="20" Text="Driver + device:" TextAlignment="Left"/>
+        <ComboBox x:Name="Combo4" local:SettingsHelp.Topic="soundDevice" Canvas.Left="31" Canvas.Top="59" Width="333" Height="24" Margin="0" MinWidth="0" MinHeight="0" Padding="3,0,1,0" HorizontalContentAlignment="Left" VerticalContentAlignment="Center"/>
+        <TextBlock x:Name="LabelBufferLength" local:SettingsHelp.Topic="bufferLength" Canvas.Left="24" Canvas.Top="89" Width="139" Height="20" Text="Buffer length:" TextAlignment="Left"/>
+        <TextBlock x:Name="Label6" local:SettingsHelp.Topic="bufferLength" Canvas.Left="265" Canvas.Top="89" Width="133" Height="20" Text="" TextAlignment="Left"/>
+        <Slider x:Name="Slide7" local:SettingsHelp.Topic="bufferLength" Canvas.Left="166" Canvas.Top="86" Width="95" Height="27" Margin="0" MinWidth="0" MinHeight="0" Orientation="Horizontal" TickPlacement="BottomRight"/>
+        <CheckBox x:Name="CheckMixSoundTo8Bit" local:SettingsHelp.Topic="chk8BitMix" Canvas.Left="31" Canvas.Top="129" Width="250" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
             <TextBlock Text="Mix sound to 8-bit" Width="231" Height="20" VerticalAlignment="Center"/>
         </CheckBox>
-        <CheckBox x:Name="CheckUseMultiOsc" Canvas.Left="31" Canvas.Top="149" Width="250" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
+        <CheckBox x:Name="CheckUseMultiOsc" local:SettingsHelp.Topic="chkUseMultiOsc" Canvas.Left="31" Canvas.Top="149" Width="250" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
             <TextBlock Text="Use multi-osc" Width="231" Height="20" VerticalAlignment="Center"/>
         </CheckBox>
-        <CheckBox x:Name="CheckUseFilters" Canvas.Left="31" Canvas.Top="169" Width="250" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
+        <CheckBox x:Name="CheckUseFilters" local:SettingsHelp.Topic="chkUseFilters" Canvas.Left="31" Canvas.Top="169" Width="250" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
             <TextBlock Text="Use filters" Width="231" Height="20" VerticalAlignment="Center"/>
         </CheckBox>
-        <CheckBox x:Name="CheckUseEffects" Canvas.Left="31" Canvas.Top="189" Width="250" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
+        <CheckBox x:Name="CheckUseEffects" local:SettingsHelp.Topic="chkUseEffects" Canvas.Left="31" Canvas.Top="189" Width="250" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
             <TextBlock Text="Use effects" Width="231" Height="20" VerticalAlignment="Center"/>
         </CheckBox>
-        <CheckBox x:Name="CheckUseRetroPercussion" Canvas.Left="31" Canvas.Top="209" Width="250" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
+        <CheckBox x:Name="CheckUseRetroPercussion" local:SettingsHelp.Topic="chkUseRetro" Canvas.Left="31" Canvas.Top="209" Width="250" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
             <TextBlock Text="Use retro percussion" Width="231" Height="20" VerticalAlignment="Center"/>
         </CheckBox>
-        <CheckBox x:Name="CheckUseGlitches" Canvas.Left="31" Canvas.Top="229" Width="250" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
+        <CheckBox x:Name="CheckUseGlitches" local:SettingsHelp.Topic="glitches" Canvas.Left="31" Canvas.Top="229" Width="250" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
             <TextBlock Text="Use glitches" Width="231" Height="20" VerticalAlignment="Center"/>
         </CheckBox>
-        <TextBlock x:Name="LabelMasterVolume" Canvas.Left="411" Canvas.Top="39" Width="116" Height="20" Text="Master volume:" TextAlignment="Left"/>
-        <Slider x:Name="Slide15" Canvas.Left="526" Canvas.Top="36" Width="99" Height="27" Margin="0" MinWidth="0" MinHeight="0" Orientation="Horizontal" TickPlacement="BottomRight"/>
-        <TextBlock x:Name="LabelStereoWidth" Canvas.Left="411" Canvas.Top="59" Width="116" Height="20" Text="Stereo width:" TextAlignment="Left"/>
-        <Slider x:Name="Slide17" Canvas.Left="526" Canvas.Top="56" Width="99" Height="27" Margin="0" MinWidth="0" MinHeight="0" Orientation="Horizontal" TickPlacement="BottomRight"/>
-        <TextBlock x:Name="LabelMaximumDetune" Canvas.Left="411" Canvas.Top="79" Width="116" Height="20" Text="Maximum detune:" TextAlignment="Left"/>
-        <Slider x:Name="Slide19" Canvas.Left="526" Canvas.Top="76" Width="99" Height="27" Margin="0" MinWidth="0" MinHeight="0" Orientation="Horizontal" TickPlacement="BottomRight"/>
-        <TextBlock x:Name="LabelMaximumPlayingSoundChannel" Canvas.Left="411" Canvas.Top="120" Width="112" Height="42" Text="Maximum playing&#10;sound channels:" TextAlignment="Left"/>
-        <RadioButton x:Name="Radio8" Canvas.Left="521" Canvas.Top="121" Width="75" Height="20" Margin="0" MinWidth="0" MinHeight="0" GroupName="voices" VerticalContentAlignment="Center">
+        <TextBlock x:Name="LabelMasterVolume" local:SettingsHelp.Topic="sldSoundVol" Canvas.Left="374" Canvas.Top="39" Width="149" Height="20" Text="Master volume:" TextAlignment="Left"/>
+        <Slider x:Name="Slide15" local:SettingsHelp.Topic="sldSoundVol" Canvas.Left="526" Canvas.Top="36" Width="99" Height="27" Margin="0" MinWidth="0" MinHeight="0" Orientation="Horizontal" TickPlacement="BottomRight"/>
+        <TextBlock x:Name="LabelStereoWidth" local:SettingsHelp.Topic="sldSoundStereoWidth" Canvas.Left="374" Canvas.Top="59" Width="149" Height="20" Text="Stereo width:" TextAlignment="Left"/>
+        <Slider x:Name="Slide17" local:SettingsHelp.Topic="sldSoundStereoWidth" Canvas.Left="526" Canvas.Top="56" Width="99" Height="27" Margin="0" MinWidth="0" MinHeight="0" Orientation="Horizontal" TickPlacement="BottomRight"/>
+        <TextBlock x:Name="LabelMaximumDetune" local:SettingsHelp.Topic="sldSoundDetune" Canvas.Left="374" Canvas.Top="79" Width="149" Height="20" Text="Maximum detune:" TextAlignment="Left"/>
+        <Slider x:Name="Slide19" local:SettingsHelp.Topic="sldSoundDetune" Canvas.Left="526" Canvas.Top="76" Width="99" Height="27" Margin="0" MinWidth="0" MinHeight="0" Orientation="Horizontal" TickPlacement="BottomRight"/>
+        <TextBlock x:Name="LabelMaximumPlayingSoundChannel" local:SettingsHelp.Topic="optMaxNumOscsCustom" Canvas.Left="374" Canvas.Top="120" Width="145" Height="42" Text="Maximum playing&#10;sound channels:" TextAlignment="Left"/>
+        <RadioButton x:Name="Radio8" local:SettingsHelp.Topic="optMaxNumOscs8" Canvas.Left="521" Canvas.Top="121" Width="75" Height="20" Margin="0" MinWidth="0" MinHeight="0" GroupName="voices" VerticalContentAlignment="Center">
             <TextBlock Text="8" Width="56" Height="20" VerticalAlignment="Center"/>
         </RadioButton>
-        <RadioButton x:Name="Radio16" Canvas.Left="521" Canvas.Top="141" Width="75" Height="20" Margin="0" MinWidth="0" MinHeight="0" GroupName="voices" VerticalContentAlignment="Center">
+        <RadioButton x:Name="Radio16" local:SettingsHelp.Topic="optMaxNumOscs16" Canvas.Left="521" Canvas.Top="141" Width="75" Height="20" Margin="0" MinWidth="0" MinHeight="0" GroupName="voices" VerticalContentAlignment="Center">
             <TextBlock Text="16" Width="56" Height="20" VerticalAlignment="Center"/>
         </RadioButton>
-        <RadioButton x:Name="Radio24" Canvas.Left="521" Canvas.Top="161" Width="75" Height="20" Margin="0" MinWidth="0" MinHeight="0" GroupName="voices" VerticalContentAlignment="Center">
+        <RadioButton x:Name="Radio24" local:SettingsHelp.Topic="optMaxNumOscs24" Canvas.Left="521" Canvas.Top="161" Width="75" Height="20" Margin="0" MinWidth="0" MinHeight="0" GroupName="voices" VerticalContentAlignment="Center">
             <TextBlock Text="24" Width="56" Height="20" VerticalAlignment="Center"/>
         </RadioButton>
-        <RadioButton x:Name="RadioCustom" Canvas.Left="521" Canvas.Top="181" Width="87" Height="20" Margin="0" MinWidth="0" MinHeight="0" GroupName="voices" VerticalContentAlignment="Center">
+        <RadioButton x:Name="RadioCustom" local:SettingsHelp.Topic="optMaxNumOscsCustom" Canvas.Left="521" Canvas.Top="181" Width="87" Height="20" Margin="0" MinWidth="0" MinHeight="0" GroupName="voices" VerticalContentAlignment="Center">
             <TextBlock Text="Custom:" Width="68" Height="20" VerticalAlignment="Center"/>
         </RadioButton>
-        <TextBox x:Name="Num25" Canvas.Left="600" Canvas.Top="179" Width="30" Height="23" Margin="0" MinWidth="0" MinHeight="0" Padding="1" VerticalContentAlignment="Center"/>
-        <Button x:Name="BtnApply" Canvas.Left="561" Canvas.Top="230" Width="70" Height="31" Margin="0" MinWidth="0" MinHeight="0" Content="Apply" Background="#F0F0F0" Padding="0"/>
+        <TextBox x:Name="Num25" local:SettingsHelp.Topic="optMaxNumOscsCustom" Canvas.Left="600" Canvas.Top="179" Width="30" Height="23" Margin="0" MinWidth="0" MinHeight="0" Padding="1" VerticalContentAlignment="Center"/>
+        <Button x:Name="BtnApply" local:SettingsHelp.Topic="cmdSoundApply" Canvas.Left="535" Canvas.Top="230" Width="96" Height="31" Margin="0" MinWidth="0" MinHeight="0" Content="Apply" Background="#F0F0F0" Padding="0"/>
     </Canvas>
 </UserControl>

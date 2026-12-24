@@ -8,7 +8,7 @@
         Title="Override Other Controls"
         WindowStartupLocation="CenterOwner"
         FontFamily="Microsoft Sans Serif"
-        FontSize="11"
+        FontSize="12"
         Background="Black"
         Foreground="White"
         ResizeMode="CanMinimize"
@@ -156,9 +156,9 @@
 
         <!-- Bottom information text -->
 
-        <TextBlock Canvas.Left="65"
+        <TextBlock Canvas.Left="5"
                    Canvas.Top="494"
-                   Width="204"
+                   Width="260" Height="18" FontSize="11" TextWrapping="Wrap" TextAlignment="Center"
                    Foreground="#909090"
                    Background="Transparent"
                    Text="(Alt-click to lock without changing.)"

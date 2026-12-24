@@ -10,6 +10,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="ConfigurationControls.xaml"/>
             </ResourceDictionary.MergedDictionaries>
+            <local:InstrumentNameConverter x:Key="TranslatedInstrumentName"/>
         </ResourceDictionary>
     </UserControl.Resources>
     <Border BorderBrush="Gray" BorderThickness="1" Padding="11,8">
@@ -21,14 +22,16 @@
                 <RowDefinition Height="39"/>
             </Grid.RowDefinitions>
             <DockPanel>
-                <TextBlock Text="Instrument" FontWeight="SemiBold" VerticalAlignment="Center" Width="94"/>
-                <Button x:Name="Library" DockPanel.Dock="Right" Content="Library…" Width="94" Margin="8,2,1,2"/>
-                <ComboBox x:Name="Instrument" MaxDropDownHeight="360" IsTextSearchEnabled="True"
-                          ToolTip="Select a MIDI program. Bank variants show MSB/LSB after the name."/>
+                <TextBlock local:SettingsHelp.Topic="instrumentSelect" Text="Instrument" FontWeight="SemiBold" VerticalAlignment="Center" Width="94"/>
+                <Button x:Name="Library" local:SettingsHelp.Topic="editorLibrary" DockPanel.Dock="Right" Content="Library…" Width="123" Margin="8,2,1,2"/>
+                <ComboBox x:Name="Instrument" local:SettingsHelp.Topic="instrumentSelect" MaxDropDownHeight="360" IsTextSearchEnabled="True"
+                         ><ComboBox.ItemTemplate><DataTemplate>
+            <TextBlock Text="{Binding Converter={StaticResource TranslatedInstrumentName}}"/>
+        </DataTemplate></ComboBox.ItemTemplate></ComboBox>
             </DockPanel>
             <DockPanel Grid.Row="1">
-                <TextBlock Text="Parameters" Width="94" VerticalAlignment="Center"/>
-                <ComboBox x:Name="Section" Width="214" Margin="2,4" SelectedIndex="0">
+                <TextBlock local:SettingsHelp.Topic="editorSection" Text="Parameters" Width="94" VerticalAlignment="Center"/>
+                <ComboBox x:Name="Section" local:SettingsHelp.Topic="editorSection" Width="224" Margin="2,4" SelectedIndex="0">
                     <ComboBoxItem Content="Oscillator and volume"/>
                     <ComboBoxItem Content="Volume envelope"/>
                     <ComboBoxItem Content="Low-pass filter"/>
@@ -36,7 +39,7 @@
                     <ComboBoxItem Content="Multi-oscillator"/>
                 </ComboBox>
                 <TextBlock VerticalAlignment="Center" HorizontalAlignment="Right" Margin="4,0"
-                           Foreground="#465668" Text="↶ restores the original value"/>
+                           TextWrapping="Wrap" FontSize="13" Foreground="#465668" local:SettingsHelp.Topic="editorResetOne" Text="↶ restores the original value"/>
             </DockPanel>
             <Border Grid.Row="2" CornerRadius="4" Background="#FAFBFD" BorderBrush="#BDC6CF" BorderThickness="1" Padding="5">
                 <ItemsControl x:Name="Parameters" VerticalAlignment="Top" d:ItemsSource="{d:SampleData ItemCount=8}">
@@ -45,33 +48,33 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Grid Height="35" Margin="5,0" ToolTip="{Binding Hint}">
+                            <Grid Height="35" Margin="5,0" Background="Transparent" ToolTip="{Binding Hint}" local:SettingsHelp.Description="{Binding Hint}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="135"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="32"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" Foreground="{Binding Ink}"/>
+                                <TextBlock Text="{Binding Label}" TextWrapping="Wrap" FontSize="13" VerticalAlignment="Center" Foreground="{Binding Ink}"/>
                                 <TextBox Grid.Column="1" Margin="2,5" VerticalContentAlignment="Center"
                                          Visibility="{Binding NumericVisibility}" Background="{Binding Fill}"
                                          Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                 <ComboBox Grid.Column="1" Margin="2,5" Visibility="{Binding ChoiceVisibility}"
                                           ItemsSource="{Binding Options}" SelectedIndex="{Binding Index, Mode=TwoWay}"/>
                                 <Button Grid.Column="2" Margin="2,5" Padding="0" Content="↶" FontFamily="Segoe UI Symbol"
-                                        ToolTip="{Binding ResetHint}" IsEnabled="{Binding Modified}" Click="ResetOne"/>
+                                        ToolTipService.ShowOnDisabled="True" ToolTip="{Binding ResetHint}" local:SettingsHelp.Description="{Binding ResetHint}" IsEnabled="{Binding Modified}" Click="ResetOne"/>
                             </Grid>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </Border>
             <DockPanel Grid.Row="3" Margin="0,6,0,0">
-                <Button x:Name="Save" DockPanel.Dock="Right" Content="Save &amp; apply" Width="112"
-                        Background="#C7F1D2" Click="SaveClicked" ToolTip="Save this instrument for your Windows account and use it for new notes."/>
-                <Button x:Name="Revert" DockPanel.Dock="Right" Content="Revert" Width="75" Click="RevertClicked"
-                        ToolTip="Discard unsaved changes to this instrument."/>
-                <Button x:Name="Restore" DockPanel.Dock="Right" Content="Restore original" Width="125" Click="RestoreClicked"
-                        ToolTip="Reset every section of this instrument. Save to keep the reset."/>
-                <TextBlock x:Name="Status" Text="Select a preset to edit." VerticalAlignment="Center" TextWrapping="Wrap" FontSize="12.5"/>
+                <Button x:Name="Save" local:SettingsHelp.Topic="editorSave" DockPanel.Dock="Right" Content="Save &amp; apply" Width="146"
+                        Background="#C7F1D2" Click="SaveClicked"/>
+                <Button x:Name="Revert" local:SettingsHelp.Topic="editorRevert" DockPanel.Dock="Right" Content="Revert" Width="103" Click="RevertClicked"
+                       />
+                <Button x:Name="Restore" local:SettingsHelp.Topic="editorRestore" DockPanel.Dock="Right" Content="Restore original" Width="158" Click="RestoreClicked"
+                       />
+                <TextBlock x:Name="Status" local:Localization.ManagedText="True" local:SettingsHelp.Topic="editorStatus" Text="Select a preset to edit." VerticalAlignment="Center" TextWrapping="Wrap" FontSize="12.5"/>
             </DockPanel>
         </Grid>
     </Border>

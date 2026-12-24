@@ -46,25 +46,25 @@
             <local:ArduinoSettings/>
         </ContentControl>
         <Canvas x:Name="PrimaryTabs" Canvas.Top="26" Width="650" Height="24">
-            <Button x:Name="SoundTab" Canvas.Left="2" Width="176" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
+            <Button x:Name="SoundTab" local:SettingsHelp.Topic="soundTab" Canvas.Left="2" Width="176" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Image Source="{local:SkinImage Path=icon/config/cwsound.bmp}" Width="17" Height="17" Margin="0,0,4,0"/>
                     <TextBlock Text="Sound system" VerticalAlignment="Center"/>
                 </StackPanel>
             </Button>
-            <Button x:Name="InterfaceTab" Canvas.Left="178" Width="146" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
+            <Button x:Name="InterfaceTab" local:SettingsHelp.Topic="interfaceTab" Canvas.Left="178" Width="146" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Image Source="{local:SkinImage Path=icon/config/cwgui.bmp}" Width="17" Height="17" Margin="0,0,4,0"/>
                     <TextBlock Text="Interface" VerticalAlignment="Center"/>
                 </StackPanel>
             </Button>
-            <Button x:Name="ParamsTab" Canvas.Left="324" Width="167" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
+            <Button x:Name="ParamsTab" local:SettingsHelp.Topic="frmMIDICC" Canvas.Left="324" Width="167" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Image Source="{local:SkinImage Path=icon/config/cwmidicc.bmp}" Width="17" Height="17" Margin="0,0,4,0"/>
                     <TextBlock Text="MIDI params" VerticalAlignment="Center"/>
                 </StackPanel>
             </Button>
-            <Button x:Name="ModTab" Canvas.Left="491" Width="159" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
+            <Button x:Name="ModTab" local:SettingsHelp.Topic="picMWS" Canvas.Left="491" Width="159" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Image Source="{local:SkinImage Path=icon/config/cwmodsha.bmp}" Width="17" Height="17" Margin="0,0,4,0"/>
                     <TextBlock Text="Mod shape" VerticalAlignment="Center"/>
@@ -72,50 +72,50 @@
             </Button>
         </Canvas>
         <Canvas x:Name="SecondaryTabs" Canvas.Top="2" Width="650" Height="24">
-            <Button x:Name="InputTab" Canvas.Left="2" Width="99" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
+            <Button x:Name="InputTab" local:SettingsHelp.Topic="chkMIDIIn" Canvas.Left="2" Width="99" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Image Source="{local:SkinImage Path=icon/config/cwmidiin.bmp}" Width="17" Height="17" Margin="0,0,4,0"/>
                     <TextBlock Text="MIDI in" VerticalAlignment="Center"/>
                 </StackPanel>
             </Button>
-            <Button x:Name="OutputTab" Canvas.Left="101" Width="105" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
+            <Button x:Name="OutputTab" local:SettingsHelp.Topic="midiOut" Canvas.Left="101" Width="105" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Image Source="{local:SkinImage Path=icon/config/cwmidiou.bmp}" Width="17" Height="17" Margin="0,0,4,0"/>
                     <TextBlock Text="MIDI out" VerticalAlignment="Center"/>
                 </StackPanel>
             </Button>
-            <Button x:Name="InstrumentsTab" Canvas.Left="206" Width="125" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
+            <Button x:Name="InstrumentsTab" local:SettingsHelp.Topic="editorTab" Canvas.Left="206" Width="125" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Image Source="{local:SkinImage Path=icon/config/cwinst.bmp}" Width="17" Height="17" Margin="0,0,4,0"/>
                     <TextBlock Text="Instruments" VerticalAlignment="Center"/>
                 </StackPanel>
             </Button>
-            <Button x:Name="SpeakerTab" Canvas.Left="331" Width="128" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
+            <Button x:Name="SpeakerTab" local:SettingsHelp.Topic="chkPCSpkUse" Canvas.Left="331" Width="128" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Image Source="{local:SkinImage Path=icon/config/cwpcspk.bmp}" Width="17" Height="17" Margin="0,0,4,0"/>
                     <TextBlock Text="PC speaker" VerticalAlignment="Center"/>
                 </StackPanel>
             </Button>
-            <Button x:Name="ArduinoTab" Canvas.Left="459" Width="106" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
+            <Button x:Name="ArduinoTab" local:SettingsHelp.Topic="arduinoTab" Canvas.Left="459" Width="106" Height="24" Background="#F0F0F0" Padding="1" Margin="0" MinHeight="0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Image Source="{local:SkinImage Path=icon/config/cward.bmp}" Width="17" Height="17" Margin="0,0,4,0"/>
                     <TextBlock Text="Arduino" VerticalAlignment="Center"/>
                 </StackPanel>
             </Button>
-            <Button x:Name="SafetyTab" Canvas.Left="565" Width="85" Height="24" Padding="1" Margin="0" MinHeight="0" Background="#F0F0F0">
+            <Button x:Name="SafetyTab" local:SettingsHelp.Topic="safetyTab" Canvas.Left="565" Width="85" Height="24" Padding="1" Margin="0" MinHeight="0" Background="#F0F0F0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Image Source="{local:SkinImage Path=icon/config/cwsafety.bmp}" Width="17" Height="17" Margin="0,0,4,0"/>
                     <TextBlock Text="Safety" VerticalAlignment="Center"/>
                 </StackPanel>
             </Button>
         </Canvas>
-        <Button x:Name="ReloadButton" Canvas.Left="12" Canvas.Top="341" Width="130" Height="39" Background="Lime" Content="Reload instruments" Padding="0" Margin="0"/>
-        <Button x:Name="ResetButton" Canvas.Left="502" Canvas.Top="341" Width="139" Height="39" Background="Red" Content="Reset MIDI System" Padding="0" Margin="0"/>
-        <Button x:Name="arduinoWarning" Canvas.Left="170" Canvas.Top="339" Width="302" Height="42" Background="Red" Foreground="Yellow" FontWeight="Bold" IsHitTestVisible="False" Visibility="Collapsed" Content="These controls are incomplete/buggy! Use&#10;at your own risk." Padding="0" Margin="0"/>
+        <Button x:Name="ReloadButton" local:SettingsHelp.Topic="cmdReloadInsts" Canvas.Left="12" Canvas.Top="341" Width="130" Height="39" Background="Lime" Padding="0" Margin="0"><TextBlock Text="Reload instruments" TextWrapping="Wrap" TextAlignment="Center"/></Button>
+        <Button x:Name="ResetButton" local:SettingsHelp.Topic="cmdMIDIInResetMIDISystem" Canvas.Left="502" Canvas.Top="341" Width="139" Height="39" Background="Red" Padding="0" Margin="0"><TextBlock Text="Reset MIDI System" TextWrapping="Wrap" TextAlignment="Center"/></Button>
+        <Button x:Name="arduinoWarning" Canvas.Left="170" Canvas.Top="339" Width="302" Height="42" Background="Red" Foreground="Yellow" FontWeight="Bold" IsHitTestVisible="False" Visibility="Collapsed" Padding="0" Margin="0"><TextBlock Text="These controls are incomplete/buggy! Use&#10;at your own risk." TextWrapping="Wrap" TextAlignment="Center"/></Button>
         <Border Canvas.Left="241" Canvas.Top="390" Width="400" Height="101" BorderBrush="Gray" BorderThickness="1">
             <ScrollViewer x:Name="helpScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False">
                 <Grid MinHeight="99">
-                    <TextBlock x:Name="help" Text="(Move mouse over any item for more information.)" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" Margin="3,2"/>
+                    <TextBlock x:Name="help" local:Localization.ManagedText="True" Text="(Move mouse over any item for more information.)" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" Margin="3,2"/>
                 </Grid>
             </ScrollViewer>
         </Border>

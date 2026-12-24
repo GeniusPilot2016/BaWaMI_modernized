@@ -25,7 +25,7 @@ public sealed partial class MessagesWindow:Window
           try{file?.Dispose();}catch(System.IO.IOException ex){MessageBox.Show(this,ex.Message);}
       }
       log.Checked+=(_,_)=>{
-          var dialog=new Microsoft.Win32.SaveFileDialog{FileName="debuglog.txt",Filter="Text files|*.txt"};
+          var dialog=new Microsoft.Win32.SaveFileDialog{FileName="debuglog.txt",Filter=Localization.T("Text files")+"|*.txt"};
           if(dialog.ShowDialog(this)!=true){log.IsChecked=false;return;}
           try{
               writer=new System.IO.StreamWriter(dialog.FileName);
@@ -77,11 +77,11 @@ public sealed class MessageBoard:FrameworkElement
      if((m.Status&240) is 128 or 144){
          string volume=m.Type=="Note on"?$"  @ vol {m.B*100/127}%":"";
          string route=m.Slot>=0?$" -> SC {m.Slot:000}":"";
-         return $"{m.Type,-8} {Note(m.A),3}{volume,-13}{route}";
+         return $"{Localization.T(m.Type),-8} {Note(m.A),3}{volume,-13}{route}";
      }
      return (m.Status&240) switch{
-         176=>$"Control change {m.A} = {m.B}",192=>$"Program change {m.A}",
-         224=>$"Pitch bend {m.A+128*m.B-8192}",_=>m.Type};
+         176=>$"{Localization.T(m.Type)} {m.A} = {m.B}",192=>$"{Localization.T(m.Type)} {m.A}",
+         224=>$"{Localization.T(m.Type)} {m.A+128*m.B-8192}",_=>Localization.T(m.Type)};
  }
  protected override void OnRender(DrawingContext d){
      d.DrawRectangle(Brushes.Black,null,new Rect(RenderSize));
@@ -103,5 +103,5 @@ public sealed class MessageBoard:FrameworkElement
      }
  }
  static string Note(int n){string[] a={"C","C#","D","D#","E","F","F#","G","G#","A","A#","B"};return a[n%12]+(n/12-1);}
- static void T(DrawingContext d,double x,double y,string s,double size,Brush b,bool bold=false){if(s.Length==0)return;var f=new FormattedText(s,CultureInfo.InvariantCulture,FlowDirection.LeftToRight,new Typeface(new FontFamily("Consolas"),FontStyles.Normal,bold?FontWeights.Bold:FontWeights.Normal,FontStretches.Normal),size*.78,b,1);d.DrawText(f,new Point(x,y));}static void L(DrawingContext d,double x1,double y1,double x2,double y2){d.DrawLine(new Pen(Brushes.White,1),new Point(x1,y1),new Point(x2,y2));}
+ static void T(DrawingContext d,double x,double y,string s,double size,Brush b,bool bold=false){if(s.Length==0)return;var f=new FormattedText(s=="Live" ? Localization.T(s) : s,CultureInfo.InvariantCulture,FlowDirection.LeftToRight,new Typeface(new FontFamily("Consolas"),FontStyles.Normal,bold?FontWeights.Bold:FontWeights.Normal,FontStretches.Normal),size*.92,b,1);d.DrawText(f,new Point(x,y));}static void L(DrawingContext d,double x1,double y1,double x2,double y2){d.DrawLine(new Pen(Brushes.White,1),new Point(x1,y1),new Point(x2,y2));}
 }

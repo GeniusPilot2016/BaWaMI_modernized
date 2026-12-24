@@ -14,6 +14,6 @@ public partial class AboutWindow : Window
         var assembly = typeof(AboutWindow).Assembly;
         var stage = assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
             .FirstOrDefault(a => a.Key == "ReleaseStage")?.Value;
-        VersionLabel.Text = "Version: " + ReleaseVersion.Format(assembly.GetName().Version!, stage);
+        VersionLabel.Text = Localization.T("Version") + ": " + ReleaseVersion.Format(assembly.GetName().Version!, stage);
     }
 }

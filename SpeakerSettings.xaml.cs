@@ -25,7 +25,6 @@ public partial class SpeakerSettings : UserControl
         active = isActive;
         change = apply;
         CheckUsePCSpeaker.IsChecked = selected;
-        CheckUsePCSpeaker.ToolTip = "Use the physical speaker via the signed PawnIO PcSpeaker module.";
         CheckUsePCSpeaker.Click += ToggleOutput;
         IsVisibleChanged += (_, _) => { if (IsVisible) _ = RefreshAsync(); };
         if (IsVisible) _ = RefreshAsync();
@@ -33,12 +32,20 @@ public partial class SpeakerSettings : UserControl
 
     internal void StopChecks() => lifetime.Cancel();
 
+    string displayText = "Checking PC speaker support…";
+    bool displayWarning;
+    string? displayDetail;
+
+    internal void RefreshLanguage() => Display(displayText, displayWarning, displayDetail);
+
     void Display(string text, bool warning, string? detail = null)
     {
+        displayText = text; displayWarning = warning; displayDetail = detail;
         DetectionPanel.Background = warning ? Brushes.LemonChiffon : Brushes.AliceBlue;
         DetectionText.Foreground = warning ? Brushes.DarkRed : Brushes.DarkSlateGray;
-        DetectionText.Text = (warning ? "Warning: " : "") + text;
-        DetectionText.ToolTip = detail ?? DetectionText.Text;
+        DetectionText.Text = (warning ? Localization.T("Warning:") + " " : "") + Localization.T(text);
+        SettingsHelp.SetDetail(DetectionText, detail);
+        SettingsHelp.UpdateToolTip(DetectionText);
         Recheck.IsEnabled = !busy;
         Install.Visibility = result.CanInstall ? Visibility.Visible : Visibility.Collapsed;
         Install.IsEnabled = !busy;
@@ -108,8 +115,8 @@ public partial class SpeakerSettings : UserControl
         if (enabled && result.State == SpeakerState.NotDetected)
         {
             var answer = MessageBox.Show(Window.GetWindow(this),
-                "No PC speaker output detected. You may hear no sound.\n\nEnable “Use PC speaker” anyway?",
-                "PC speaker output", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
+                Localization.T("No PC speaker output detected. You may hear no sound.\n\nEnable “Use PC speaker” anyway?"),
+                Localization.T("PC speaker output"), MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
             if (answer != MessageBoxResult.Yes)
             {
                 CheckUsePCSpeaker.IsChecked = false;

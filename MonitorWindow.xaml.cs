@@ -73,8 +73,8 @@ public sealed class MonitorBoard:FrameworkElement
         L(dc,0,39,410,39,White); L(dc,560,39,1260,39,White);
         void Cell(double x,double y,string value,Brush? ink=null,bool right=false)
         {
-            var text=new FormattedText(value,CultureInfo.CurrentCulture,FlowDirection.LeftToRight,
-                FontFace,11.8,ink??White,VisualTreeHelper.GetDpi(this).PixelsPerDip);
+            var text=new FormattedText(value is "Off" or "On" ? Localization.T(value) : value,CultureInfo.CurrentCulture,FlowDirection.LeftToRight,
+                FontFace,12.5,ink??White,VisualTreeHelper.GetDpi(this).PixelsPerDip);
             dc.DrawText(text,new Point(x-(right?text.Width:text.Width/2),y));
         }
         for(int group=0;group<6;group++){
@@ -119,7 +119,7 @@ public sealed class MonitorBoard:FrameworkElement
         
     }
     static string Note(int n){string[] names={"C","C#","D","D#","E","F","F#","G","G#","A","A#","B"};return names[Math.Clamp(n,0,127)%12]+(n/12-1);}
-    static void T(DrawingContext d,double x,double y,string s,double size,Brush b,bool bold=false){var ft=new FormattedText(s,CultureInfo.InvariantCulture,FlowDirection.LeftToRight,new Typeface(new FontFamily("Consolas"),FontStyles.Normal,bold?FontWeights.Bold:FontWeights.Normal,FontStretches.Normal),size*.78,b,1.0);d.DrawText(ft,new Point(x,y));}
+    static void T(DrawingContext d,double x,double y,string s,double size,Brush b,bool bold=false){var ft=new FormattedText(Localization.T(s),CultureInfo.InvariantCulture,FlowDirection.LeftToRight,new Typeface(new FontFamily("Consolas"),FontStyles.Normal,bold?FontWeights.Bold:FontWeights.Normal,FontStretches.Normal),size*.78,b,1.0);d.DrawText(ft,new Point(x,y));}
     static void L(DrawingContext d,double x1,double y1,double x2,double y2,Brush b){d.DrawLine(new Pen(b,1),new Point(x1,y1),new Point(x2,y2));}
 }
 public record MessageRow(double Time,string Source,int Channel,int Status,int A,int B,byte[]? Data=null,long Sequence=0,int Index=-1,int Slot=-1)

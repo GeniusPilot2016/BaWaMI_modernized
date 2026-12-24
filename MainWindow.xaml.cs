@@ -67,7 +67,7 @@ public partial class MainWindow : Window
             try
             {
                 ApplySettings(settings with { Backend = 0 });
-                Show("PC speaker unavailable. Using sound card. " + ex.Message);
+                Show(Localization.T("PC speaker unavailable. Using sound card. ").TrimEnd()+" " + ex.Message);
             }
             catch (Exception audioError) { Show(audioError.Message); }
         }
@@ -92,21 +92,39 @@ public partial class MainWindow : Window
 
     private void ApplyNativeWindowColors()
     {
-        var handle = new WindowInteropHelper(this).Handle;
-        // COLORREF is 0x00BBGGRR. Keep the navy chrome but make its title
-        // readable. On older Windows the unsupported color attributes are
-        // ignored and the OS draws its normal native caption.
-        int navy = 0x00550000;
-        int white = 0x00FFFFFF;
-        DwmSetWindowAttribute(handle, DwmwaBorderColor, ref navy, sizeof(int));
-        DwmSetWindowAttribute(handle, DwmwaCaptionColor, ref navy, sizeof(int));
-        DwmSetWindowAttribute(handle, DwmwaTextColor, ref white, sizeof(int));
+        ApplyNativeWindowColors(settings.Skin == "Waveforms");
     }
-    void Show(string msg){Player.Status=msg;statusUntil=DateTime.UtcNow.AddSeconds(6);UpdatePlayer();}
+
+    void ApplyNativeWindowColors(bool waveforms)
+    {
+        var handle = new WindowInteropHelper(this).Handle;
+        int caption = waveforms ? 0x002F2A2B : 0x00550000; // COLORREF is 0x00BBGGRR.
+        int text = 0x00FFFFFF;
+        DwmSetWindowAttribute(handle, DwmwaBorderColor, ref caption, sizeof(int));
+        DwmSetWindowAttribute(handle, DwmwaCaptionColor, ref caption, sizeof(int));
+        DwmSetWindowAttribute(handle, DwmwaTextColor, ref text, sizeof(int));
+    }
+    void ApplyThemeColors(bool waveforms)
+    {
+        var bg = (System.Windows.Media.SolidColorBrush)FindResource("WaveBase");
+        var gold = (System.Windows.Media.SolidColorBrush)FindResource("WaveText");
+        var button = (System.Windows.Media.SolidColorBrush)FindResource("WavePlayerButtonFace");
+        Background = waveforms ? bg : new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0,0,85));
+        TransportBar.Background = waveforms ? bg : System.Windows.Media.Brushes.Transparent;
+        System.Windows.Documents.TextElement.SetForeground(TransportBar, waveforms ? gold : System.Windows.Media.Brushes.Cyan);
+        foreach (var control in TransportBar.Children.OfType<Button>())
+            control.Background = control.Tag?.ToString() == "config"
+                ? (waveforms ? button : System.Windows.Media.Brushes.LimeGreen)
+                : (waveforms ? button : (System.Windows.Media.Brush)FindResource("PlayerButtonFace"));
+        LoopBox.Foreground = waveforms ? gold : System.Windows.Media.Brushes.Cyan;
+        ApplyNativeWindowColors(waveforms);
+    }
+
+    void Show(string msg){Player.Status=Localization.T(msg);statusUntil=DateTime.UtcNow.AddSeconds(6);UpdatePlayer();}
     internal void ShowStartupStatus(string message)
     {
         if (closed || exporting != null) return;
-        if (temporarySoundCard && outputReady) Show("Using sound card. " + message);
+        if (temporarySoundCard && outputReady) Show(Localization.T("Using sound card. ").TrimEnd()+" " + Localization.T(message));
         else if (message != "PawnIO installed." || statusUntil < DateTime.UtcNow) Show(message);
     }
     public bool HardwareActive=>hardware;
@@ -126,7 +144,7 @@ public partial class MainWindow : Window
         Synth.Options=s.Engine;Synth.Gain=s.Gain;
         if(previous.OutputDevice!=s.OutputDevice||midiOut==null&&s.OutputDevice!="Disabled"){
             CloseMidiOut();try{for(int i=0;i<MidiOut.NumberOfDevices;i++)if(MidiOut.DeviceInfo(i).ProductName==s.OutputDevice){lock(midiLock)midiOut=new MidiOut(i);break;}}
-            catch(Exception ex){Show("MIDI output error: "+ex.Message);}
+            catch(Exception ex){Show(Localization.T("MIDI output error: ").TrimEnd()+" "+ex.Message);}
         }
         if(previous.InputDevice!=s.InputDevice||midiIn==null&&s.InputDevice!="Disabled"){
             CloseInput();try{
@@ -141,10 +159,15 @@ public partial class MainWindow : Window
                         var bytes=a.SysexBytes;Synth.LiveSystem(bytes);var msg=new Engine.MidiMessage(Synth.Position,0xf0,0,0,bytes);Log(msg,"Live");if(settings.EchoInput)SendMidi(msg);
                     };midiIn.CreateSysexBuffers(4,4096);midiIn.Start();break;
                 }
-            }catch(Exception ex){CloseInput();Show("MIDI input error: "+ex.Message);}
+            }catch(Exception ex){CloseInput();Show(Localization.T("MIDI input error: ").TrimEnd()+" "+ex.Message);}
         }
         if (s.Backend == 1 && hardware) temporarySoundCard = false;
         s.Loop=Synth.Loop;settings=s;Motors.Config=s.Motors;
+        ClassicSurface.SelectSkin(s.Skin);
+        ApplyThemeColors(s.Skin == "Waveforms");
+        SeekBackground.Source=ClassicSurface.Asset("posback.bmp", true);
+        SeekForeground.Source=ClassicSurface.Asset("posfront.bmp", true);
+        Player.InvalidateVisual();
         if(previous.Engine.Safety.Workplace!=s.Engine.Safety.Workplace||
            previous.Engine.Safety.FilterText!=s.Engine.Safety.FilterText||
            previous.Engine.Safety.HideLyrics!=s.Engine.Safety.HideLyrics||
@@ -168,7 +191,7 @@ public partial class MainWindow : Window
             output.Silent(Synth);
         }else{
             int device=-1;for(int i=0;i<WaveOut.DeviceCount;i++)if(WaveOut.GetCapabilities(i).ProductName==s.SoundDevice){device=i;break;}
-            output.SoundCard(Synth,device,s.Latency,s.Buffers,e=>Dispatcher.BeginInvoke(new Action(()=>{if(closed)return;outputReady=false;EmergencyStop();Show("Audio output: "+e.Message);})));
+            output.SoundCard(Synth,device,s.Latency,s.Buffers,e=>Dispatcher.BeginInvoke(new Action(()=>{if(closed)return;outputReady=false;EmergencyStop();Show(Localization.T("Audio output: ").TrimEnd()+" "+e.Message);})));
         }
         outputReady=true;
     }
@@ -201,7 +224,7 @@ public partial class MainWindow : Window
         }
     }
     void Open_Click(object s,RoutedEventArgs e)=>OpenFile();
-    void OpenFile(){var d=new OpenFileDialog{Filter="MIDI files (*.mid;*.midi)|*.mid;*.midi|All files|*.*"};if(d.ShowDialog()==true)Load(d.FileName);}
+    void OpenFile(){var d=new OpenFileDialog{Filter=Localization.T("MIDI files")+" (*.mid;*.midi)|*.mid;*.midi|"+Localization.T("All files")+"|*.*"};if(d.ShowDialog()==true)Load(d.FileName);}
     void OnDrop(object s,DragEventArgs e){if(e.Data.GetData(DataFormats.FileDrop) is string[] paths&&paths.Length>0)Load(paths[0]);}
     CancellationTokenSource? loading;
     // One command for stopping playback, pending work and the other connected outputs.
@@ -210,7 +233,7 @@ public partial class MainWindow : Window
         exporting?.Cancel();
         Motors.Disconnect();
         ResetMidi();
-        try{CloseInput();}catch(Exception error){Show("MIDI input: "+error.Message);return;}
+        try{CloseInput();}catch(Exception error){Show(Localization.T("MIDI input: ").TrimEnd()+" "+error.Message);return;}
         Show("Emergency stop. Live input and motor output disconnected.");
     }
 
@@ -283,7 +306,7 @@ public partial class MainWindow : Window
         PercentText.Text=$"{Player.Progress*100:F2}%".Replace('.',',');
         LoopBox.IsChecked=Player.Loop;
         double fraction=Player.Duration>0 ? Math.Clamp(Player.Position/Player.Duration,0,1) : 1;
-        FillClip.Rect=new Rect(0,0,(SeekBar.ActualWidth > 0 ? SeekBar.ActualWidth : 372)*fraction,SeekBar.ActualHeight > 0 ? SeekBar.ActualHeight : 27);
+        FillClip.Rect=new Rect(0,0,(SeekBar.ActualWidth > 0 ? SeekBar.ActualWidth : 354)*fraction,SeekBar.ActualHeight > 0 ? SeekBar.ActualHeight : 27);
         RewindIcon.IsEnabled = Player.Duration>0;
         PlayIcon.IsEnabled = Player.Duration>0&&!Player.Playing;
         StopIcon.IsEnabled = Player.Playing;
@@ -328,9 +351,9 @@ public partial class MainWindow : Window
         }
     }
     static MenuItem Menu(string label,Action action,bool? check=null){
-        var item=new MenuItem{Header=label};if(check.HasValue){item.IsCheckable=true;item.IsChecked=check.Value;}item.Click+=(_,_)=>action();return item;
+        var item=new MenuItem{Header=Localization.T(label)};if(check.HasValue){item.IsCheckable=true;item.IsChecked=check.Value;}item.Click+=(_,_)=>action();return item;
     }
-    void OpenMenu(ContextMenu menu){ControlTheme.StyleMenu(menu);menu.PlacementTarget=Player;menu.Placement=System.Windows.Controls.Primitives.PlacementMode.MousePoint;menu.IsOpen=true;}
+    void OpenMenu(ContextMenu menu){Localization.Apply(menu);ControlTheme.StyleMenu(menu);menu.PlacementTarget=Player;menu.Placement=System.Windows.Controls.Primitives.PlacementMode.MousePoint;menu.IsOpen=true;}
     void SetInstrument(int ch,InstrumentChoice choice){ApplyChannels(ch,i=>{var old=Synth.Overrides()[i];Synth.SetOverride(i,old with{Program=choice.Program,Msb=choice.Msb,Lsb=choice.Lsb,Drum=false});});}
     void InstrumentMenu(int ch)
     {
@@ -343,10 +366,10 @@ public partial class MainWindow : Window
         var groups=new[]{"Piano","Chromatic Percussion","Organ","Guitar","Bass","Strings","Ensemble","Brass","Reed","Pipe","Synth Lead","Synth Pad","Synth Effects","Ethnic","Percussive","Sound Effects"};
         var choices=Synth.Instruments();
         for(int g=0;g<16;g++){
-            var group=new MenuItem{Header=$"{g*8,3}  →  {g*8+7,3}       {groups[g]}"};
+            var group=new MenuItem{Header=$"{g*8,3}  →  {g*8+7,3}       {Localization.T(groups[g])}"};
             foreach(var c in choices.Where(v=>v.Program/8==g&&v.Msb==0&&v.Lsb==0)){
-                var item=Menu($"[{c.Program:D3}]  {c.Name}",()=>SetInstrument(ch,c));var variants=choices.Where(v=>v.Program==c.Program&&(v.Msb!=0||v.Lsb!=0)).ToArray();
-                if(variants.Length>0){item.Items.Add(Menu("Default",()=>SetInstrument(ch,c)));foreach(var variation in variants)item.Items.Add(Menu($"[H{variation.Msb:D3}.L{variation.Lsb:D3}] {variation.Name}",()=>SetInstrument(ch,variation)));}
+                var item=Menu($"[{c.Program:D3}]  {Localization.T(c.Name)}",()=>SetInstrument(ch,c));var variants=choices.Where(v=>v.Program==c.Program&&(v.Msb!=0||v.Lsb!=0)).ToArray();
+                if(variants.Length>0){item.Items.Add(Menu("Default",()=>SetInstrument(ch,c)));foreach(var variation in variants)item.Items.Add(Menu($"[H{variation.Msb:D3}.L{variation.Lsb:D3}] {Localization.T(variation.Name)}",()=>SetInstrument(ch,variation)));}
                 group.Items.Add(item);
             }
             menu.Items.Add(group);
@@ -376,8 +399,8 @@ public partial class MainWindow : Window
         }else for(int i=0;i<4;i++){
             int id=i;
             bool selected=cfg.Route(id)==channel+1;
-            string type=id<2?"DC":"stepper";
-            menu.Items.Add(Menu($"Play this MIDI channel on {type} motor #{id%2}",
+            string type=Localization.T(id<2?"DC motor":"stepper motor");
+            menu.Items.Add(Menu($"{Localization.T("Play this MIDI channel on")} {type} #{id%2}",
                 ()=>Save(Motors.Config.Assign(id,selected?0:channel+1)),selected));
         }
         return menu;
@@ -425,7 +448,7 @@ public partial class MainWindow : Window
         rendered=0;
         Player.Playing=true;
         Player.Duration=song.Duration;
-        Player.Status=ogg?"Creating OGG file...":"Creating WAV file...";
+        Player.Status=Localization.T(ogg?"Creating OGG file...":"Creating WAV file...");
         var report=new Progress<double>(value=>{
             if(exporting==cts)rendered=value/100;
         });
@@ -501,6 +524,7 @@ public partial class MainWindow : Window
     }
     public MessageRow[] ReadLog(){lock(logLock)return log.ToArray();}
     public void ClearLog(){lock(logLock)log.Clear();}
+    internal void InvalidateLocalizedDisplay(){ Player.InvalidateVisual(); }
     void OpenConfig(){if(config!=null){config.Activate();return;}config=new ConfigWindow(this,settings);config.Closed+=(_,_)=>config=null;config.Show();}
     internal int InternalView=>messages!=null?2:monitor!=null?1:0;
     internal void SelectInternalView(int index){
