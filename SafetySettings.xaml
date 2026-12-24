@@ -23,23 +23,23 @@
                 BorderBrush="Gray" BorderThickness="1" CornerRadius="3,3,3,3"/>
         <TextBlock Canvas.Left="19" Canvas.Top="8" Background="#F0F0F0"
                    Padding="3,0" Text="Playback and files"/>
-        <CheckBox x:Name="LimitPeaks" Canvas.Left="23" Canvas.Top="31"
+        <CheckBox x:Name="LimitPeaks" local:SettingsHelp.Topic="limitPeaks" Canvas.Left="23" Canvas.Top="31"
                   Width="284" Height="23" Margin="0" VerticalContentAlignment="Center">
             <TextBlock Text="Limit peaks to −1 dBFS" VerticalAlignment="Center"/>
         </CheckBox>
-        <CheckBox x:Name="BlockDc" Canvas.Left="23" Canvas.Top="56"
+        <CheckBox x:Name="BlockDc" local:SettingsHelp.Topic="blockDc" Canvas.Left="23" Canvas.Top="56"
                   Width="284" Height="23" Margin="0" VerticalContentAlignment="Center">
             <TextBlock Text="Remove DC offset" VerticalAlignment="Center"/>
         </CheckBox>
-        <CheckBox x:Name="SmoothAttack" Canvas.Left="23" Canvas.Top="81"
+        <CheckBox x:Name="SmoothAttack" local:SettingsHelp.Topic="smoothAttack" Canvas.Left="23" Canvas.Top="81"
                   Width="284" Height="23" Margin="0" VerticalContentAlignment="Center">
             <TextBlock Text="Soften note starts" VerticalAlignment="Center"/>
         </CheckBox>
-        <CheckBox x:Name="AdaptiveDisplay" Canvas.Left="23" Canvas.Top="106"
+        <CheckBox x:Name="AdaptiveDisplay" local:SettingsHelp.Topic="adaptiveDisplay" Canvas.Left="23" Canvas.Top="106"
                   Width="284" Height="23" Margin="0" VerticalContentAlignment="Center">
             <TextBlock Text="Reduce display load when busy" VerticalAlignment="Center"/>
         </CheckBox>
-        <CheckBox x:Name="StrictMidi" Canvas.Left="23" Canvas.Top="131"
+        <CheckBox x:Name="StrictMidi" local:SettingsHelp.Topic="strictMidi" Canvas.Left="23" Canvas.Top="131"
                   Width="284" Height="23" Margin="0" VerticalContentAlignment="Center">
             <TextBlock Text="Use stricter MIDI file limits" VerticalAlignment="Center"/>
         </CheckBox>
@@ -48,19 +48,19 @@
                 BorderBrush="Gray" BorderThickness="1" CornerRadius="3,3,3,3"/>
         <TextBlock Canvas.Left="339" Canvas.Top="8" Background="#F0F0F0"
                    Padding="3,0" Text="Display and message log"/>
-        <CheckBox x:Name="Workplace" Canvas.Left="343" Canvas.Top="31"
+        <CheckBox x:Name="Workplace" local:SettingsHelp.Topic="workplace" Canvas.Left="343" Canvas.Top="31"
                   Width="284" Height="23" Margin="0" VerticalContentAlignment="Center">
             <TextBlock Text="Workplace mode" VerticalAlignment="Center"/>
         </CheckBox>
-        <CheckBox x:Name="FilterText" Canvas.Left="343" Canvas.Top="56"
+        <CheckBox x:Name="FilterText" local:SettingsHelp.Topic="filterText" Canvas.Left="343" Canvas.Top="56"
                   Width="284" Height="23" Margin="0" VerticalContentAlignment="Center">
             <TextBlock Text="Mask common English profanity" VerticalAlignment="Center"/>
         </CheckBox>
-        <CheckBox x:Name="HideGraphics" Canvas.Left="343" Canvas.Top="81"
+        <CheckBox x:Name="HideGraphics" local:SettingsHelp.Topic="hideGraphics" Canvas.Left="343" Canvas.Top="81"
                   Width="284" Height="23" Margin="0" VerticalContentAlignment="Center">
             <TextBlock Text="Hide SysEx graphics" VerticalAlignment="Center"/>
         </CheckBox>
-        <CheckBox x:Name="HideLyrics" Canvas.Left="343" Canvas.Top="106"
+        <CheckBox x:Name="HideLyrics" local:SettingsHelp.Topic="hideLyrics" Canvas.Left="343" Canvas.Top="106"
                   Width="284" Height="23" Margin="0" VerticalContentAlignment="Center">
             <TextBlock Text="Hide lyrics in MIDI messages" VerticalAlignment="Center"/>
         </CheckBox>

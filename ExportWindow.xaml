@@ -5,7 +5,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d"
         Title="Convert MIDI to WAV" WindowStartupLocation="CenterOwner"
-        FontFamily="Tahoma" FontSize="11" UseLayoutRounding="True" Background="#F0F0F0" Width="600" Height="380" MinWidth="530" MinHeight="340">
+        FontFamily="Tahoma" FontSize="12" UseLayoutRounding="True" Background="#F0F0F0" Width="600" Height="380" MinWidth="530" MinHeight="340">
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -13,6 +13,7 @@
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Window.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
     <StackPanel Margin="16">
         <TextBlock x:Name="SongTitle" d:Text="Demo.mid" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="4,0,4,8"/>
         <DockPanel>
@@ -44,4 +45,5 @@
             <Button x:Name="cancel" Content="Close" Background="Red"/>
         </StackPanel>
     </StackPanel>
+    </ScrollViewer>
 </Window>

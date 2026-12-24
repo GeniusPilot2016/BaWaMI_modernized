@@ -15,24 +15,24 @@
     <Canvas>
         <Border Width="650" Height="279" BorderBrush="Gray" BorderThickness="1"/>
         <Border Canvas.Left="11" Canvas.Top="17" Width="629" Height="222" BorderBrush="Gray" BorderThickness="1" CornerRadius="3,3,3,3"/>
-        <CheckBox x:Name="CheckEnableMIDIOutput" Canvas.Left="21" Canvas.Top="9" Width="240" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
-            <TextBlock Text="Enable MIDI output" Width="120" Height="20" VerticalAlignment="Center" Background="#FFF0F0F0"/>
+        <CheckBox x:Name="CheckEnableMIDIOutput" local:SettingsHelp.Topic="midiOut" Canvas.Left="21" Canvas.Top="9" Width="240" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
+            <TextBlock Text="Enable MIDI output" Height="20" VerticalAlignment="Center" Background="#FFF0F0F0"/>
         </CheckBox>
-        <TextBlock x:Name="LabelMIDIOutputDeviceToUse" Canvas.Left="31" Canvas.Top="38" Width="240" Height="20" Text="MIDI output device to use:" TextAlignment="Left"/>
-        <ComboBox x:Name="Combo4" Canvas.Left="41" Canvas.Top="59" Width="229" Height="24" Margin="0" MinWidth="0" MinHeight="0" Padding="3,0,1,0" HorizontalContentAlignment="Left" VerticalContentAlignment="Center"/>
-        <Button x:Name="BtnRefresh" Canvas.Left="272" Canvas.Top="59" Width="80" Height="26" Margin="0" MinWidth="0" MinHeight="0" Content="&lt; Refresh" Background="#F0F0F0" Padding="0"/>
-        <CheckBox x:Name="CheckSendFilePlayback" Canvas.Left="31" Canvas.Top="107" Width="245" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
+        <TextBlock x:Name="LabelMIDIOutputDeviceToUse" local:SettingsHelp.Topic="outputDevice" Canvas.Left="31" Canvas.Top="38" Width="350" Height="20" Text="MIDI output device to use:" TextAlignment="Left"/>
+        <ComboBox x:Name="Combo4" local:SettingsHelp.Topic="outputDevice" Canvas.Left="41" Canvas.Top="59" Width="270" Height="24" Margin="0" MinWidth="0" MinHeight="0" Padding="3,0,1,0" HorizontalContentAlignment="Left" VerticalContentAlignment="Center"/>
+        <Button x:Name="BtnRefresh" local:SettingsHelp.Topic="refreshOutput" Canvas.Left="315" Canvas.Top="59" Width="102" Height="26" Margin="0" MinWidth="0" MinHeight="0" Content="&lt; Refresh" Background="#F0F0F0" Padding="0"/>
+        <CheckBox x:Name="CheckSendFilePlayback" local:SettingsHelp.Topic="chkMIDIOutSendFile" Canvas.Left="31" Canvas.Top="107" Width="245" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
             <TextBlock Text="Send file playback" Width="226" Height="20" VerticalAlignment="Center"/>
         </CheckBox>
-        <CheckBox x:Name="CheckEchoLiveMIDIInput" Canvas.Left="31" Canvas.Top="127" Width="245" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
+        <CheckBox x:Name="CheckEchoLiveMIDIInput" local:SettingsHelp.Topic="chkMIDIOutSendEcho" Canvas.Left="31" Canvas.Top="127" Width="245" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
             <TextBlock Text="Echo live MIDI input" Width="226" Height="20" VerticalAlignment="Center"/>
         </CheckBox>
-        <CheckBox x:Name="CheckSendSysExMessages" Canvas.Left="31" Canvas.Top="147" Width="245" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
+        <CheckBox x:Name="CheckSendSysExMessages" local:SettingsHelp.Topic="chkMIDIOutSendSysEx" Canvas.Left="31" Canvas.Top="147" Width="245" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
             <TextBlock Text="Send SysEx messages" Width="226" Height="20" VerticalAlignment="Center"/>
         </CheckBox>
-        <CheckBox x:Name="CheckSendResetAtStartOfPlayback" Canvas.Left="31" Canvas.Top="167" Width="235" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
-            <TextBlock Text="Send &quot;Reset&quot; at start of playback:" Width="216" Height="20" VerticalAlignment="Center"/>
+        <CheckBox x:Name="CheckSendResetAtStartOfPlayback" local:SettingsHelp.Topic="cbMIDIOutResetTrans" Canvas.Left="31" Canvas.Top="167" Width="353" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
+            <TextBlock Text="Send &quot;Reset&quot; at start of playback:" Width="334" Height="20" VerticalAlignment="Center"/>
         </CheckBox>
-        <ComboBox x:Name="Combo10" Canvas.Left="261" Canvas.Top="166" Width="99" Height="24" Margin="0" MinWidth="0" MinHeight="0" Padding="3,0,1,0" HorizontalContentAlignment="Left" VerticalContentAlignment="Center"/>
+        <ComboBox x:Name="Combo10" local:SettingsHelp.Topic="cbMIDIOutResetTrans" Canvas.Left="388" Canvas.Top="166" Width="176" Height="24" Margin="0" MinWidth="0" MinHeight="0" Padding="3,0,1,0" HorizontalContentAlignment="Left" VerticalContentAlignment="Center"/>
     </Canvas>
 </UserControl>

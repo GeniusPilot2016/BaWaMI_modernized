@@ -28,6 +28,11 @@ public partial class App : Application
         ShutdownMode=ShutdownMode.OnExplicitShutdown;
         try{
             var settings=AppSettings.Load();
+            Localization.SetLanguage(settings.Language);
+            EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent,
+                new RoutedEventHandler((sender, ev) => { if (ReferenceEquals(sender, ev.OriginalSource)) Localization.Apply((Window)sender); }));
+            EventManager.RegisterClassHandler(typeof(System.Windows.Controls.ContextMenu), System.Windows.Controls.ContextMenu.OpenedEvent,
+                new RoutedEventHandler((sender, _) => Localization.Apply((System.Windows.Controls.ContextMenu)sender)));
             var args=Rev134Arguments.Parse(e.Args,settings);
             if(args.Destination!=null){
                 var song=MidiSong.Load(args.FileName!,settings.Engine.Safety.StrictMidi,lifetime.Token);

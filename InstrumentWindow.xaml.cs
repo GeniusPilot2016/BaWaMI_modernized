@@ -35,16 +35,25 @@ public sealed partial class InstrumentWindow:Window
         if(picker){Title="Choose MIDI instrument";choiceButton.Content="Select";}
         ControlTheme.Fluent(list);ControlTheme.Fluent(detail);
         list.ItemsSource=items;
-        void Filter(){var t=search.Text.Trim();list.ItemsSource=items.Where(x=>x.ToString().Contains(t,StringComparison.OrdinalIgnoreCase)).ToArray();}
+        void Filter(){var t=search.Text.Trim();list.ItemsSource=items.Where(x=>(x.ToString().Contains(t,StringComparison.OrdinalIgnoreCase)||Localization.T(x.Name).Contains(t,StringComparison.OrdinalIgnoreCase))).ToArray();}
         void Select(){if(!picker){Close();return;}if(list.SelectedItem is InstrumentChoice item){Selected=item;DialogResult=true;}}
+        RefreshLanguage = () => {
+            var selected = list.SelectedItem;
+            Filter();
+            if (selected != null && list.Items.Contains(selected)) list.SelectedItem = selected;
+        };
         search.TextChanged+=(_,_)=>Filter();
         void RefreshDetails() => detail.ItemsSource = list.SelectedItem is InstrumentChoice item
-            ? synth.InstrumentValues(item).OrderBy(x=>x.Key).ToArray() : null;
+            ? synth.InstrumentValues(item).OrderBy(x => x.Key)
+                .Select(x => new { Key = Localization.T(InstrumentsSettings.ParameterName(x.Key)), x.Value })
+                .ToArray() : null;
         list.SelectionChanged+=(_,_)=>RefreshDetails();
         Activated+=(_,_)=>RefreshDetails();
         list.MouseDoubleClick+=(_,_)=>{if(picker)Select();};
         choiceButton.Click+=(_,_)=>Select();reload.Click+=(_,_)=>{synth.ReloadPresets();items=synth.Instruments();Filter();};list.SelectedIndex=0;
     }
+
+    internal Action RefreshLanguage { get; } = () => { };
 
     private const int DwmwaBorderColor = 34;
     private const int DwmwaCaptionColor = 35;

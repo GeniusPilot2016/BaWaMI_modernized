@@ -15,30 +15,30 @@
     <Canvas>
         <Border Width="650" Height="279" BorderBrush="Gray" BorderThickness="1"/>
         <Border Canvas.Left="11" Canvas.Top="17" Width="629" Height="202" BorderBrush="Gray" BorderThickness="1" CornerRadius="3,3,3,3"/>
-        <TextBlock Canvas.Left="19" Canvas.Top="9" Width="134" Height="17" Background="#F0F0F0" Padding="3,0" Text="Arduino - DC motors" HorizontalAlignment="Left" VerticalAlignment="Center"/>
-        <TextBlock x:Name="Label" Canvas.Left="126" Canvas.Top="38" Width="30" Height="23" Text="#" TextAlignment="Left"/>
-        <TextBlock x:Name="LabelSpeed" Canvas.Left="180" Canvas.Top="38" Width="150" Height="22" Text="Speed:" TextAlignment="Left"/>
-        <Slider x:Name="Slide5" Canvas.Left="181" Canvas.Top="59" Width="444" Height="27" Margin="0" MinWidth="0" MinHeight="0" Orientation="Horizontal" TickPlacement="BottomRight"/>
-        <Button x:Name="BtnCalibrate" Canvas.Left="31" Canvas.Top="59" Width="81" Height="25" Margin="0" MinWidth="0" MinHeight="0" Content="Calibrate" Background="#F0F0F0" Padding="0"/>
-        <ComboBox x:Name="Combo7" Canvas.Left="121" Canvas.Top="59" Width="46" Height="24" Margin="0" MinWidth="0" MinHeight="0" Padding="3,0,1,0" HorizontalContentAlignment="Left" VerticalContentAlignment="Center"/>
-        <TextBlock x:Name="LabelLowerSyncPoint" Canvas.Left="141" Canvas.Top="105" Width="164" Height="24" Text="Lower sync point" TextAlignment="Center"/>
-        <TextBlock x:Name="LabelCurrentCalculated" Canvas.Left="304" Canvas.Top="105" Width="150" Height="24" Text="Current (calculated)" TextAlignment="Center"/>
-        <TextBlock x:Name="LabelUpperSyncPoint" Canvas.Left="494" Canvas.Top="105" Width="144" Height="24" Text="Upper sync point" TextAlignment="Center"/>
-        <TextBlock x:Name="LabelMotorSpeed" Canvas.Left="39" Canvas.Top="136" Width="94" Height="24" Text="Motor speed:" TextAlignment="Left"/>
-        <TextBlock x:Name="LabelFrequencyHz" Canvas.Left="25" Canvas.Top="176" Width="105" Height="24" Text="Frequency (Hz):" TextAlignment="Left"/>
-        <TextBox x:Name="Num13" Canvas.Left="141" Canvas.Top="138" Width="36" Height="23" Margin="0" MinWidth="0" MinHeight="0" Padding="1" VerticalContentAlignment="Center"/>
-        <TextBox x:Name="Num14" Canvas.Left="501" Canvas.Top="138" Width="36" Height="23" Margin="0" MinWidth="0" MinHeight="0" Padding="1" VerticalContentAlignment="Center"/>
-        <TextBox x:Name="Num15" Canvas.Left="351" Canvas.Top="138" Width="49" Height="23" Margin="0" MinWidth="0" MinHeight="0" Padding="1" VerticalContentAlignment="Center"/>
-        <TextBox x:Name="Num16" Canvas.Left="351" Canvas.Top="178" Width="56" Height="23" Margin="0" MinWidth="0" MinHeight="0" Padding="1" VerticalContentAlignment="Center"/>
-        <TextBox x:Name="Num17" Canvas.Left="141" Canvas.Top="178" Width="52" Height="23" Margin="0" MinWidth="0" MinHeight="0" Padding="1" VerticalContentAlignment="Center"/>
-        <TextBox x:Name="Num18" Canvas.Left="501" Canvas.Top="178" Width="52" Height="23" Margin="0" MinWidth="0" MinHeight="0" Padding="1" VerticalContentAlignment="Center"/>
-        <Button x:Name="BtnSet" Canvas.Left="181" Canvas.Top="138" Width="60" Height="23" Margin="0" MinWidth="0" MinHeight="0" Content="&lt; Set ^" Background="#F0F0F0" Padding="0"/>
-        <Button x:Name="BtnSet20" Canvas.Left="541" Canvas.Top="138" Width="60" Height="23" Margin="0" MinWidth="0" MinHeight="0" Content="&lt; Set ^" Background="#F0F0F0" Padding="0"/>
-        <TextBlock x:Name="LabelPort" Canvas.Left="24" Canvas.Top="232" Width="48" Height="21" Text="Port:" TextAlignment="Left"/>
-        <ComboBox x:Name="Combo22" Canvas.Left="72" Canvas.Top="228" Width="95" Height="24" Margin="0" MinWidth="0" MinHeight="0" Padding="3,0,1,0" HorizontalContentAlignment="Left" VerticalContentAlignment="Center"/>
-        <Button x:Name="BtnRefresh" Canvas.Left="173" Canvas.Top="228" Width="66" Height="24" Margin="0" MinWidth="0" MinHeight="0" Content="Refresh" Background="#F0F0F0" Padding="0"/>
-        <Button x:Name="BtnConnect" Canvas.Left="245" Canvas.Top="228" Width="91" Height="24" Margin="0" MinWidth="0" MinHeight="0" Content="Connect" Background="#F0F0F0" Padding="0"/>
-        <TextBlock x:Name="Label25" Canvas.Left="345" Canvas.Top="229" Width="286" Height="42" Text="" TextAlignment="Left"/>
+        <TextBlock Canvas.Left="19" Canvas.Top="9" Height="17" Background="#F0F0F0" Padding="3,0" Text="Arduino - DC motors" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+        <TextBlock x:Name="Label" local:SettingsHelp.Topic="motorSelect" Canvas.Left="126" Canvas.Top="38" Width="30" Height="23" Text="#" TextAlignment="Left"/>
+        <TextBlock x:Name="LabelSpeed" local:SettingsHelp.Topic="motorSpeed" Canvas.Left="180" Canvas.Top="38" Width="150" Height="22" Text="Speed:" TextAlignment="Left"/>
+        <Slider x:Name="Slide5" local:SettingsHelp.Topic="motorSpeed" Canvas.Left="181" Canvas.Top="59" Width="444" Height="27" Margin="0" MinWidth="0" MinHeight="0" Orientation="Horizontal" TickPlacement="BottomRight"/>
+        <Button x:Name="BtnCalibrate" local:SettingsHelp.Topic="motorCalibrate" Canvas.Left="19" Canvas.Top="59" Width="100" Height="25" Margin="0" MinWidth="0" MinHeight="0" Content="Calibrate" Background="#F0F0F0" Padding="0"/>
+        <ComboBox x:Name="Combo7" local:SettingsHelp.Topic="motorSelect" Canvas.Left="121" Canvas.Top="59" Width="46" Height="24" Margin="0" MinWidth="0" MinHeight="0" Padding="3,0,1,0" HorizontalContentAlignment="Left" VerticalContentAlignment="Center"/>
+        <TextBlock x:Name="LabelLowerSyncPoint" local:SettingsHelp.Topic="motorLow" Canvas.Left="141" Canvas.Top="105" Width="164" Height="24" Text="Lower sync point" TextAlignment="Center"/>
+        <TextBlock x:Name="LabelCurrentCalculated" local:SettingsHelp.Topic="motorCurrent" Canvas.Left="304" Canvas.Top="105" Width="150" Height="24" Text="Current (calculated)" TextAlignment="Center"/>
+        <TextBlock x:Name="LabelUpperSyncPoint" local:SettingsHelp.Topic="motorHigh" Canvas.Left="462" Canvas.Top="105" Width="170" Height="24" Text="Upper sync point" TextAlignment="Center"/>
+        <TextBlock x:Name="LabelMotorSpeed" local:SettingsHelp.Topic="motorSpeed" Canvas.Left="22" Canvas.Top="136" Width="108" Height="24" Text="Motor speed:" TextAlignment="Left"/>
+        <TextBlock x:Name="LabelFrequencyHz" local:SettingsHelp.Topic="motorCurrent" Canvas.Left="25" Canvas.Top="176" Width="105" Height="24" Text="Frequency (Hz):" TextAlignment="Left"/>
+        <TextBox x:Name="Num13" local:SettingsHelp.Topic="motorLow" Canvas.Left="141" Canvas.Top="138" Width="36" Height="23" Margin="0" MinWidth="0" MinHeight="0" Padding="1" VerticalContentAlignment="Center"/>
+        <TextBox x:Name="Num14" local:SettingsHelp.Topic="motorHigh" Canvas.Left="501" Canvas.Top="138" Width="36" Height="23" Margin="0" MinWidth="0" MinHeight="0" Padding="1" VerticalContentAlignment="Center"/>
+        <TextBox x:Name="Num15" local:SettingsHelp.Topic="motorCurrent" Canvas.Left="351" Canvas.Top="138" Width="49" Height="23" Margin="0" MinWidth="0" MinHeight="0" Padding="1" VerticalContentAlignment="Center"/>
+        <TextBox x:Name="Num16" local:SettingsHelp.Topic="motorCurrent" Canvas.Left="351" Canvas.Top="178" Width="56" Height="23" Margin="0" MinWidth="0" MinHeight="0" Padding="1" VerticalContentAlignment="Center"/>
+        <TextBox x:Name="Num17" local:SettingsHelp.Topic="motorLow" Canvas.Left="141" Canvas.Top="178" Width="52" Height="23" Margin="0" MinWidth="0" MinHeight="0" Padding="1" VerticalContentAlignment="Center"/>
+        <TextBox x:Name="Num18" local:SettingsHelp.Topic="motorHigh" Canvas.Left="501" Canvas.Top="178" Width="52" Height="23" Margin="0" MinWidth="0" MinHeight="0" Padding="1" VerticalContentAlignment="Center"/>
+        <Button x:Name="BtnSet" local:SettingsHelp.Topic="motorLow" Canvas.Left="181" Canvas.Top="138" Width="83" Height="23" Margin="0" MinWidth="0" MinHeight="0" Content="&lt; Set ^" Background="#F0F0F0" Padding="0"/>
+        <Button x:Name="BtnSet20" local:SettingsHelp.Topic="motorHigh" Canvas.Left="541" Canvas.Top="138" Width="83" Height="23" Margin="0" MinWidth="0" MinHeight="0" Content="&lt; Set ^" Background="#F0F0F0" Padding="0"/>
+        <TextBlock x:Name="LabelPort" local:SettingsHelp.Topic="motorPort" Canvas.Left="24" Canvas.Top="232" Width="48" Height="21" Text="Port:" TextAlignment="Left"/>
+        <ComboBox x:Name="Combo22" local:SettingsHelp.Topic="motorPort" Canvas.Left="72" Canvas.Top="228" Width="88" Height="24" Margin="0" MinWidth="0" MinHeight="0" Padding="3,0,1,0" HorizontalContentAlignment="Left" VerticalContentAlignment="Center"/>
+        <Button x:Name="BtnRefresh" local:SettingsHelp.Topic="motorRefresh" Canvas.Left="165" Canvas.Top="228" Width="88" Height="24" Margin="0" MinWidth="0" MinHeight="0" Content="Refresh" Background="#F0F0F0" Padding="0"/>
+        <Button x:Name="BtnConnect" local:SettingsHelp.Topic="motorConnect" Canvas.Left="258" Canvas.Top="228" Width="106" Height="24" Margin="0" MinWidth="0" MinHeight="0" Content="Connect" Background="#F0F0F0" Padding="0"/>
+        <TextBlock x:Name="Label25" local:Localization.ManagedText="True" local:SettingsHelp.Topic="motorStatus" Canvas.Left="368" Canvas.Top="229" Width="263" Height="42" Text="" TextAlignment="Left"/>
         <Border Background="Black" Canvas.Left="22" Canvas.Top="129" Width="610" Height="1"/>
         <Border Background="Black" Canvas.Left="22" Canvas.Top="169" Width="610" Height="1"/>
         <Border Background="Black" Canvas.Left="131" Canvas.Top="129" Width="1" Height="80"/>

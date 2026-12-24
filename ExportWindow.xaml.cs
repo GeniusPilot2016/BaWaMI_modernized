@@ -46,16 +46,16 @@ public sealed partial class ExportWindow:Window
     // The export can take a while; keep the window responsive and let the user cancel it.
     async Task Run()
     {
-        string path;try{path=Path.GetFullPath(destination.Text);}catch(Exception e){info.Text=e.Message;return;}
-        if(File.Exists(path)&&MessageBox.Show(this,"Replace the existing WAV file?","WAV export",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
+        string path;try{path=Path.GetFullPath(destination.Text);}catch(Exception e){info.Text=Localization.T(e.Message);return;}
+        if(File.Exists(path)&&MessageBox.Show(this,Localization.T("Replace the existing WAV file?"),Localization.T("WAV export"),MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
         var outChannels=channels.SelectedIndex==0?2:1;bool floating=depth.SelectedIndex==1;
         var useLocks=overrides.IsChecked==true;var useMute=mutes.IsChecked==true;var speed=tempo.IsChecked==true?source.Speed:1.0;double tail=release.Value;
-        var cts=new CancellationTokenSource();cancellation=cts;start.IsEnabled=false;cancel.Content="Cancel";progress.Value=0;
+        var cts=new CancellationTokenSource();cancellation=cts;start.IsEnabled=false;cancel.Content=Localization.T("Cancel");progress.Value=0;
         try{
-            var report=new Progress<double>(p=>{progress.Value=p;info.Text=$"Rendering… {p:F1}%";});
+            var report=new Progress<double>(p=>{progress.Value=p;info.Text=$"{Localization.T("Rendering…")} {p:F1}%";});
             await AudioExport.Render(song,source,path,null,report,cts.Token,outChannels,floating,useLocks,useMute,speed,tail);
-            progress.Value=100;info.Text="WAV exported: "+path;
-        }catch(OperationCanceledException){info.Text="Export cancelled. Destination left unchanged.";}catch(Exception e){info.Text=e.Message;}
-        finally{cancellation=null;cts.Dispose();start.IsEnabled=true;cancel.Content="Close";}
+            progress.Value=100;info.Text=Localization.T("WAV exported: ").TrimEnd()+" "+path;
+        }catch(OperationCanceledException){info.Text=Localization.T("Export cancelled. Destination left unchanged.");}catch(Exception e){info.Text=Localization.T(e.Message);}
+        finally{cancellation=null;cts.Dispose();start.IsEnabled=true;cancel.Content=Localization.T("Close");}
     }
 }

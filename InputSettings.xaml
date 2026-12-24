@@ -15,21 +15,21 @@
     <Canvas>
         <Border Width="650" Height="279" BorderBrush="Gray" BorderThickness="1"/>
         <Border Canvas.Left="11" Canvas.Top="17" Width="629" Height="252" BorderBrush="Gray" BorderThickness="1" CornerRadius="3,3,3,3"/>
-        <CheckBox x:Name="CheckEnableLiveMIDIInput" Canvas.Left="21" Canvas.Top="9" Width="245" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
-            <TextBlock Text="Enable live MIDI input" Width="137" Height="20" VerticalAlignment="Center" Background="#FFF0F0F0"/>
+        <CheckBox x:Name="CheckEnableLiveMIDIInput" local:SettingsHelp.Topic="chkMIDIIn" Canvas.Left="21" Canvas.Top="9" Width="245" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
+            <TextBlock Text="Enable live MIDI input" Height="20" VerticalAlignment="Center" Background="#FFF0F0F0"/>
         </CheckBox>
-        <TextBlock x:Name="LabelMIDIInputDeviceToUse" Canvas.Left="31" Canvas.Top="38" Width="245" Height="20" Text="MIDI input device to use:" TextAlignment="Left"/>
-        <ComboBox x:Name="Combo4" Canvas.Left="41" Canvas.Top="59" Width="229" Height="24" Margin="0" MinWidth="0" MinHeight="0" Padding="3,0,1,0" HorizontalContentAlignment="Left" VerticalContentAlignment="Center"/>
-        <Button x:Name="BtnRefresh" Canvas.Left="272" Canvas.Top="59" Width="80" Height="26" Margin="0" MinWidth="0" MinHeight="0" Content="&lt; Refresh" Background="#F0F0F0" Padding="0"/>
-        <CheckBox x:Name="CheckUseCustomNoteVelocityCurve" Canvas.Left="31" Canvas.Top="118" Width="300" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
+        <TextBlock x:Name="LabelMIDIInputDeviceToUse" local:SettingsHelp.Topic="inputDevice" Canvas.Left="31" Canvas.Top="38" Width="334" Height="20" Text="MIDI input device to use:" TextAlignment="Left"/>
+        <ComboBox x:Name="Combo4" local:SettingsHelp.Topic="inputDevice" Canvas.Left="41" Canvas.Top="59" Width="257" Height="24" Margin="0" MinWidth="0" MinHeight="0" Padding="3,0,1,0" HorizontalContentAlignment="Left" VerticalContentAlignment="Center"/>
+        <Button x:Name="BtnRefresh" local:SettingsHelp.Topic="refreshInput" Canvas.Left="302" Canvas.Top="59" Width="102" Height="26" Margin="0" MinWidth="0" MinHeight="0" Content="&lt; Refresh" Background="#F0F0F0" Padding="0"/>
+        <CheckBox x:Name="CheckUseCustomNoteVelocityCurve" local:SettingsHelp.Topic="velocity" Canvas.Left="31" Canvas.Top="118" Width="300" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
             <TextBlock Text="Use custom note velocity curve:" Width="281" Height="20" VerticalAlignment="Center"/>
         </CheckBox>
-        <Slider x:Name="Slide7" Canvas.Left="165" Canvas.Top="140" Width="25" Height="108" Margin="0" MinWidth="0" MinHeight="0" Orientation="Vertical" TickPlacement="BottomRight"/>
-        <TextBlock x:Name="LabelLouder" Canvas.Left="73" Canvas.Top="248" Width="90" Height="20" Text="(Louder)" TextAlignment="Center"/>
-        <CheckBox x:Name="CheckUseCustomMIDIChannelMap" Canvas.Left="421" Canvas.Top="38" Width="218" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
-            <TextBlock Text="Use custom MIDI channel map:" Width="199" Height="20" VerticalAlignment="Center"/>
+        <Slider x:Name="Slide7" local:SettingsHelp.Topic="sldMIDIInVelCurve" Canvas.Left="165" Canvas.Top="140" Width="25" Height="108" Margin="0" MinWidth="0" MinHeight="0" Orientation="Vertical" TickPlacement="BottomRight"/>
+        <TextBlock x:Name="LabelLouder" local:SettingsHelp.Topic="picMIDIInVelCurve" Canvas.Left="33" Canvas.Top="248" Width="126" Height="20" Text="(Louder)" TextAlignment="Center"/>
+        <CheckBox x:Name="CheckUseCustomMIDIChannelMap" local:SettingsHelp.Topic="chkMIDIInMap" Canvas.Left="366" Canvas.Top="38" Width="272" Height="20" Margin="0" MinWidth="0" MinHeight="0" VerticalContentAlignment="Center">
+            <TextBlock Text="Use custom MIDI channel map:" Width="253" Height="20" VerticalAlignment="Center"/>
         </CheckBox>
-        <local:ScopePlot x:Name="VelocityPlot" Classic="True" Canvas.Left="52" Canvas.Top="140" Width="108" Height="108"/>
-        <local:ChannelMap x:Name="MapHost" Artwork="/BaWaMI;component/Data/image/chanmapbevel.bmp" RenderOptions.BitmapScalingMode="NearestNeighbor" Canvas.Left="442" Canvas.Top="60" Width="189" Height="189"/>
+        <local:ScopePlot x:Name="VelocityPlot" local:SettingsHelp.Topic="picMIDIInVelCurve" Classic="True" Canvas.Left="52" Canvas.Top="140" Width="108" Height="108"/>
+        <local:ChannelMap x:Name="MapHost" local:SettingsHelp.Topic="chkMIDIInMap" Artwork="/BaWaMI;component/Data/image/chanmapbevel.bmp" RenderOptions.BitmapScalingMode="NearestNeighbor" Canvas.Left="442" Canvas.Top="60" Width="189" Height="189"/>
     </Canvas>
 </UserControl>

@@ -5,12 +5,13 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d"
         Title="Instrument library" WindowStartupLocation="CenterOwner"
-        FontFamily="Tahoma" FontSize="11" UseLayoutRounding="True" Background="#D4D0C8" Width="740" Height="570" MinWidth="540" MinHeight="350">
+        FontFamily="Tahoma" FontSize="12" UseLayoutRounding="True" Background="#D4D0C8" Width="740" Height="570" MinWidth="540" MinHeight="350">
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="ConfigurationControls.xaml"/>
             </ResourceDictionary.MergedDictionaries>
+            <local:InstrumentNameConverter x:Key="TranslatedInstrumentName"/>
         </ResourceDictionary>
     </Window.Resources>
     <DockPanel Margin="12">
@@ -24,7 +25,11 @@
         </StackPanel>
         <Grid>
             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-            <ListBox x:Name="list" Margin="0,0,7,0"/>
+            <ListBox x:Name="list" Margin="0,0,7,0">
+                <ListBox.ItemTemplate><DataTemplate>
+                    <TextBlock Text="{Binding Converter={StaticResource TranslatedInstrumentName}}"/>
+                </DataTemplate></ListBox.ItemTemplate>
+            </ListBox>
             <DataGrid x:Name="detail" Grid.Column="1" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Parameter" Binding="{Binding Key}" Width="Auto"/>

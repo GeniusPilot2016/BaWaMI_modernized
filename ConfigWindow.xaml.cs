@@ -41,9 +41,50 @@ public sealed partial class ConfigWindow : Window
     readonly DispatcherTimer previewTimer = new() { Interval = TimeSpan.FromMilliseconds(60) };
     ScopePlot? modPreview; CheckBox? animate;
     Button? apply;
-    int current; bool building = true, dirty; double phase;
+    int current; bool building = true, dirty, updatingLanguage; double phase;
     // Preview only the XAML when no runtime services are supplied.
-    public ConfigWindow() => InitializeComponent();
+    public ConfigWindow()
+    {
+        InitializeComponent();
+        SizeTabs();
+    }
+
+    // Reserve room for each translated title and distribute the remaining space.
+    void SizeTabs()
+    {
+        foreach (var strip in new[] { PrimaryTabs, SecondaryTabs })
+        {
+            var buttons = strip.Children.OfType<Button>().ToArray();
+            foreach (var button in buttons)
+            {
+                button.Width = double.NaN;
+                if (button.Content is StackPanel panel && panel.Children.OfType<TextBlock>().FirstOrDefault() is TextBlock caption)
+                    caption.MaxWidth = double.PositiveInfinity;
+                button.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            }
+            // Keep the original strip width. Extra space is shared equally;
+            // if a wider system font is in use, distribute it proportionally.
+            double available = strip.Width - 2;
+            double desired = buttons.Sum(b => b.DesiredSize.Width);
+            double extra = Math.Max(0, (available - desired) / buttons.Length);
+            double left = 2;
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                var button = buttons[i];
+                Canvas.SetLeft(button, left);
+                button.Width = i == buttons.Length - 1 ? strip.Width - left :
+                    Math.Floor(desired <= available ? button.DesiredSize.Width + extra :
+                        button.DesiredSize.Width * available / desired);
+                if (button.Content is StackPanel panel &&
+                    panel.Children.OfType<TextBlock>().FirstOrDefault() is TextBlock caption)
+                {
+                    caption.MaxWidth = Math.Max(1, button.Width - 26);
+                    caption.TextTrimming = TextTrimming.CharacterEllipsis;
+                }
+                left += button.Width;
+            }
+        }
+    }
 
     public ConfigWindow(MainWindow owner, AppSettings settings) : this()
     {
@@ -70,9 +111,10 @@ public sealed partial class ConfigWindow : Window
         BuildSafety((SafetySettings)SafetyHost.Content);
         ReloadButton.Click += (_, _) => { if (editor.Reload()) Message("Instruments reloaded."); };
         ResetButton.Click += (_, _) => { owner.ResetMidi(); Message("MIDI System reset."); };
-        MouseMove += (_, e) => { if (e.OriginalSource is FrameworkElement el) { while (el != null) { if (el.ToolTip is string t) { Message(t); break; } el = VisualTreeHelper.GetParent(el) as FrameworkElement; } } };
+        AddHandler(Mouse.MouseMoveEvent, new MouseEventHandler(ShowHoverDescription), true);
+        MouseLeave += (_, _) => { hoverDescription = null; Message(DefaultHelp); };
         previewTimer.Tick += (_, _) => { if (current == 3 && animate?.IsChecked == true) { phase = (phase + .025) % 1; Preview(); } }; previewTimer.Start();
-        Closing += (_, e) => { if (!editor.ConfirmChanges()) { e.Cancel = true; return; } if (dirty && !Commit()) { var choice = MessageBox.Show(this, "The settings could not be applied. Close and discard the unapplied changes?", "Configuration", MessageBoxButton.YesNo, MessageBoxImage.Warning); e.Cancel = choice != MessageBoxResult.Yes; } }; Closed += (_, _) => previewTimer.Stop();
+        Closing += (_, e) => { if (!editor.ConfirmChanges()) { e.Cancel = true; return; } if (dirty && !Commit()) { var choice = MessageBox.Show(this, Localization.T("The settings could not be applied. Close and discard the unapplied changes?"), Localization.T("Configuration"), MessageBoxButton.YesNo, MessageBoxImage.Warning); e.Cancel = choice != MessageBoxResult.Yes; } }; Closed += (_, _) => previewTimer.Stop();
         building = false; Select(0);
     }
     // The old label widths are rather optimistic with some Windows fonts. Fit them to the available space.
@@ -88,7 +130,7 @@ public sealed partial class ConfigWindow : Window
 
     // Labels use the original explicit line breaks. Measure with the actual
     // font and DPI so a slightly wider font cannot introduce a clipped line.
-    static void FitLabel(TextBlock t)
+    internal static void FitLabel(TextBlock t)
     {
         if (string.IsNullOrEmpty(t.Text) || double.IsNaN(t.Width) || double.IsNaN(t.Height)) return;
         double width = Math.Max(1, t.Width - t.Padding.Left - t.Padding.Right - 2);
@@ -97,19 +139,24 @@ public sealed partial class ConfigWindow : Window
         if (double.IsNaN(size)) { size = t.FontSize; t.SetValue(PreferredSizeProperty, size); }
         var typeface = new Typeface(t.FontFamily, t.FontStyle, t.FontWeight, t.FontStretch);
         double dpi = VisualTreeHelper.GetDpi(t).PixelsPerDip;
-        for (int i = 0; i < 3; i++)
+        bool wrap = t.TextWrapping == TextWrapping.Wrap || height >= 34;
+        t.TextWrapping = wrap ? TextWrapping.Wrap : TextWrapping.NoWrap;
+        t.TextTrimming = TextTrimming.CharacterEllipsis;
+        double minimum = Math.Min(13, size);
+        while (size > minimum)
         {
             var measure = new FormattedText(t.Text, CultureInfo.CurrentCulture,
                 FlowDirection.LeftToRight, typeface, size, Brushes.Black, dpi);
-            double factor = Math.Min(width / Math.Max(1, measure.WidthIncludingTrailingWhitespace),
-                height / Math.Max(1, measure.Height));
-            if (factor >= 1) break;
-            size = Math.Max(1, size * factor * .995);
+            if (wrap) measure.MaxTextWidth = width;
+            if (measure.Width <= width && measure.Height <= height) break;
+            size = Math.Max(minimum, size - .25);
         }
         t.FontSize = size;
+
     }
     static TextBlock SetLabelText(TextBlock t, string text)
     {
+        Localization.SetManagedText(t, true);
         t.Text = text;
         FitLabel(t);
         return t;
@@ -119,13 +166,13 @@ public sealed partial class ConfigWindow : Window
         b.Click += (_, _) => click();
         return b;
     }
-    CheckBox Check(CheckBox b, bool value, Action<bool>? change = null, string? tip = null)
+    CheckBox Check(CheckBox b, bool value, Action<bool>? change = null)
     {
         b.IsChecked = value;
         b.IsEnabled = change != null;
-        b.ToolTip = tip ?? TooltipText((b.Content as TextBlock)?.Text ?? "");
+        // All settings with help use a stable topic ID in XAML.
         if (change != null) b.Click += (_, _) => { change(b.IsChecked == true); Changed(); };
-        else b.ToolTip = "Retained from the original interface; this option is not implemented in the port.";
+        else SettingsHelp.SetTopic(b, "notImplemented");
         return b;
     }
     RadioButton Radio(RadioButton b, bool value, Action change)
@@ -140,7 +187,7 @@ public sealed partial class ConfigWindow : Window
         b.SelectedIndex = selected;
         b.IsEnabled = change != null;
         if (change != null) b.SelectionChanged += (_, _) => {
-            if (b.SelectedIndex >= 0) { change(b.SelectedIndex); Changed(); }
+            if (!updatingLanguage && b.SelectedIndex >= 0) { change(b.SelectedIndex); Changed(); }
         };
         return b;
     }
@@ -158,53 +205,32 @@ public sealed partial class ConfigWindow : Window
         b.IsEnabled = change != null;
         if (change != null) b.LostKeyboardFocus += (_, _) => { if (double.TryParse(b.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var n) && double.IsFinite(n)) { n = Math.Clamp(n, min, max); change(n); b.Text = n.ToString("F" + decimals, CultureInfo.InvariantCulture); Changed(); } }; return b; }
     void E(Func<EngineOptions, EngineOptions> set) => draft.Engine = set(draft.Engine);
-    static readonly Dictionary<string, string> originalHelp = new()
+    const string DefaultHelp = "(Move mouse over any item for more information.)";
+    string? hoverDescription;
+
+    void ShowHoverDescription(object sender, MouseEventArgs e)
     {
-        ["Auto modulation"] = "chkAutoModAllAC",
-        ["Attack time"] = "chkAttackTimeAC",
-        ["Decay time"] = "chkDecayTimeAC",
-        ["Release time"] = "chkReleaseTimeAC",
-        ["Also use ZUN's"] = "chkLoopCGZUN",
-        ["Mix sound to 8-bit"] = "chk8BitMix",
-        ["Use multi-osc"] = "chkUseMultiOsc",
-        ["Use filters"] = "chkUseFilters",
-        ["Use effects"] = "chkUseEffects",
-        ["Use retro percussion"] = "chkUseRetro",
-        ["Prefer high FPS over smooth sound"] = "chkNoDoEventsInDI",
-        ["Emulate Sound Canvas LCD"] = "chkGUISCLCD",
-        ["Unmute all MIDI channels"] = "chkGUIMIDIChanAutoUnmute",
-        ["Disable all overrides"] = "chkGUIMIDIChanAutoMODisable",
-        ["Start playing immediately"] = "chkGUIAutoPlay",
-        ["Attempt to stabilise"] = "chkGUIVolWaveformZC",
-        ["Bend sensitivity"] = "chkBendSensitivityAC",
-        ["Modulation depth"] = "chkModDepthAC",
-        ["Modulation speed"] = "chkModSpeedAC",
-        ["Section loop points"] = "chkLoopSection",
-        ["Only if 'Loop' is ticked"] = "chkLoopSectionLink",
-        ["Global loop points"] = "chkLoopCG",
-        ["Scale small bends exponentially"] = "chkBendExp",
-        ["Mix with shape #2"] = "chkMWS2Using",
-        ["Animate"] = "chkMWSAnimate",
-        ["Enable live MIDI input"] = "chkMIDIIn",
-        ["Use custom MIDI channel map:"] = "chkMIDIInMap",
-        ["Enable MIDI output"] = "chkMIDIOut",
-        ["Send file playback"] = "chkMIDIOutSendFile",
-        ["Echo live MIDI input"] = "chkMIDIOutSendEcho",
-        ["Send SysEx messages"] = "chkMIDIOutSendSysEx",
-        ["Decay of volume envelope"] = "chkPCSpkVolUseInstEnv",
-        ["MIDI channel expression"] = "chkPCSpkVolUseChanExp",
-        ["MIDI channel volume"] = "chkPCSpkVolUseChanVol"
-    };
-    static string TooltipText(string text)
-    {
-        if (!originalHelp.TryGetValue(text, out var id)) return text;
-        string file = Path.Combine(AppContext.BaseDirectory, "Data", "lang", "English", "tooltip", id + ".txt");
-        return File.Exists(file) ? File.ReadAllText(file).Trim().Replace("FMOD", "NAudio") : text;
+        // Routed mouse events can identify an ancestor of a disabled control.
+        // Visual hit-testing finds the actual label or control under the cursor.
+        DependencyObject? target = (DependencyObject?)VisualTreeHelper.HitTest(this, e.GetPosition(this))?.VisualHit
+            ?? e.OriginalSource as DependencyObject;
+        // Scrolling or selecting a long description must not clear it.
+        if (SettingsHelp.IsInside(target, helpScroll)) return;
+        string? description = SettingsHelp.FindDescription(target);
+        if (description == hoverDescription) return;
+        hoverDescription = description;
+        RenderHelp(description ?? (SettingsHelp.Text("defaultHelp") ?? DefaultHelp), description == null);
     }
+
     void Message(string text)
     {
-        if (help.Text != text) { help.Text = text; helpScroll.ScrollToTop(); }
-        bool initial = text.StartsWith("(Move mouse");
+        bool initial = text == DefaultHelp;
+        RenderHelp(initial ? SettingsHelp.Text("defaultHelp") ?? DefaultHelp : Localization.T(text), initial);
+    }
+
+    void RenderHelp(string translated, bool initial)
+    {
+        if (help.Text != translated) { help.Text = translated; helpScroll.ScrollToTop(); }
         help.VerticalAlignment = initial ? VerticalAlignment.Center : VerticalAlignment.Top;
         help.TextAlignment = initial ? TextAlignment.Center : TextAlignment.Left;
     }
@@ -216,34 +242,69 @@ public sealed partial class ConfigWindow : Window
         if (!building && dirty && !Commit()) return; current = index; if (index == 3) phase = 0; for (int i = 0; i < tabs.Length; i++) { pages[i].Visibility = i == index ? Visibility.Visible : Visibility.Collapsed; tabs[i].Background = i == index ? Brushes.AliceBlue : Face; tabs[i].BorderBrush = i == index ? Brushes.SteelBlue : Brushes.Silver; }
         PrimaryTabs.RenderTransform = new TranslateTransform(0, index < 4 ? 0 : -24);
         SecondaryTabs.RenderTransform = new TranslateTransform(0, index < 4 ? 0 : 24);
-        if (arduinoWarning != null) arduinoWarning.Visibility = index == 8 ? Visibility.Visible : Visibility.Collapsed; Message("(Move mouse over any item for more information.)"); Preview();
+        if (arduinoWarning != null) arduinoWarning.Visibility = index == 8 ? Visibility.Visible : Visibility.Collapsed; hoverDescription = null; Message(DefaultHelp); Preview();
     }
     static string[] Devices(bool input) => Enumerable.Range(0, input ? MidiIn.NumberOfDevices : MidiOut.NumberOfDevices).Select(i => input ? MidiIn.DeviceInfo(i).ProductName : MidiOut.DeviceInfo(i).ProductName).ToArray();
     // Content hiding is optional. The audio and MIDI safeguards have their own independent settings.
     void BuildSafety(SafetySettings c)
     {
         var currentSafety=draft.Engine.Safety;
-        Check(c.LimitPeaks,currentSafety.LimitPeaks,v=>E(o=>o with{Safety=o.Safety with{LimitPeaks=v}}),"Linked stereo sample limiter for NAudio and export. Physical speaker volume is independent.");
-        Check(c.BlockDc,currentSafety.BlockDc,v=>E(o=>o with{Safety=o.Safety with{BlockDc=v}}),"Apply a 10 Hz high-pass filter to both audio channels.");
-        Check(c.SmoothAttack,currentSafety.SmoothAttack,v=>E(o=>o with{Safety=o.Safety with{SmoothAttack=v}}),"Fade in melodic voices over the first millisecond to reduce clicks.");
-        Check(c.AdaptiveDisplay,currentSafety.AdaptiveDisplay,v=>E(o=>o with{Safety=o.Safety with{AdaptiveDisplay=v}}),"Refresh at up to 12 FPS during sound card overload.");
-        Check(c.StrictMidi,currentSafety.StrictMidi,v=>E(o=>o with{Safety=o.Safety with{StrictMidi=v}}),"Require a final end-of-track event. Limit files to 64 MiB, 1,024 tracks, one million events, 1 MiB per payload and 24 hours. Higher limits still apply when disabled.");
-        Check(c.Workplace,currentSafety.Workplace,v=>E(o=>o with{Safety=o.Safety with{Workplace=v}}),"Hide all LCD content and omit lyrics and SysEx from the message log. Does not change external MIDI output or file names.");
-        Check(c.FilterText,currentSafety.FilterText,v=>E(o=>o with{Safety=o.Safety with{FilterText=v}}),"Mask a short list of English words in LCD text before scrolling. This also omits SysEx from the log.");
-        Check(c.HideGraphics,currentSafety.HideGraphics,v=>E(o=>o with{Safety=o.Safety with{HideGraphics=v}}),"Hide LCD images and omit SysEx from the message log.");
-        Check(c.HideLyrics,currentSafety.HideLyrics,v=>E(o=>o with{Safety=o.Safety with{HideLyrics=v}}),"Omit lyric events from the internal monitor and new log entries.");
+        Check(c.LimitPeaks,currentSafety.LimitPeaks,v=>E(o=>o with{Safety=o.Safety with{LimitPeaks=v}}));
+        Check(c.BlockDc,currentSafety.BlockDc,v=>E(o=>o with{Safety=o.Safety with{BlockDc=v}}));
+        Check(c.SmoothAttack,currentSafety.SmoothAttack,v=>E(o=>o with{Safety=o.Safety with{SmoothAttack=v}}));
+        Check(c.AdaptiveDisplay,currentSafety.AdaptiveDisplay,v=>E(o=>o with{Safety=o.Safety with{AdaptiveDisplay=v}}));
+        Check(c.StrictMidi,currentSafety.StrictMidi,v=>E(o=>o with{Safety=o.Safety with{StrictMidi=v}}));
+        Check(c.Workplace,currentSafety.Workplace,v=>E(o=>o with{Safety=o.Safety with{Workplace=v}}));
+        Check(c.FilterText,currentSafety.FilterText,v=>E(o=>o with{Safety=o.Safety with{FilterText=v}}));
+        Check(c.HideGraphics,currentSafety.HideGraphics,v=>E(o=>o with{Safety=o.Safety with{HideGraphics=v}}));
+        Check(c.HideLyrics,currentSafety.HideLyrics,v=>E(o=>o with{Safety=o.Safety with{HideLyrics=v}}));
     }
+    Action? refreshSoundDevices, refreshNote;
+
+    internal void RefreshLanguage()
+    {
+        SizeTabs();
+        if (building) return;
+        updatingLanguage = true;
+        try
+        {
+            var ui = (InterfaceSettings)InterfaceHost.Content;
+            ui.Combo20.ItemsSource = new[] { Localization.T("Default"), "Waveforms" };
+            ui.Combo20.SelectedIndex = draft.Skin == "Waveforms" ? 1 : 0;
+            ui.Combo24.ItemsSource = new[] { "None", "Sound + MIDI Channels", "MIDI Messages" }.Select(Localization.T).ToArray();
+            ui.Combo24.SelectedIndex = owner.InternalView;
+            var reset = ((OutputSettings)OutputHost.Content).Combo10;
+            reset.ItemsSource = ResetNames();
+            reset.SelectedIndex = draft.ResetType;
+            refreshSoundDevices?.Invoke();
+            refreshNote?.Invoke();
+            ((SpeakerSettings)SpeakerHost.Content).RefreshLanguage();
+            ((InstrumentsSettings)InstrumentsHost.Content).RefreshLanguage();
+            hoverDescription = null; Message(DefaultHelp);
+        }
+        finally { updatingLanguage = false; }
+    }
+
+    static string[] ResetNames() => new[] { "GM1", "GM2", "GS", "XG" }
+        .Select(name => name + " " + Localization.T("Reset")).ToArray();
+
     void BuildSound(SoundSettings c)
     {
         var dev = new[] { "Default sound device" }.Concat(Enumerable.Range(0, WaveOut.DeviceCount).Select(i => WaveOut.GetCapabilities(i).ProductName)).ToArray();
-        Combo(c.Combo4, dev.Select(s => "[NAudio]  " + s), Math.Max(0, Array.IndexOf(dev, draft.SoundDevice)), i => draft.SoundDevice = dev[i]);
+        string[] DeviceNames() => dev.Select(s => "[NAudio]  " + (s == "Default sound device" ? Localization.T(s) : s)).ToArray();
+        refreshSoundDevices = () => {
+            int selectedDevice = c.Combo4.SelectedIndex;
+            c.Combo4.ItemsSource = DeviceNames();
+            c.Combo4.SelectedIndex = selectedDevice;
+        };
+        Combo(c.Combo4, DeviceNames(), Math.Max(0, Array.IndexOf(dev, draft.SoundDevice)), i => draft.SoundDevice = dev[i]);
         var val = c.Label6; int[] samples = { 512, 1024, 2048, 4096, 8192, 16384 }; int selected = Enumerable.Range(0, samples.Length).MinBy(i => Math.Abs(samples[i] - draft.Latency * 44.1)); SetLabelText(val, $"({samples[selected]} = ~{samples[selected] / 44} ms)");
         var slider = Slide(c.Slide7, 0, 5, selected, v => { int n = samples[(int)Math.Round(v)]; draft.Latency = (int)Math.Round(n / 44.1); SetLabelText(val, $"({n} = ~{n / 44} ms)"); }, 5); slider.IsSnapToTickEnabled = true;
         Check(c.CheckMixSoundTo8Bit, draft.Engine.Mix8Bit, v => E(o => o with { Mix8Bit = v }));
-        Check(c.CheckUseMultiOsc, draft.Engine.MultiOsc, v => E(o => o with { MultiOsc = v })); Check(c.CheckUseFilters, draft.Engine.Filters, v => E(o => o with { Filters = v })); Check(c.CheckUseEffects, draft.Engine.Effects, v => E(o => o with { Effects = v })); Check(c.CheckUseRetroPercussion, draft.Engine.RetroPercussion, v => E(o => o with { RetroPercussion = v })); Check(c.CheckUseGlitches, draft.Engine.Glitches, v => E(o => o with { Glitches = v }), "Reduces oscillator update rate for the original lo-fi/glitch effect (approximation).");
+        Check(c.CheckUseMultiOsc, draft.Engine.MultiOsc, v => E(o => o with { MultiOsc = v })); Check(c.CheckUseFilters, draft.Engine.Filters, v => E(o => o with { Filters = v })); Check(c.CheckUseEffects, draft.Engine.Effects, v => E(o => o with { Effects = v })); Check(c.CheckUseRetroPercussion, draft.Engine.RetroPercussion, v => E(o => o with { RetroPercussion = v })); Check(c.CheckUseGlitches, draft.Engine.Glitches, v => E(o => o with { Glitches = v }));
         Slide(c.Slide15, 0, 1, draft.Gain, v => draft.Gain = v);
         Slide(c.Slide17, 0, 1, draft.Engine.Stereo, v => E(o => o with { Stereo = v }));
-        var detune = Slide(c.Slide19, 0, .5, draft.Engine.Detune, v => E(o => o with { Detune = Math.Round(v, 2) }), 10); detune.SmallChange = .01; detune.ToolTip = "Maximum detune: 0–50 cents";
+        var detune = Slide(c.Slide19, 0, .5, draft.Engine.Detune, v => E(o => o with { Detune = Math.Round(v, 2) }), 10); detune.SmallChange = .01;
         int n = draft.Engine.Polyphony;
         { int p = 8; Radio(c.Radio8, n == p, () => E(o => o with { Polyphony = p })); }
         { int p = 16; Radio(c.Radio16, n == p, () => E(o => o with { Polyphony = p })); }
@@ -259,14 +320,20 @@ public sealed partial class ConfigWindow : Window
         Radio(c.RadioSingleVolumeBarPerMIDIChan, draft.DisplayMode == 0, () => draft.DisplayMode = 0);
         Radio(c.RadioMultipleVolumeBarsPerSound, draft.DisplayMode == 1, () => draft.DisplayMode = 1);
         Check(c.CheckPreferHighFPSOverSmoothSou, draft.PreferFps, x => draft.PreferFps = x);
-        Check(c.CheckShowWarningIfCPUUsageTooHi, draft.CpuWarning, x => draft.CpuWarning = x, "Shows the original warning if the NAudio sound thread repeatedly exceeds its audio-buffer deadline. Clears after 10 seconds, or immediately when sound stops.");
+        Check(c.CheckShowWarningIfCPUUsageTooHi, draft.CpuWarning, x => draft.CpuWarning = x);
         Check(c.CheckEmulateSoundCanvasLCD, draft.ShowScope, x => draft.ShowScope = x);
         Check(c.CheckUnmuteAllMIDIChannels, draft.ClearMute, x => draft.ClearMute = x);
         Check(c.CheckDisableAllOverrides, draft.ClearOverrides, x => draft.ClearOverrides = x);
         Check(c.CheckStartPlayingImmediately, draft.AutoPlay, x => draft.AutoPlay = x);
-        Combo(c.Combo20, new[] { "Default" }, 0, _ => { });
-        Combo(c.Combo22, new[] { "English" }, 0, _ => { });
-        Combo(c.Combo24, new[] { "None", "Sound + MIDI Channels", "MIDI Messages" }, owner.InternalView, owner.SelectInternalView);
+        Combo(c.Combo20, new[] { Localization.T("Default"), "Waveforms" }, draft.Skin == "Waveforms" ? 1 : 0, i => draft.Skin = i == 1 ? "Waveforms" : "Default");
+        Combo(c.Combo22, Localization.LanguageNames, Localization.IndexOf(draft.Language), index =>
+        {
+            draft.Language = Localization.LanguageCodes[index];
+            Localization.SetLanguage(draft.Language);
+            foreach (Window window in Application.Current.Windows) Localization.Apply(window);
+            owner.InvalidateLocalizedDisplay();
+        });
+        Combo(c.Combo24, new[] { "None", "Sound + MIDI Channels", "MIDI Messages" }.Select(Localization.T), owner.InternalView, owner.SelectInternalView);
     }
     void BuildParams(ParamsSettings c)
     {
@@ -285,7 +352,7 @@ public sealed partial class ConfigWindow : Window
         Check(c.Check38, draft.Engine.BulkTuning, v => E(x => x with { BulkTuning = v }));
         Check(c.CheckScaleSmallBendsExponential, draft.Engine.ExponentialBend, v => E(o => o with { ExponentialBend = v }));
         Btn(c.BtnUpdatePlayback, () => Commit());
-        Btn(c.BtnStandardDefaults, () => { E(o => o with { PitchBend = true, Modulation = true, ModSpeedChanges = true, AutoModChanges = true, AttackChanges = true, DecayChanges = true, ReleaseChanges = true, ZunLoops = false, BendRange = 2, ModDepth = 1, ModSpeed = 6, SectionLoop = true, GlobalLoop = true, SectionRequiresLoop = true, Tuning = true, MasterTuning = true, ScaleTuning = true, SingleTuning = true, BulkTuning = true, DefaultReverb = 32, DefaultChorus = 0, ExponentialBend = false }); var fresh = new ParamsSettings(); ParamsHost.Content = fresh; BuildParams(fresh); Commit(); });
+        Btn(c.BtnStandardDefaults, () => { E(o => o with { PitchBend = true, Modulation = true, ModSpeedChanges = true, AutoModChanges = true, AttackChanges = true, DecayChanges = true, ReleaseChanges = true, ZunLoops = false, BendRange = 2, ModDepth = 1, ModSpeed = 6, SectionLoop = true, GlobalLoop = true, SectionRequiresLoop = true, Tuning = true, MasterTuning = true, ScaleTuning = true, SingleTuning = true, BulkTuning = true, DefaultReverb = 32, DefaultChorus = 0, ExponentialBend = false }); var fresh = new ParamsSettings(); ParamsHost.Content = fresh; BuildParams(fresh); Localization.Apply(fresh); Commit(); });
     }
     void BuildMod(ModSettings c)
     {
@@ -337,7 +404,7 @@ public sealed partial class ConfigWindow : Window
         var combo = Combo(c.Combo4, list, Array.IndexOf(list, draft.OutputDevice), i => { if (enable.IsChecked == true) draft.OutputDevice = list[i]; }); activeCombo = combo; if (combo.SelectedIndex < 0 && list.Length > 0) combo.SelectedIndex = 0;
         Btn(c.BtnRefresh, () => { list = Devices(false); combo.ItemsSource = list; combo.SelectedIndex = Array.IndexOf(list, draft.OutputDevice); if (combo.SelectedIndex < 0 && list.Length > 0) combo.SelectedIndex = 0; });
         Check(c.CheckSendFilePlayback, draft.SendFile, v => draft.SendFile = v); Check(c.CheckEchoLiveMIDIInput, draft.EchoInput, v => draft.EchoInput = v); Check(c.CheckSendSysExMessages, draft.SendSysEx, v => draft.SendSysEx = v); Check(c.CheckSendResetAtStartOfPlayback, draft.ResetAtStart, v => draft.ResetAtStart = v);
-        Combo(c.Combo10, new[] { "GM1 Reset", "GM2 Reset", "GS Reset", "XG Reset" }, draft.ResetType, i => draft.ResetType = i);
+        Combo(c.Combo10, ResetNames(), draft.ResetType, i => draft.ResetType = i);
     }
     void BuildSpeaker(SpeakerSettings c)
     {
@@ -354,8 +421,9 @@ public sealed partial class ConfigWindow : Window
         Num(c.Num9, draft.Slice, v => draft.Slice = (int)v, 1, 100);
         Num(c.Num12, draft.MinWaveCycles, v => draft.MinWaveCycles = (int)v, 0, 20);
         string[] pitch = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" }; var notes = Enumerable.Range(12, 84).ToArray(); double Hz(int n) => PitMath.LowestNoteHz(n); int idx = Enumerable.Range(0, notes.Length).MinBy(i => Math.Abs(Hz(notes[i]) - draft.Minimum));
-        string NoteInfo(int n) => $"(Note {n})  ({Hz(n):F1} Hz)";
+        string NoteInfo(int n) => $"({Localization.T("Note")} {n})  ({Hz(n):F1} Hz)";
         var note = SetLabelText(c.Label15, NoteInfo(notes[idx])); Combo(c.Combo16, notes.Select(n => $"{pitch[n % 12]} {n / 12}"), idx, i => { draft.Minimum = Hz(notes[i]); SetLabelText(note, NoteInfo(notes[i])); });
+        refreshNote = () => { if (c.Combo16.SelectedIndex >= 0) SetLabelText(note, NoteInfo(notes[c.Combo16.SelectedIndex])); };
         var cut = SetLabelText(c.Label18, $"{draft.Cutoff * 100:0} %"); Slide(c.Slide19, 0, 1, draft.Cutoff, v => { draft.Cutoff = v; SetLabelText(cut, $"{v * 100:0} %"); });
         Check(c.CheckDecayOfVolumeEnvelope, draft.Engine.SpeakerEnvelope, v => E(o => o with { SpeakerEnvelope = v })); Check(c.CheckMIDIChannelExpression, draft.Engine.SpeakerExpression, v => E(o => o with { SpeakerExpression = v })); Check(c.CheckMIDIChannelVolume, draft.Engine.SpeakerVolume, v => E(o => o with { SpeakerVolume = v }));
     }
@@ -415,7 +483,7 @@ public sealed partial class ConfigWindow : Window
             lowHz.Text = point.LowHz.ToString(); highHz.Text = point.HighHz.ToString();
             speed = (int)Math.Round(slider.Value);
             now.Text = speed.ToString(); freq.Text = Math.Max(0, point.Frequency(speed)).ToString();
-            button.Content = testing ? "Stop" : "Calibrate";
+            button.Content = Localization.T(testing ? "Stop" : "Calibrate");
             slider.IsEnabled = setLow.IsEnabled = setHigh.IsEnabled = testing;
             if (testing) output.Calibrate(motor, speed); else output.EndCalibration();
         }
@@ -423,9 +491,13 @@ public sealed partial class ConfigWindow : Window
         selector.SelectionChanged += (_, _) => { motor = selector.SelectedIndex; testing = false; slider.Value = 0; Refresh(); };
         slider.ValueChanged += (_, _) => Refresh();
         previewTimer.Tick += (_, _) => {
-            if (status.Text != output.Status) { status.Text = output.Status; status.ToolTip = output.Status; }
+            string raw = output.Status;
+            string message = raw.StartsWith("Connected to ", StringComparison.Ordinal)
+                ? Localization.T("Connected to ").TrimEnd() + " " + raw[13..] : Localization.T(raw);
+            if (status.Text != message) { status.Text = message; }
             port.IsEnabled = !output.Active;
-            connect.Content = output.Active ? "Disconnect" : "Connect";
+            connect.Content = Localization.T(output.Active ? "Disconnect" : "Connect");
+            button.Content = Localization.T(testing ? "Stop" : "Calibrate");
             button.IsEnabled = output.Status.StartsWith("Connected to ") && output.Active;
             if (testing)
             {

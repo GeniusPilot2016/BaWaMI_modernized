@@ -60,8 +60,8 @@ public partial class InstrumentsSettings : UserControl
     internal bool ConfirmChanges()
     {
         if (!fields.Any(f => f.Dirty)) return true;
-        var answer = MessageBox.Show(Window.GetWindow(this), $"Save changes to {current}?",
-            "Instrument editor", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+        var answer = MessageBox.Show(Window.GetWindow(this), $"{Localization.T("Save changes to")} {Localization.T(current?.Name ?? "")}?",
+            Localization.T("Instrument editor"), MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
         return answer == MessageBoxResult.No || (answer == MessageBoxResult.Yes && SaveChanges());
     }
 
@@ -71,12 +71,46 @@ public partial class InstrumentsSettings : UserControl
         try { synth.ReloadPresets(); Populate(); return true; }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            MessageBox.Show(Window.GetWindow(this), ex.Message, "Reload instruments");
+            MessageBox.Show(Window.GetWindow(this), Localization.T(ex.Message), Localization.T("Reload instruments"));
             return false;
         }
     }
 
     // Show the inherited values as well as the edited ones, even for bank variations.
+    internal static string ParameterName(string key) => key switch
+    {
+        "OscWave" => "Waveform",
+        "VolBoost" => "Volume gain",
+        "NoiseBaseFreq" => "Noise base (Hz)",
+        "DistLevel" => "Distortion",
+        "DistAfterVol" => "Post-distortion gain",
+        "AttackStart" => "Attack start",
+        "AttackSpeed" => "Attack speed",
+        "AttackIsLin" => "Attack curve",
+        "DecayStyle" => "Decay curve",
+        "DecaySpeed" => "Decay speed",
+        "SustainLevel" => "Sustain level",
+        "ReleaseIsLin" => "Release curve",
+        "ReleaseSpeed" => "Release speed",
+        "LPUsing" => "Low-pass filter",
+        "LPEnvLink" => "Follow envelope",
+        "LPFreqMin" => "Min cutoff (Hz)",
+        "LPFreqMax" => "Max cutoff (Hz)",
+        "LPFreqNote" => "Note tracking",
+        "LPResonance" => "Resonance",
+        "LPVelRatio" => "Velocity ratio",
+        "LPVelCurve" => "Velocity curve",
+        "ModToFreq" => "Pitch modulation",
+        "ModToVol" => "Volume modulation",
+        "ModAutoDepth" => "Auto depth",
+        "ModAutoDelay" => "Auto delay (s)",
+        "MultiNote1" => "Oscillator 2 ratio",
+        "MultiVol1" => "Oscillator 2 level",
+        "MultiNote2" => "Oscillator 3 ratio",
+        "MultiVol2" => "Oscillator 3 level",
+        _ => key
+    };
+
     void LoadInstrument(InstrumentChoice choice)
     {
         if (synth == null) return;
@@ -84,42 +118,57 @@ public partial class InstrumentsSettings : UserControl
         var factory = synth.OriginalInstrument(choice);
         var active = synth.InstrumentValues(choice);
         var rows = new List<Parameter>();
-        void Add(int group, string key, string label, string range, params string[] options)
+        void Add(int group, string key, string range, params string[] options)
         {
             if (factory.TryGetValue(key, out double original))
-                rows.Add(new Parameter(group, key, label, range, options, original, active[key], UpdateStatus));
+                rows.Add(new Parameter(group, key, ParameterName(key), range, options, original, active[key], UpdateStatus));
         }
-        Add(0,"OscWave","Waveform","Base oscillator shape","Sine","Square","Triangle up","Triangle down","Sawtooth","Noise");
-        Add(0,"VolBoost","Volume gain","Greater than 0, up to 32");
-        Add(0,"NoiseBaseFreq","Noise base (Hz)","0 or 50 to 1000000 Hz");
-        Add(0,"DistLevel","Distortion","0 to 1");
-        Add(0,"DistAfterVol","Post-distortion gain","Greater than 0, up to 32");
-        Add(1,"AttackStart","Attack start","0 to 1");
-        Add(1,"AttackSpeed","Attack speed","Greater than 0, up to 32");
-        Add(1,"AttackIsLin","Attack curve","Envelope rise","Exponential","Linear");
-        Add(1,"DecayStyle","Decay curve","Envelope decay","Exponential","Linear","To sustain");
-        Add(1,"DecaySpeed","Decay speed","0 to 1");
-        Add(1,"SustainLevel","Sustain level","0 to 1");
-        Add(1,"ReleaseIsLin","Release curve","Envelope release","Exponential","Linear");
-        Add(1,"ReleaseSpeed","Release speed","0 to 1");
-        Add(2,"LPUsing","Low-pass filter","Filter switch","Off","On");
-        Add(2,"LPEnvLink","Follow envelope","Link cutoff to volume","Off","On");
-        Add(2,"LPFreqMin","Min cutoff (Hz)","−22050 to 22050");
-        Add(2,"LPFreqMax","Max cutoff (Hz)","−22050 to 22050");
-        Add(2,"LPFreqNote","Note tracking","−32 to 32");
-        Add(2,"LPResonance","Resonance","0.5 to 8");
-        Add(2,"LPVelRatio","Velocity ratio","0 to 1");
-        Add(2,"LPVelCurve","Velocity curve","0 to 16");
-        Add(3,"ModToFreq","Pitch modulation","0 to 32");
-        Add(3,"ModToVol","Volume modulation","0 to 1");
-        Add(3,"ModAutoDepth","Auto depth","0 to 32");
-        Add(3,"ModAutoDelay","Auto delay (s)","0 to 3600 seconds");
-        Add(4,"MultiNote1","Oscillator 2 ratio","0 disables this oscillator. Maximum 32.");
-        Add(4,"MultiVol1","Oscillator 2 level","0 to 1");
-        Add(4,"MultiNote2","Oscillator 3 ratio","0 disables this oscillator. Maximum 32.");
-        Add(4,"MultiVol2","Oscillator 3 level","0 to 1");
+        Add(0,"OscWave","Base oscillator shape","Sine","Square","Triangle up","Triangle down","Sawtooth","Noise");
+        Add(0,"VolBoost","Greater than 0, up to 32");
+        Add(0,"NoiseBaseFreq","0 or 50 to 1000000 Hz");
+        Add(0,"DistLevel","0 to 1");
+        Add(0,"DistAfterVol","Greater than 0, up to 32");
+        Add(1,"AttackStart","0 to 1");
+        Add(1,"AttackSpeed","Greater than 0, up to 32");
+        Add(1,"AttackIsLin","Envelope rise","Exponential","Linear");
+        Add(1,"DecayStyle","Envelope decay","Exponential","Linear","To sustain");
+        Add(1,"DecaySpeed","0 to 1");
+        Add(1,"SustainLevel","0 to 1");
+        Add(1,"ReleaseIsLin","Envelope release","Exponential","Linear");
+        Add(1,"ReleaseSpeed","0 to 1");
+        Add(2,"LPUsing","Filter switch","Off","On");
+        Add(2,"LPEnvLink","Link cutoff to volume","Off","On");
+        Add(2,"LPFreqMin","−22050 to 22050");
+        Add(2,"LPFreqMax","−22050 to 22050");
+        Add(2,"LPFreqNote","−32 to 32");
+        Add(2,"LPResonance","0.5 to 8");
+        Add(2,"LPVelRatio","0 to 1");
+        Add(2,"LPVelCurve","0 to 16");
+        Add(3,"ModToFreq","0 to 32");
+        Add(3,"ModToVol","0 to 1");
+        Add(3,"ModAutoDepth","0 to 32");
+        Add(3,"ModAutoDelay","0 to 3600 seconds");
+        Add(4,"MultiNote1","0 disables this oscillator. Maximum 32.");
+        Add(4,"MultiVol1","0 to 1");
+        Add(4,"MultiNote2","0 disables this oscillator. Maximum 32.");
+        Add(4,"MultiVol2","0 to 1");
         fields = rows.ToArray();
         ShowSection();
+    }
+
+    internal void RefreshLanguage()
+    {
+        // Refresh presentation only. Re-reading the preset would lose pending edits.
+        switching = true;
+        try
+        {
+            var selected = Instrument.SelectedItem;
+            Instrument.Items.Refresh();
+            Instrument.SelectedItem = selected;
+            foreach (var field in fields) field.RefreshLanguage();
+            UpdateStatus();
+        }
+        finally { switching = false; }
     }
 
     void ShowSection()
@@ -137,7 +186,7 @@ public partial class InstrumentsSettings : UserControl
         Restore.IsEnabled = fields.Any(f => f.Modified);
         Status.Foreground = invalid == null ? Brushes.Black : Brushes.Firebrick;
         Status.Text = invalid != null ? $"{invalid.Label} — {invalid.Range}" :
-            dirty ? "Unsaved changes" : Restore.IsEnabled ? "Custom preset" : "Original preset";
+            Localization.T(dirty ? "Unsaved changes" : Restore.IsEnabled ? "Custom preset" : "Original preset");
     }
 
     bool SaveChanges()
@@ -149,12 +198,12 @@ public partial class InstrumentsSettings : UserControl
         {
             synth.SaveInstrument(current, fields.Where(f => f.Modified).ToDictionary(f => f.Key, f => f.Value));
             LoadInstrument(current);
-            Status.Text = "Saved. New notes use this sound.";
+            Status.Text = Localization.T("Saved. New notes use this sound.");
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
-            MessageBox.Show(Window.GetWindow(this), ex.Message, "Could not save instrument");
+            MessageBox.Show(Window.GetWindow(this), Localization.T(ex.Message), Localization.T("Could not save instrument"));
             return false;
         }
     }
@@ -173,11 +222,17 @@ public partial class InstrumentsSettings : UserControl
         string text = saved.ToString("R", CultureInfo.CurrentCulture);
         public int Group => group;
         public string Key => key;
-        public string Label => label;
-        public string Range => range;
-        public string Hint => $"{key} — {range}";
-        public string ResetHint => $"Restore {label} to {(original >= 0 && original < options.Length ? options[(int)original] : original.ToString())}";
-        public string[] Options => options;
+        public string Label => Localization.T(label);
+        public string Range => Localization.T(range);
+        public string Hint => (SettingsHelp.Text("instrument." + key) ?? "") + "\n\n" + Range;
+        public string ResetHint => (SettingsHelp.Text("editorResetOne") ?? "") + "\n\n" +
+            (original >= 0 && original < options.Length ? Localization.T(options[(int)original]) : original.ToString(CultureInfo.CurrentCulture));
+        public string[] Options => options.Select(Localization.T).ToArray();
+        public void RefreshLanguage()
+        {
+            foreach (var name in new[] { nameof(Label), nameof(Hint), nameof(ResetHint), nameof(Options), nameof(Index) })
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        }
         public Visibility NumericVisibility => options.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         public Visibility ChoiceVisibility => options.Length != 0 ? Visibility.Visible : Visibility.Collapsed;
         public double Value => InstrumentEdits.TryNumber(text, out double v) ? v : double.NaN;

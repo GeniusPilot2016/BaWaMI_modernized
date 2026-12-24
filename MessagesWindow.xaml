@@ -16,23 +16,23 @@
     <Viewbox Stretch="Uniform" VerticalAlignment="Top">
         <Canvas Width="1000" Height="700" Background="Black">
             <local:MessageBoard x:Name="board" Width="1000" Height="700"/>
-            <TextBlock Canvas.Left="8" Canvas.Top="10" Text="Playback Position" FontFamily="Consolas" Foreground="White" FontSize="11.7" FontWeight="Bold"/>
-            <TextBlock Canvas.Left="171" Canvas.Top="10" Text="Raw Message" FontFamily="Consolas" Foreground="White" FontSize="11.7" FontWeight="Bold"/>
-            <TextBlock Canvas.Left="580" Canvas.Top="10" Text="Interpreted Meaning" FontFamily="Consolas" Foreground="White" FontSize="11.7" FontWeight="Bold"/>
-            <TextBlock Canvas.Left="24" Canvas.Top="51" Text="Time" FontFamily="Consolas" Foreground="White" FontSize="10.92" FontWeight="Normal"/>
-            <TextBlock Canvas.Left="89" Canvas.Top="51" Text="Event" FontFamily="Consolas" Foreground="White" FontSize="10.92" FontWeight="Normal"/>
-            <TextBlock Canvas.Left="89" Canvas.Top="68" Text="Index" FontFamily="Consolas" Foreground="White" FontSize="10.92" FontWeight="Normal"/>
-            <TextBlock Canvas.Left="153" Canvas.Top="51" Text="Data" FontFamily="Consolas" Foreground="White" FontSize="10.92" FontWeight="Normal"/>
-            <TextBlock Canvas.Left="153" Canvas.Top="68" Text="1" FontFamily="Consolas" Foreground="White" FontSize="10.92" FontWeight="Normal"/>
-            <TextBlock Canvas.Left="203" Canvas.Top="51" Text="Data" FontFamily="Consolas" Foreground="White" FontSize="10.92" FontWeight="Normal"/>
-            <TextBlock Canvas.Left="203" Canvas.Top="68" Text="2" FontFamily="Consolas" Foreground="White" FontSize="10.92" FontWeight="Normal"/>
-            <TextBlock Canvas.Left="254" Canvas.Top="51" Text="Msg" FontFamily="Consolas" Foreground="White" FontSize="10.92" FontWeight="Normal"/>
-            <TextBlock Canvas.Left="310" Canvas.Top="51" Text="MIDI" FontFamily="Consolas" Foreground="White" FontSize="10.92" FontWeight="Normal"/>
-            <TextBlock Canvas.Left="310" Canvas.Top="68" Text="ch #" FontFamily="Consolas" Foreground="White" FontSize="10.92" FontWeight="Normal"/>
-            <TextBlock Canvas.Left="417" Canvas.Top="51" Text="Action" FontFamily="Consolas" Foreground="White" FontSize="10.92" FontWeight="Normal"/>
-            <CheckBox x:Name="log" Canvas.Left="620" Canvas.Top="68" Content="Send text to log file" Foreground="White" FontFamily="Microsoft Sans Serif" FontSize="12" Margin="0"/>
-            <CheckBox x:Name="col" Canvas.Left="790" Canvas.Top="47" Content="Colour text by message type" IsChecked="True" Foreground="White" FontFamily="Microsoft Sans Serif" FontSize="12" Margin="0"/>
-            <CheckBox x:Name="notes" Canvas.Left="790" Canvas.Top="68" Content="Show Note On/Off messages" IsChecked="True" Foreground="White" FontFamily="Microsoft Sans Serif" FontSize="12" Margin="0"/>
+            <TextBlock Canvas.Left="8" Canvas.Top="10" Text="Playback Position" FontFamily="Consolas" Foreground="White" FontSize="13" FontWeight="Bold"/>
+            <TextBlock Canvas.Left="171" Canvas.Top="10" Text="Raw Message" FontFamily="Consolas" Foreground="White" FontSize="13" FontWeight="Bold"/>
+            <TextBlock Canvas.Left="580" Canvas.Top="10" Text="Interpreted Meaning" FontFamily="Consolas" Foreground="White" FontSize="13" FontWeight="Bold"/>
+            <TextBlock Canvas.Left="24" Canvas.Top="51" Text="Time" FontFamily="Consolas" Foreground="White" FontSize="12" FontWeight="Normal"/>
+            <TextBlock Canvas.Left="80" Canvas.Top="51" Text="Event" FontFamily="Consolas" Foreground="White" FontSize="12" FontWeight="Normal"/>
+            <TextBlock Canvas.Left="80" Canvas.Top="68" Text="Index" FontFamily="Consolas" Foreground="White" FontSize="12" FontWeight="Normal"/>
+            <TextBlock Canvas.Left="148" Canvas.Top="51" Text="Data" FontFamily="Consolas" Foreground="White" FontSize="12" FontWeight="Normal"/>
+            <TextBlock Canvas.Left="148" Canvas.Top="68" Text="1" FontFamily="Consolas" Foreground="White" FontSize="12" FontWeight="Normal"/>
+            <TextBlock Canvas.Left="201" Canvas.Top="51" Text="Data" FontFamily="Consolas" Foreground="White" FontSize="12" FontWeight="Normal"/>
+            <TextBlock Canvas.Left="201" Canvas.Top="68" Text="2" FontFamily="Consolas" Foreground="White" FontSize="12" FontWeight="Normal"/>
+            <TextBlock Canvas.Left="254" Canvas.Top="51" Text="Msg" FontFamily="Consolas" Foreground="White" FontSize="12" FontWeight="Normal"/>
+            <TextBlock Canvas.Left="310" Canvas.Top="51" Text="MIDI" FontFamily="Consolas" Foreground="White" FontSize="12" FontWeight="Normal"/>
+            <TextBlock Canvas.Left="310" Canvas.Top="68" Text="ch #" FontFamily="Consolas" Foreground="White" FontSize="12" FontWeight="Normal"/>
+            <TextBlock Canvas.Left="417" Canvas.Top="51" Text="Action" FontFamily="Consolas" Foreground="White" FontSize="12" FontWeight="Normal"/>
+            <CheckBox x:Name="log" Canvas.Left="518" Canvas.Top="68" Content="Send text to log file" Foreground="White" FontFamily="Microsoft Sans Serif" FontSize="12" Margin="0"/>
+            <CheckBox x:Name="col" Canvas.Left="738" Canvas.Top="47" Content="Colour text by message type" IsChecked="True" Foreground="White" FontFamily="Microsoft Sans Serif" FontSize="12" Margin="0"/>
+            <CheckBox x:Name="notes" Canvas.Left="738" Canvas.Top="68" Content="Show Note On/Off messages" IsChecked="True" Foreground="White" FontFamily="Microsoft Sans Serif" FontSize="12" Margin="0"/>
         </Canvas>
     </Viewbox>
 </Window>
