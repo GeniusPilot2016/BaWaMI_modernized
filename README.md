@@ -570,7 +570,7 @@ AI-assisted development is part of the project's development approach. Testing, 
 
 ### Original BaWaMI
 
-**Robbi-985 / SomethingUnreal**
+**[Robbi-985 / SomethingUnreal](https://www.youtube.com/@SomethingUnreal)**
 
 Creator of the original **Basic Waveform MIDI Software Synthesizer (BaWaMI)**.
 
