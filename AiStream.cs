@@ -33,7 +33,7 @@ internal static class AiStream
             using var doc=JsonDocument.Parse(payload);
             var root=doc.RootElement;
             if(root.TryGetProperty("error",out var err) && err.ValueKind!=JsonValueKind.Null)
-                throw new InvalidDataException("Provider returned an error.");
+                throw AiApiErrors.FromPayload(payload);
             string? reason=null;
             if(provider==AiProvider.Google)
             {
@@ -71,7 +71,7 @@ internal static class AiStream
             if(reason is "length" or "MAX_TOKENS" or "max_tokens")
                 throw new InvalidDataException("Output limit reached. Request a simpler arrangement.");
             if(reason is not ("stop" or "STOP" or "end_turn" or "stop_sequence"))
-                throw new InvalidDataException("Provider returned an error.");
+                throw AiApiErrors.FromPayload($"{{\"status\":\"{reason}\"}}");
             finished=true;
         }
 

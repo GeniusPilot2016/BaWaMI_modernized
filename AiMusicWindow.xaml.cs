@@ -9,6 +9,7 @@ public partial class AiMusicWindow : Window
 {
     internal MidiSong? Song { get; private set; }
     internal byte[]? Midi { get; private set; }
+    internal string SuggestedFileName { get; private set; } = "AI Generated Music";
     internal bool Strict { get; init; } = true;
     CancellationTokenSource? pending;
     CancellationTokenSource? listing;
@@ -152,6 +153,25 @@ public partial class AiMusicWindow : Window
         else Close();
     }
 
+    static string FileStem(string prompt)
+    {
+        const string invalid = "<>:\"/\\|?*_";
+        string candidate = new(prompt.Trim().Take(72)
+            .Select(ch => char.IsControl(ch) || invalid.Contains(ch) ? ' ' : ch).ToArray());
+        candidate = string.Join(' ', candidate.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        candidate = candidate.Trim(' ', '.');
+        return candidate.Length == 0 ? "AI Generated Music" : candidate;
+    }
+
+    static string AiFileStem(string? fileName, string? title)
+    {
+        bool hasUnicodeLetters(string? value) => !string.IsNullOrWhiteSpace(value) &&
+            value.Any(ch => ch > 127 && char.IsLetter(ch));
+        string? selected = fileName;
+        if (hasUnicodeLetters(title) && !hasUnicodeLetters(fileName)) selected = title;
+        return FileStem(string.IsNullOrWhiteSpace(selected) ? "AI Generated Music" : selected);
+    }
+
     async void Generate_Click(object sender, RoutedEventArgs e)
     {
         if (pending != null || Provider.SelectedItem is not AiProvider selected) return;
@@ -189,13 +209,14 @@ public partial class AiMusicWindow : Window
             {
                 System.Diagnostics.Debug.WriteLine("[AI] No usable arrangement returned. MIDI import skipped.");
                 Status.Text=Localization.T("Invalid or incomplete arrangement. Try another model.");
-                string caption=string.IsNullOrWhiteSpace(result.Title) ? Title : result.Title;
+                string caption = Localization.T("AI Music Maker");
                 MessageBox.Show(this, result.Error ?? Status.Text, caption,
                     MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
             stage="MIDI import";
-            var song=MidiSong.ReadStream(new MemoryStream(bytes,false),"AI Generated Music.mid",Strict,timeout.Token);
+            SuggestedFileName = AiFileStem(result.FileName, result.Title);
+            var song=MidiSong.ReadStream(new MemoryStream(bytes,false),SuggestedFileName + ".mid",Strict,timeout.Token);
             timeout.Token.ThrowIfCancellationRequested();
             if(closed)return;
             // Preserve a successful selection, without copying an environment key into storage.
@@ -220,6 +241,13 @@ public partial class AiMusicWindow : Window
             string where=$"{stage} · L{(ex.LineNumber??0)+1} · B{ex.BytePositionInLine??0}";
             System.Diagnostics.Debug.WriteLine($"[AI] Invalid JSON {where}");
             Status.Text=Localization.T("Invalid JSON response.")+" "+where;
+        }
+        catch(AiApiException ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[AI] provider error status={ex.StatusCode?.ToString() ?? "none"} code={ex.ProviderCode ?? "none"}: {ex.Message}");
+            var (caption, message) = AiApiErrors.Localized(ex);
+            Status.Text = message;
+            MessageBox.Show(this, message, caption, MessageBoxButton.OK, MessageBoxImage.Error);
         }
         catch(InvalidDataException ex)
         {

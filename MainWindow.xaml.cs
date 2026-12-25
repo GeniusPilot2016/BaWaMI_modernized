@@ -294,8 +294,9 @@ public partial class MainWindow : Window
     void SaveGeneratedMidi()
     {
         if (generatedMidi is not { } bytes) return;
-        var dialog=new SaveFileDialog { FileName="AI Generated Music.mid",DefaultExt=".mid",
-            Filter=Localization.T("MIDI files")+" (*.mid)|*.mid" };
+        string suggestedName = song is null ? "AI Generated Music.mid" : Path.GetFileName(song.Name);
+        var dialog=new SaveFileDialog { FileName=suggestedName,DefaultExt=".mid",
+            Filter=Localization.T("MIDI files")+" (*.mid)|*.mid",OverwritePrompt=true };
         if (dialog.ShowDialog(this)!=true) return;
         try { File.WriteAllBytes(dialog.FileName,bytes); }
         catch(Exception error) { Show(error.Message); }

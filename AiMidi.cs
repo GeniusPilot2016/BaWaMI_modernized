@@ -59,7 +59,7 @@ internal static class AiMidi
         return patches;
     }
 
-    internal sealed record Result(byte[]? Midi, string? Error = null, string? Title = null);
+    internal sealed record Result(byte[]? Midi, string? Error = null, string? Title = null, string? FileName = null);
 
     internal static Result Convert(string text)
     {
@@ -196,6 +196,6 @@ internal static class AiMidi
         System.Buffers.Binary.BinaryPrimitives.WriteInt32BigEndian(size,(int)track.Length);
         file.Write(size);
         track.WriteTo(file);
-        return new Result(file.ToArray());
+        return new Result(file.ToArray(), Title:ResponseText("title"), FileName:ResponseText("File Name"));
     }
 }
