@@ -101,6 +101,12 @@ public sealed class ClassicSurface : FrameworkElement
         dc.DrawText(f, new Point(x, y));
     }
     static void Rect(DrawingContext d, double x, double y, double w, double h, Brush fill, Pen? pen = null) { if (w > 0 && h > 0) d.DrawRectangle(fill, pen, new Rect(x, y, w, h)); }
+    static void RoundBar(DrawingContext d, double x, double y, double w, double h, Brush fill, Pen? pen = null)
+    {
+        if (w <= 0 || h <= 0) return;
+        double radius = Math.Min(2, Math.Min(w, h) / 2);
+        d.DrawRoundedRectangle(fill, pen, new Rect(x, y, w, h), radius, radius);
+    }
     void DrawBitmap(DrawingContext dc, string name, double x, double y, double w, double h, bool transparent = false) => dc.DrawImage(Asset(name, transparent), new Rect(x, y, w, h));
     // Keep the old artwork coordinates. The title bar belongs to Windows these days.
     protected override void OnRender(DrawingContext dc)
@@ -174,7 +180,7 @@ public sealed class ClassicSurface : FrameworkElement
         else Bar(y + 34, pan, 11);
         if (Math.Abs(c.BendSemitones) > .05) Text(dc, $"{c.BendSemitones:+0.0;-0.0}", x + 1, y + 15, w - 3, 9, Cyan, TextAlignment.Center);
         var bottom = y + r.Height - 1; var hh = r.Height - 48;
-        void VBar(double bx, double bw, double v, Brush brush) { var height = Math.Clamp(v, 0, 1) * hh; Rect(dc, bx, bottom - height, bw, height, brush); }
+        void VBar(double bx, double bw, double v, Brush brush) { var height = Math.Clamp(v, 0, 1) * hh; RoundBar(dc, bx, bottom - height, bw, height, brush); }
         if (c.Muted)
         {
             // Rev134 replaces the entire lower meter with a red X. Leave the
@@ -190,8 +196,34 @@ public sealed class ClassicSurface : FrameworkElement
             var geo = new StreamGeometry(); using (var g = geo.Open()) { g.BeginFigure(new Point(x + 10 + c.Waveform[offset] * 9, y + 50), false, false); for (int j = 1; j < c.Waveform.Length; j++) g.LineTo(new Point(x + 10 + Math.Clamp(c.Waveform[(j + offset) % c.Waveform.Length], -1, 1) * 9, y + 50 + hh * j / (c.Waveform.Length - 1)), true, false); }
             dc.DrawGeometry(null, new Pen(Yellow, 1), geo);
         }
-        else if (Mode == 1 && c.NoteLevels.Length > 0) { double bw = 21.0 / c.NoteLevels.Length; for (int j = 0; j < c.NoteLevels.Length; j++) { double h = hh * Math.Clamp(c.NoteLevels[j], 0, 1); if (h > 0) Rect(dc, x + 1 + j * bw, bottom - h, Math.Max(1, bw - 1), h, Red, Frame); } }
-        else VBar(x + 2, 18, c.Level, Red);
+        else if (Mode == 1 && c.NoteLevels.Length > 0)
+        {
+            // Rev134 gives each sound channel a slice whose width follows its
+            // volume. Keep the voices in slot order and let each changed level
+            // move the boundary between this bar and the bars to its right.
+            const double meterWidth = 21.0;
+            var levels = c.NoteLevels.Select(v => Math.Clamp(v, 0, 1)).ToArray();
+            double totalLevel = levels.Sum();
+            int count = levels.Count(v => v > 0);
+            if (count > 0 && totalLevel > 0)
+            {
+                double gap = count <= 1 ? 0 : Math.Min(.8, meterWidth / (count * 2.0));
+                double usableWidth = meterWidth - gap * (count - 1);
+                var active = Enumerable.Range(0, levels.Length).Where(i => levels[i] > 0).ToArray();
+                int remaining = active.Length;
+                double left = x + 1;
+                foreach (int index in active)
+                {
+                    double level = levels[index];
+                    double barWidth = usableWidth * level / totalLevel;
+                    double h = hh * level;
+                    RoundBar(dc, left, bottom - h, barWidth, h, Red, Frame);
+                    left += barWidth + (remaining > 1 ? gap : 0);
+                    remaining--;
+                }
+            }
+        }
+        else VBar(x + 2, 21, c.Level, Red);
         VBar(x + 23, 10, c.Volume / 127.0, c.Override.Volume.HasValue ? Locked : Blue);
         VBar(x + 33, 10, c.Expression / 127.0, c.Override.Expression.HasValue ? Locked : LightBlue);
         VBar(x + 43, 10, 1 - c.Aftertouch / 127.0, Blue);
