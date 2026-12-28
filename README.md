@@ -70,7 +70,6 @@ The goal is simple:
 |---|---|
 | 🎹 **MIDI Playback** | Play MIDI files using classic waveform-based software synthesis. |
 | 🔊 **Physical PC Speaker** | Play music through compatible internal PC speakers using PawnIO. |
-| 🎧 **PC Speaker Emulation** | Experience retro PC speaker-style audio through ordinary sound devices. |
 | 🤖 **AI Music Creator** | Generate original MIDI music from natural-language prompts. |
 | 🌊 **Waveform Synthesis** | Explore classic waveform shapes and distinctive synthesized sounds. |
 | 🎛️ **Instrument Editor** | Customize instruments and experiment with sound synthesis. |
@@ -148,7 +147,6 @@ BaWaMI Modernized preserves the spirit of waveform-based MIDI synthesis while re
 - Classic waveform-based instrument synthesis.
 - Configurable instruments and percussion.
 - Real-time MIDI playback.
-- PC speaker-style sound emulation.
 - Manual MIDI channel overrides.
 - Audio rendering and export.
 - Audio safety and protection mechanisms.
