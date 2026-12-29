@@ -919,5 +919,8 @@
   "Deadline exceeded": "Zaman sınırı aşıldı",
   "The provider did not complete the request before its deadline.": "Sağlayıcı isteği son tarih dolmadan tamamlayamadı.",
   "AI request failed": "Yapay zekâ isteği başarısız",
-  "The AI provider could not complete the request.": "Yapay zekâ sağlayıcısı isteği tamamlayamadı."
+  "The AI provider could not complete the request.": "Yapay zekâ sağlayıcısı isteği tamamlayamadı.",
+  "Waiting for provider…": "Sağlayıcı bekleniyor…",
+  "Creating MIDI…": "MIDI oluşturuluyor…",
+  "Loading generated MIDI…": "Oluşturulan MIDI yükleniyor…"
 }

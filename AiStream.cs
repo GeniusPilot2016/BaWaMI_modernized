@@ -154,13 +154,17 @@ internal static class AiStream
         void Report()
         {
             int index=number++;
-            var values=tuple.ToString().Split(',');
+            // Debug console I/O for every note can dominate generation on a
+            // long arrangement. Keep the live event trace useful but sampled.
+            if(index!=0 && (index&127)!=0)return;
+            string raw=tuple.ToString();
+            var values=raw.Split(',');
             if(values.Length!=5 || !int.TryParse(values[0],out int start) ||
                 !int.TryParse(values[1],out int length) || !int.TryParse(values[2],out int channel) ||
                 !int.TryParse(values[3],out int pitch) || !int.TryParse(values[4],out int velocity) ||
-                start<0 || length<1 || channel is <1 or >16 || pitch is <0 or >127 || velocity is <1 or >127)
+                start<0 || length<1 || channel is <0 or >16 || pitch is <0 or >127 || velocity is <1 or >127)
             {
-                Debug.WriteLine($"[AI generating] pattern={pattern-1} invalid tuple index={index}");
+                Debug.WriteLine($"[AI generating] pattern={pattern-1} invalid tuple index={index} values=[{raw}]");
                 return;
             }
             string prefix=$"[AI generating] pattern={pattern-1} index={index} ch={channel} note={pitch}";

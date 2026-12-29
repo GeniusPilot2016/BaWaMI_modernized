@@ -42,6 +42,7 @@ public sealed partial class ConfigWindow : Window
     ScopePlot? modPreview; CheckBox? animate;
     Button? apply;
     int current; bool building = true, dirty, updatingLanguage; double phase;
+    int soundDeviceScan, midiInputScan, midiOutputScan, arduinoPortScan;
     // Preview only the XAML when no runtime services are supplied.
     public ConfigWindow()
     {
@@ -114,7 +115,7 @@ public sealed partial class ConfigWindow : Window
         AddHandler(Mouse.MouseMoveEvent, new MouseEventHandler(ShowHoverDescription), true);
         MouseLeave += (_, _) => { hoverDescription = null; Message(DefaultHelp); };
         previewTimer.Tick += (_, _) => { if (current == 3 && animate?.IsChecked == true) { phase = (phase + .025) % 1; Preview(); } }; previewTimer.Start();
-        Closing += (_, e) => { if (!editor.ConfirmChanges()) { e.Cancel = true; return; } if (dirty && !Commit()) { var choice = MessageBox.Show(this, Localization.T("The settings could not be applied. Close and discard the unapplied changes?"), Localization.T("Configuration"), MessageBoxButton.YesNo, MessageBoxImage.Warning); e.Cancel = choice != MessageBoxResult.Yes; } }; Closed += (_, _) => previewTimer.Stop();
+        Closing += (_, e) => { if (!editor.ConfirmChanges()) { e.Cancel = true; return; } if (dirty && !Commit()) { var choice = MessageBox.Show(this, Localization.T("The settings could not be applied. Close and discard the unapplied changes?"), Localization.T("Configuration"), MessageBoxButton.YesNo, MessageBoxImage.Warning); e.Cancel = choice != MessageBoxResult.Yes; } }; Closed += (_, _) => { previewTimer.Stop(); Interlocked.Increment(ref soundDeviceScan); Interlocked.Increment(ref midiInputScan); Interlocked.Increment(ref midiOutputScan); Interlocked.Increment(ref arduinoPortScan); };
         building = false; Select(0);
     }
     // The old label widths are rather optimistic with some Windows fonts. Fit them to the available space.
@@ -290,14 +291,34 @@ public sealed partial class ConfigWindow : Window
 
     void BuildSound(SoundSettings c)
     {
-        var dev = new[] { "Default sound device" }.Concat(Enumerable.Range(0, WaveOut.DeviceCount).Select(i => WaveOut.GetCapabilities(i).ProductName)).ToArray();
+        var dev = new[] { "Default sound device" };
         string[] DeviceNames() => dev.Select(s => "[NAudio]  " + (s == "Default sound device" ? Localization.T(s) : s)).ToArray();
-        refreshSoundDevices = () => {
-            int selectedDevice = c.Combo4.SelectedIndex;
-            c.Combo4.ItemsSource = DeviceNames();
-            c.Combo4.SelectedIndex = selectedDevice;
-        };
+        async Task RefreshDevices()
+        {
+            int scan = Interlocked.Increment(ref soundDeviceScan);
+            c.Combo4.IsEnabled = false;
+            try
+            {
+                var found = await Task.Run(() => new[] { "Default sound device" }
+                    .Concat(Enumerable.Range(0, WaveOut.DeviceCount)
+                        .Select(i => WaveOut.GetCapabilities(i).ProductName)).ToArray());
+                if (scan != Volatile.Read(ref soundDeviceScan)) return;
+                dev = found;
+                bool wasUpdating = updatingLanguage; updatingLanguage = true;
+                try
+                {
+                    c.Combo4.ItemsSource = DeviceNames();
+                    c.Combo4.SelectedIndex = Math.Max(0, Array.IndexOf(dev, draft.SoundDevice));
+                    if (c.Combo4.SelectedIndex >= 0) draft.SoundDevice = dev[c.Combo4.SelectedIndex];
+                }
+                finally { updatingLanguage = wasUpdating; }
+            }
+            catch (Exception error) { System.Diagnostics.Debug.WriteLine($"[Config] Sound device scan failed: {error.GetType().Name}"); }
+            finally { if (scan == Volatile.Read(ref soundDeviceScan)) c.Combo4.IsEnabled = true; }
+        }
+        refreshSoundDevices = () => _ = RefreshDevices();
         Combo(c.Combo4, DeviceNames(), Math.Max(0, Array.IndexOf(dev, draft.SoundDevice)), i => draft.SoundDevice = dev[i]);
+        _ = RefreshDevices();
         var val = c.Label6; int[] samples = { 512, 1024, 2048, 4096, 8192, 16384 }; int selected = Enumerable.Range(0, samples.Length).MinBy(i => Math.Abs(samples[i] - draft.Latency * 44.1)); SetLabelText(val, $"({samples[selected]} = ~{samples[selected] / 44} ms)");
         var slider = Slide(c.Slide7, 0, 5, selected, v => { int n = samples[(int)Math.Round(v)]; draft.Latency = (int)Math.Round(n / 44.1); SetLabelText(val, $"({n} = ~{n / 44} ms)"); }, 5); slider.IsSnapToTickEnabled = true;
         Check(c.CheckMixSoundTo8Bit, draft.Engine.Mix8Bit, v => E(o => o with { Mix8Bit = v }));
@@ -388,10 +409,31 @@ public sealed partial class ConfigWindow : Window
     }
     void BuildInput(InputSettings c)
     {
-        var list = Devices(true); string selected = draft.InputDevice; ComboBox? activeCombo = null; var enable = Check(c.CheckEnableLiveMIDIInput, selected != "Disabled", v => { draft.InputDevice = v ? (activeCombo?.SelectedItem as string ?? list.FirstOrDefault() ?? "Disabled") : "Disabled"; });
-        var combo = Combo(c.Combo4, list, Array.IndexOf(list, selected), i => { if (enable.IsChecked == true) draft.InputDevice = list[i]; });
-        activeCombo = combo; if (combo.SelectedIndex < 0 && list.Length > 0) combo.SelectedIndex = 0;
-        Btn(c.BtnRefresh, () => { list = Devices(true); combo.ItemsSource = list; combo.SelectedIndex = Array.IndexOf(list, draft.InputDevice); if (combo.SelectedIndex < 0 && list.Length > 0) combo.SelectedIndex = 0; });
+        var list = Array.Empty<string>(); string selected = draft.InputDevice; ComboBox? activeCombo = null; var enable = Check(c.CheckEnableLiveMIDIInput, selected != "Disabled", v => { draft.InputDevice = v ? (activeCombo?.SelectedItem as string ?? list.FirstOrDefault() ?? "Disabled") : "Disabled"; });
+        var combo = Combo(c.Combo4, list, -1, i => { if (enable.IsChecked == true) draft.InputDevice = list[i]; });
+        activeCombo = combo;
+        combo.IsEnabled = false;
+        async Task RefreshDevices()
+        {
+            int scan = Interlocked.Increment(ref midiInputScan); c.BtnRefresh.IsEnabled = false;
+            try
+            {
+                var found = await Task.Run(() => Devices(true));
+                if (scan != Volatile.Read(ref midiInputScan)) return;
+                bool wasUpdating = updatingLanguage; updatingLanguage = true;
+                try
+                {
+                    list = found; combo.ItemsSource = list; combo.SelectedIndex = Array.IndexOf(list, draft.InputDevice);
+                    if (combo.SelectedIndex < 0 && list.Length > 0) combo.SelectedIndex = 0;
+                    if (enable.IsChecked == true && combo.SelectedItem is string selectedDevice) draft.InputDevice = selectedDevice;
+                }
+                finally { updatingLanguage = wasUpdating; }
+            }
+            catch (Exception error) { System.Diagnostics.Debug.WriteLine($"[Config] MIDI input scan failed: {error.GetType().Name}"); }
+            finally { if (scan == Volatile.Read(ref midiInputScan)) c.BtnRefresh.IsEnabled = true; }
+        }
+        Btn(c.BtnRefresh, () => _ = RefreshDevices());
+        _ = RefreshDevices();
         var curve = c.VelocityPlot; void Curve(double v) => curve.Update(Enumerable.Range(0, 128).Select(i => (float)(Math.Pow(i / 127.0, Math.Pow(4, 1 - 2 * v)) * 2 - 1)).ToArray());
         Check(c.CheckUseCustomNoteVelocityCurve, draft.CustomVelocity, v => draft.CustomVelocity = v); Slide(c.Slide7, 0, 1, draft.VelocityCurve, v => { draft.VelocityCurve = v; Curve(v); }, 8); Curve(draft.VelocityCurve);
         Check(c.CheckUseCustomMIDIChannelMap, draft.CustomMap, v => draft.CustomMap = v);
@@ -400,9 +442,30 @@ public sealed partial class ConfigWindow : Window
     }
     void BuildOutput(OutputSettings c)
     {
-        var list = Devices(false); ComboBox? activeCombo = null; var enable = Check(c.CheckEnableMIDIOutput, draft.OutputDevice != "Disabled", v => draft.OutputDevice = v ? (activeCombo?.SelectedItem as string ?? list.FirstOrDefault() ?? "Disabled") : "Disabled");
-        var combo = Combo(c.Combo4, list, Array.IndexOf(list, draft.OutputDevice), i => { if (enable.IsChecked == true) draft.OutputDevice = list[i]; }); activeCombo = combo; if (combo.SelectedIndex < 0 && list.Length > 0) combo.SelectedIndex = 0;
-        Btn(c.BtnRefresh, () => { list = Devices(false); combo.ItemsSource = list; combo.SelectedIndex = Array.IndexOf(list, draft.OutputDevice); if (combo.SelectedIndex < 0 && list.Length > 0) combo.SelectedIndex = 0; });
+        var list = Array.Empty<string>(); ComboBox? activeCombo = null; var enable = Check(c.CheckEnableMIDIOutput, draft.OutputDevice != "Disabled", v => draft.OutputDevice = v ? (activeCombo?.SelectedItem as string ?? list.FirstOrDefault() ?? "Disabled") : "Disabled");
+        var combo = Combo(c.Combo4, list, -1, i => { if (enable.IsChecked == true) draft.OutputDevice = list[i]; }); activeCombo = combo;
+        combo.IsEnabled = false;
+        async Task RefreshDevices()
+        {
+            int scan = Interlocked.Increment(ref midiOutputScan); c.BtnRefresh.IsEnabled = false;
+            try
+            {
+                var found = await Task.Run(() => Devices(false));
+                if (scan != Volatile.Read(ref midiOutputScan)) return;
+                bool wasUpdating = updatingLanguage; updatingLanguage = true;
+                try
+                {
+                    list = found; combo.ItemsSource = list; combo.SelectedIndex = Array.IndexOf(list, draft.OutputDevice);
+                    if (combo.SelectedIndex < 0 && list.Length > 0) combo.SelectedIndex = 0;
+                    if (enable.IsChecked == true && combo.SelectedItem is string selectedDevice) draft.OutputDevice = selectedDevice;
+                }
+                finally { updatingLanguage = wasUpdating; }
+            }
+            catch (Exception error) { System.Diagnostics.Debug.WriteLine($"[Config] MIDI output scan failed: {error.GetType().Name}"); }
+            finally { if (scan == Volatile.Read(ref midiOutputScan)) c.BtnRefresh.IsEnabled = true; }
+        }
+        Btn(c.BtnRefresh, () => _ = RefreshDevices());
+        _ = RefreshDevices();
         Check(c.CheckSendFilePlayback, draft.SendFile, v => draft.SendFile = v); Check(c.CheckEchoLiveMIDIInput, draft.EchoInput, v => draft.EchoInput = v); Check(c.CheckSendSysExMessages, draft.SendSysEx, v => draft.SendSysEx = v); Check(c.CheckSendResetAtStartOfPlayback, draft.ResetAtStart, v => draft.ResetAtStart = v);
         Combo(c.Combo10, ResetNames(), draft.ResetType, i => draft.ResetType = i);
     }
@@ -457,9 +520,26 @@ public sealed partial class ConfigWindow : Window
         highHz = Num(c.Num18, Point().HighHz, v => Save(Point() with { HighHz = (int)v }), 1, 20000);
         setLow = Btn(c.BtnSet, () => Save(Point() with { Low = speed }));
         setHigh = Btn(c.BtnSet20, () => Save(Point() with { High = speed }));
-        var ports = System.IO.Ports.SerialPort.GetPortNames();
-        var port = Combo(c.Combo22, ports, Math.Max(0, Array.IndexOf(ports, draft.Motors.Port)), i => { });
-        Btn(c.BtnRefresh, () => { port.ItemsSource = System.IO.Ports.SerialPort.GetPortNames(); port.SelectedIndex = 0; });
+        var ports = Array.Empty<string>();
+        var port = Combo(c.Combo22, ports, -1, i => { });
+        async Task RefreshPorts()
+        {
+            int scan = Interlocked.Increment(ref arduinoPortScan);
+            port.IsEnabled = false;
+            try
+            {
+                var found = await Task.Run(System.IO.Ports.SerialPort.GetPortNames);
+                if (scan != Volatile.Read(ref arduinoPortScan)) return;
+                ports = found;
+                port.ItemsSource = ports;
+                port.SelectedIndex = Array.IndexOf(ports, draft.Motors.Port);
+                if (port.SelectedIndex < 0 && ports.Length > 0) port.SelectedIndex = 0;
+            }
+            catch (Exception error) { System.Diagnostics.Debug.WriteLine($"[Config] Arduino port scan failed: {error.GetType().Name}"); }
+            finally { if (scan == Volatile.Read(ref arduinoPortScan)) port.IsEnabled = !output.Active; }
+        }
+        Btn(c.BtnRefresh, () => _ = RefreshPorts());
+        _ = RefreshPorts();
         var connect = Btn(c.BtnConnect, () => {
             if (output.Active) { testing = false; slider.Value = 0; Refresh(); output.Disconnect(); }
             else if (port.SelectedItem is string name)

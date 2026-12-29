@@ -919,5 +919,8 @@
   "Deadline exceeded": "Срок ожидания истёк",
   "The provider did not complete the request before its deadline.": "Поставщик не завершил запрос до истечения срока.",
   "AI request failed": "Ошибка запроса ИИ",
-  "The AI provider could not complete the request.": "Поставщик ИИ не смог выполнить запрос."
+  "The AI provider could not complete the request.": "Поставщик ИИ не смог выполнить запрос.",
+  "Waiting for provider…": "Ожидание ответа поставщика…",
+  "Creating MIDI…": "Создание MIDI…",
+  "Loading generated MIDI…": "Загрузка созданного MIDI…"
 }

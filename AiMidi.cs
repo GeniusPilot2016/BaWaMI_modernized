@@ -96,6 +96,20 @@ internal static class AiMidi
         const int maxSteps=int.MaxValue/ticksPerStep;
         var events=new List<(int Tick,int Status,int Pitch,int Velocity)>();
         var sectionTicks=new int[sections];
+        var reportedInvalidNotes=new HashSet<string>(StringComparer.Ordinal);
+        // Some text models number MIDI channels from zero despite the prompt's
+        // one-based wording. Detect that convention across the complete score,
+        // then shift every channel together so channel relationships are kept.
+        bool zeroBasedChannels=false;
+        for(int p=0;p<patternCount && !zeroBasedChannels;p++)
+        {
+            var candidateNotes=Field(patterns[p],"notes");
+            for(int n=0;n<Size(candidateNotes);n++)
+                if(Size(candidateNotes[n])==5 && Number(candidateNotes[n][2])==0)
+                { zeroBasedChannels=true; break; }
+        }
+        if(zeroBasedChannels)
+            System.Diagnostics.Debug.WriteLine("[AI] Detected zero-based MIDI channels; converting 0..15 to 1..16");
         int offset=0,section=0;
         foreach(var reference in order.EnumerateArray())
         {
@@ -118,15 +132,18 @@ internal static class AiMidi
                 string at=$"{path}notes[{i}]";
                 if(Size(note)!=5)
                 {
-                    System.Diagnostics.Debug.WriteLine($"[AI] Skipping malformed note at {at}");
+                    if(reportedInvalidNotes.Add(at))
+                        System.Diagnostics.Debug.WriteLine($"[AI] Skipping malformed note at {at}: expected 5 values, got {Size(note)}");
                     continue;
                 }
                 int start=Number(note[0]),length=Number(note[1]),channel=Number(note[2]);
                 int pitch=Number(note[3]),velocity=Number(note[4]);
+                if(zeroBasedChannels && channel is >=0 and <=15)channel++;
                 if(start<0 || start>=steps || length<1 || length>maxSteps-offset-start ||
                     channel is <1 or >16 || pitch is <0 or >127 || velocity is <1 or >127)
                 {
-                    System.Diagnostics.Debug.WriteLine($"[AI] Skipping out-of-range note at {at}");
+                    if(reportedInvalidNotes.Add(at))
+                        System.Diagnostics.Debug.WriteLine($"[AI] Skipping out-of-range note at {at}: start={start}, length={length}, steps={steps}, channel={channel}, pitch={pitch}, velocity={velocity}");
                     continue;
                 }
                 int tick=(offset+start)*ticksPerStep;
@@ -147,7 +164,7 @@ internal static class AiMidi
         // A same-key retrigger supersedes the earlier release. Track the
         // number of outstanding releases and send only the final Note Off.
         var active = new int[16,128];
-        var system = AiSysEx.Read(root,sectionTicks,events[^1].Tick);
+        var system = AiSysEx.Read(root,sectionTicks,events[^1].Tick,zeroBasedChannels);
         int previous=0, nextSystem=0;
         bool invalidDelta=false;
         foreach(var e in events)
@@ -171,7 +188,6 @@ internal static class AiMidi
         }
         void EmitDelta(int tick,byte status,byte pitch,byte velocity)
         {
-            System.Diagnostics.Debug.WriteLine($"[AI arranged] tick={tick} {(velocity==0 ? "Note Off" : "Note On")} ch={(status&15)+1} note={pitch} velocity={velocity}");
             WriteDelta(tick);
             Emit(status,pitch,velocity);
         }

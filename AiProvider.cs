@@ -109,7 +109,10 @@ internal static class AiRequest
     steps: positive integer duration of that pattern in steps.
     notes: nonempty array of [startStep,lengthSteps,channel,pitch,velocity] integer
     arrays. Starts are local to the pattern, from zero. Length is positive. End must
-    be at or before steps. Channels 1..16, channel 10 reserved for percussion,
+    be at or before steps. Channel numbers are one-based: use 1 for the first MIDI
+    channel and 16 for the last; channel 0 is invalid. For example, [0,24,1,64,90]
+    is a note at step 0, length 24, on MIDI channel 1, pitch 64, velocity 90.
+    Channels 1..16, channel 10 reserved for percussion,
     pitch 0..127, velocity 1..127. No overlapping instances of one pitch on one
     channel. Simultaneous different pitches are allowed. Use at most 300 note arrays
     across pattern definitions to keep the response compact.
@@ -137,7 +140,7 @@ internal static class AiRequest
     }
 
     internal static async Task<string> Generate(AiProvider provider, string model, string key,
-        string brief, bool extendedThinking, CancellationToken token)
+        string brief, bool extendedThinking, CancellationToken token, Func<Task>? responseStarted = null)
     {
         string instructions = Instructions(extendedThinking);
         string url;
@@ -205,6 +208,8 @@ internal static class AiRequest
             System.Diagnostics.Debug.WriteLine($"[AI] provider error HTTP {(int)response.StatusCode}: {diagnostic}");
             throw AiApiErrors.FromResponse((int)response.StatusCode, diagnostic);
         }
+        if (responseStarted != null)
+            await responseStarted().ConfigureAwait(false);
         // A few compatible gateways use a single JSON envelope even when streaming was requested.
         if (!string.Equals(response.Content.Headers.ContentType?.MediaType,"application/json",StringComparison.OrdinalIgnoreCase))
             return await AiStream.Read(response,provider,token).ConfigureAwait(false);

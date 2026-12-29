@@ -24,6 +24,7 @@ public partial class MainWindow : Window
     readonly int savedBackend;
     bool temporarySoundCard;
     CancellationTokenSource? exporting;
+    CancellationTokenSource? seeking;
     double rendered;
     void SaveSettings()
     {
@@ -82,7 +83,7 @@ public partial class MainWindow : Window
         if (args.FileName != null) Loaded += (_, _) => Load(args.FileName, args);
         else args.Apply(Synth);
         Closing += (_, e) => { if (exporting != null) { e.Cancel = true; exporting.Cancel(); } };
-        Closed += (_, _) => { closed = true; loading?.Cancel(); timer.Stop(); Motors.Dispose(); output.Dispose(); CloseInput(); midiQueue.Dispose(); CloseMidiOut(); try { settings.Loop = Synth.Loop; SaveSettings(); } catch { } };
+        Closed += (_, _) => { closed = true; loading?.Cancel(); seeking?.Cancel(); timer.Stop(); Motors.Dispose(); output.Dispose(); CloseInput(); midiQueue.Dispose(); CloseMidiOut(); try { settings.Loop = Synth.Loop; SaveSettings(); } catch { } };
     }
     // Native Windows 11 DWM attributes; 36 is TEXT, not the border.
     private const int DwmwaBorderColor = 34;
@@ -229,7 +230,7 @@ public partial class MainWindow : Window
         }
         Synth.Play();
     }
-    public void ResetMidi() { loading?.Cancel(); Synth.Stop(); ClearCpuWarning(); MidiPanic(); Show("All notes off; transport reset."); }
+    public void ResetMidi() { loading?.Cancel(); seeking?.Cancel(); Synth.Stop(); ClearCpuWarning(); MidiPanic(); Show("All notes off; transport reset."); }
     void ClearCpuWarning() { output.ResetLoadMeter(); Player.CpuLow = false; UpdatePlayer(); }
     void ApplyChannels(int ch, Action<int> action) { if (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift)) { for (int i = 0; i < 16; i++) action(i); } else action(ch); }
     void ToggleMute(int ch) { bool muted = !Synth.Snapshot()[ch].Muted; ApplyChannels(ch, i => Synth.Mute(i, muted)); }
@@ -307,6 +308,7 @@ public partial class MainWindow : Window
     void InstallSong(MidiSong loaded, Rev134Arguments? args, byte[]? generated)
     {
         double start = args?.StartTime(loaded) ?? 0;
+        seeking?.Cancel();
         MidiPanic();
         song = loaded;
         if (settings.ClearOverrides) Synth.ClearOverrides();
@@ -356,7 +358,21 @@ public partial class MainWindow : Window
     void PlayPause() { if (Synth.Playing) { Synth.Pause(); ClearCpuWarning(); MidiPanic(); } else if (song == null) Show("Open a MIDI file first."); else if (!outputReady) Show("Select a working output in Configuration."); else StartPlayback(); }
     void Stop_Click(object s, RoutedEventArgs e) => ResetMidi();
     void Panic_Click(object s, RoutedEventArgs e) { Synth.Panic(); MidiPanic(); Show("All notes off."); }
-    void Seek(double pos) { MidiPanic(); Synth.Seek(pos); ClearCpuWarning(); }
+    async void Seek(double pos)
+    {
+        if (song == null || loading != null) return;
+        seeking?.Cancel();
+        using var request = new CancellationTokenSource();
+        seeking = request;
+        MidiPanic();
+        try
+        {
+            await Task.Run(() => Synth.Seek(pos, request.Token), request.Token);
+            if (!closed && ReferenceEquals(seeking, request)) ClearCpuWarning();
+        }
+        catch (OperationCanceledException) { }
+        finally { if (ReferenceEquals(seeking, request)) seeking = null; }
+    }
     // This is the display timer. Actual MIDI timing comes from the output/synth clock.
     void Tick(object? sender, EventArgs e)
     {

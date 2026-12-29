@@ -919,5 +919,8 @@
   "Deadline exceeded": "Frist überschritten",
   "The provider did not complete the request before its deadline.": "Der Anbieter hat die Anfrage nicht vor Ablauf der Frist abgeschlossen.",
   "AI request failed": "KI-Anfrage fehlgeschlagen",
-  "The AI provider could not complete the request.": "Der KI-Anbieter konnte die Anfrage nicht abschließen."
+  "The AI provider could not complete the request.": "Der KI-Anbieter konnte die Anfrage nicht abschließen.",
+  "Waiting for provider…": "Warte auf den Anbieter…",
+  "Creating MIDI…": "MIDI wird erstellt…",
+  "Loading generated MIDI…": "Generierte MIDI-Datei wird geladen…"
 }

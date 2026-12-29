@@ -38,7 +38,7 @@ internal static class AiSysEx
             int.TryParse(v.ToString(),out int number) ? number : -1;
     }
 
-    static byte[]? Encode(JsonElement item,string kind)
+    static byte[]? Encode(JsonElement item,string kind,bool zeroBasedChannels)
     {
         if(kind=="text")
         {
@@ -68,13 +68,14 @@ internal static class AiSysEx
         }
         int address=kind switch { "reverb"=>0x22,"chorus"=>0x21,"pan"=>0x1c,_=>-1 };
         int channel=Integer(item,"channel"), value=Integer(item,"value");
+        if(zeroBasedChannels && channel is >=0 and <=15)channel++;
         if(address<0 || channel is <1 or >16 || value is <0 or >127 || (kind=="pan" && value==0))return null;
         // GS part 0 maps to MIDI channel 10. Parts 1..9 map to channels 1..9.
         int part=channel==10?0:channel<10?channel:channel-1;
         return Packet(0x42,0x40,(byte)(0x10|part),(byte)address,new[]{(byte)value});
     }
 
-    internal static List<Cue> Read(JsonElement root,int[] starts,int lastTick)
+    internal static List<Cue> Read(JsonElement root,int[] starts,int lastTick,bool zeroBasedChannels=false)
     {
         var cues=new List<Cue>();
         var items=Get(root,"sysex");
@@ -87,7 +88,7 @@ internal static class AiSysEx
                 int section=Integer(item,"section");
                 var type=Get(item,"type");
                 string kind=type.ValueKind==JsonValueKind.String ? type.GetString()!.Trim().ToLowerInvariant() : "";
-                var payload=Encode(item,kind);
+                var payload=Encode(item,kind,zeroBasedChannels);
                 if(payload==null || section<0 || section>=starts.Length || starts[section]>=lastTick)
                 {
                     Debug.WriteLine($"[AI] Skipped invalid SysEx event {i}");

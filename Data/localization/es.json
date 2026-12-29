@@ -919,5 +919,8 @@
   "Deadline exceeded": "Plazo excedido",
   "The provider did not complete the request before its deadline.": "El proveedor no completó la solicitud antes del plazo.",
   "AI request failed": "Error en la solicitud de IA",
-  "The AI provider could not complete the request.": "El proveedor de IA no pudo completar la solicitud."
+  "The AI provider could not complete the request.": "El proveedor de IA no pudo completar la solicitud.",
+  "Waiting for provider…": "Esperando al proveedor…",
+  "Creating MIDI…": "Creando el MIDI…",
+  "Loading generated MIDI…": "Cargando el MIDI generado…"
 }

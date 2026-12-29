@@ -289,7 +289,7 @@ public sealed partial class Synth : ISampleProvider
     public void Stop() { lock (sync) { playing = false; Reset(); } }
     public void Panic() { lock (sync) { protection.Reset(); lastEffectFrame = -1000000; voices.Clear(); Array.Clear(echoL); Array.Clear(echoR); Array.Clear(chorusL); Array.Clear(chorusR); Array.Clear(channelScope); } }
     // Replay the controller/program history so that jumping into the middle does not change all the instruments.
-    public void Seek(double seconds)
+    public void Seek(double seconds, CancellationToken cancellation=default)
     {
         lock (sync)
         {

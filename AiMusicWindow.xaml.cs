@@ -2,6 +2,7 @@ using Bawami.Engine;
 using System.IO;
 using System.Net.Http;
 using System.Windows;
+using System.Windows.Threading;
 
 namespace Bawami;
 
@@ -50,7 +51,12 @@ public partial class AiMusicWindow : Window
         Prompt.TextChanged += (_,_) => PromptExample.Visibility =
             string.IsNullOrWhiteSpace(Prompt.Text) ? Visibility.Visible : Visibility.Collapsed;
         Provider.ItemsSource = Enum.GetValues<AiProvider>();
-        Provider.SelectionChanged += (_,_) => { if (IsLoaded) UpdateProfile(); };
+        Provider.SelectionChanged += (_,_) =>
+        {
+            if (!IsLoaded) return;
+            if (Provider.SelectedItem is AiProvider selected) AiProfiles.SetPreferred(selected);
+            UpdateProfile();
+        };
         Loaded += (_,_) => UpdateProfile();
         Provider.SelectedItem = AiProfiles.Preferred();
         Closed += (_,_) => { closed=true; listing?.Cancel(); pending?.Cancel(); };
@@ -107,7 +113,11 @@ public partial class AiMusicWindow : Window
                 return;
             }
             Status.Text = Localization.T("Loading models…");
-            var items = await AiCatalog.ListAsync(selected,key,request.Token);
+            // Keep provider setup, pagination, JSON parsing, filtering, and
+            // sorting away from the WPF dispatcher, even for a fast response.
+            await Dispatcher.InvokeAsync(static () => { }, DispatcherPriority.ContextIdle);
+            var items = await Task.Run(
+                () => AiCatalog.ListAsync(selected, key, request.Token), request.Token);
             request.Token.ThrowIfCancellationRequested();
             if (closed || listing != request) return;
             Models.ItemsSource = items;
@@ -194,12 +204,21 @@ public partial class AiMusicWindow : Window
         timeout.CancelAfter(TimeSpan.FromMinutes(3));
         pending=stop;
         Account.IsEnabled=Prompt.IsEnabled=GenerateButton.IsEnabled=false;
-        Status.Text=Localization.T("Generating music…");
+        Status.Text=Localization.T("Waiting for provider…");
         string stage="AI stream";
         try
         {
-            var text=await AiRequest.Generate(selected,model,key,brief,ExtendedThinking.IsChecked == true,timeout.Token);
+            // Let WPF paint the waiting state before SendAsync can spend time on
+            // connection setup, provider queueing, or the streamed response.
+            await Dispatcher.InvokeAsync(static () => { }, DispatcherPriority.ContextIdle);
+            var text=await AiRequest.Generate(selected,model,key,brief,ExtendedThinking.IsChecked == true,timeout.Token,
+                () => Dispatcher.InvokeAsync(() =>
+                {
+                    if (!closed) Status.Text=Localization.T("Generating music…");
+                }, DispatcherPriority.ContextIdle).Task);
             timeout.Token.ThrowIfCancellationRequested();
+            Status.Text=Localization.T("Creating MIDI…");
+            await Dispatcher.InvokeAsync(static () => { }, DispatcherPriority.ContextIdle);
             stage="JSON → MIDI";
             System.Diagnostics.Debug.WriteLine($"[AI] response text length={text.Length}");
             var result=await Task.Run(()=>AiMidi.Convert(text),timeout.Token);
@@ -216,7 +235,11 @@ public partial class AiMusicWindow : Window
             }
             stage="MIDI import";
             SuggestedFileName = AiFileStem(result.FileName, result.Title);
-            var song=MidiSong.ReadStream(new MemoryStream(bytes,false),SuggestedFileName + ".mid",Strict,timeout.Token);
+            Status.Text=Localization.T("Loading generated MIDI…");
+            await Dispatcher.InvokeAsync(static () => { }, DispatcherPriority.ContextIdle);
+            var song=await Task.Run(
+                ()=>MidiSong.ReadStream(new MemoryStream(bytes,false),SuggestedFileName + ".mid",Strict,timeout.Token),
+                timeout.Token);
             timeout.Token.ThrowIfCancellationRequested();
             if(closed)return;
             // Preserve a successful selection, without copying an environment key into storage.
@@ -226,6 +249,7 @@ public partial class AiMusicWindow : Window
                 try { AiProfiles.Save(selected, latest); }
                 catch (Exception) { /* Preference storage is optional for successful imports. */ }
             }
+            AiProfiles.SetPreferred(selected);
             System.Diagnostics.Debug.WriteLine($"[AI] import ready bytes={bytes.Length} messages={song.Messages.Count} seconds={song.Duration:F2}");
             Midi=bytes;
             Song=song;

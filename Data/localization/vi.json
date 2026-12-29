@@ -919,5 +919,8 @@
   "Deadline exceeded": "Đã quá thời hạn",
   "The provider did not complete the request before its deadline.": "Nhà cung cấp không hoàn tất yêu cầu trước thời hạn.",
   "AI request failed": "Yêu cầu AI thất bại",
-  "The AI provider could not complete the request.": "Nhà cung cấp AI không thể hoàn tất yêu cầu."
+  "The AI provider could not complete the request.": "Nhà cung cấp AI không thể hoàn tất yêu cầu.",
+  "Waiting for provider…": "Đang chờ nhà cung cấp…",
+  "Creating MIDI…": "Đang tạo MIDI…",
+  "Loading generated MIDI…": "Đang tải MIDI đã tạo…"
 }

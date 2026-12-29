@@ -919,5 +919,8 @@
   "Deadline exceeded": "Перевищено граничний час",
   "The provider did not complete the request before its deadline.": "Постачальник не завершив запит до завершення строку.",
   "AI request failed": "Помилка запиту ШІ",
-  "The AI provider could not complete the request.": "Постачальник ШІ не зміг виконати запит."
+  "The AI provider could not complete the request.": "Постачальник ШІ не зміг виконати запит.",
+  "Waiting for provider…": "Очікування відповіді постачальника…",
+  "Creating MIDI…": "Створення MIDI…",
+  "Loading generated MIDI…": "Завантаження створеного MIDI…"
 }
