@@ -412,16 +412,16 @@ BaWaMI Modernized is continuously evolving.
 - [x] AI Music Creator
 - [x] Automatic AI-generated composition filenames
 - [x] International filename character support
+- [x] Refine waveform and percussion synthesis
+- [x] Improve complex MIDI playback performance
+- [x] Expand localization and skin support,
 
 ### Ongoing Goals
 
 - [ ] Improve accuracy compared with the original synthesizer
-- [ ] Improve complex MIDI playback performance
-- [ ] Refine waveform and percussion synthesis
 - [ ] Expand GS/XG and SysEx compatibility
 - [ ] Complete remaining configuration options
 - [ ] Improve hardware compatibility
-- [ ] Expand localization and skin support
 - [ ] Increase automated regression test coverage
 - [ ] Improve documentation and user experience
 - [ ] Reach a stable release
