@@ -1,11 +1,24 @@
+using System.Globalization;
 using System.Net.Http;
 using System.Text.Json;
-using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace Bawami;
 
-internal sealed record AiModel(string Id, string Name, bool SupportsExtendedThinking)
+internal sealed record AiModel(
+    string Id,
+    string Name,
+    bool SupportsExtendedThinking)
 {
+    // Empty: metadata unavailable.
+    // enabled: thinking supported.
+    // adaptive: adaptive thinking.
+    // none: explicitly unsupported.
+
+    public string ThinkingMode { get; init; } = string.Empty;
+
+    public string BaseModelId { get; init; } = string.Empty;
+
     public override string ToString() => Name;
 }
 
@@ -44,30 +57,151 @@ internal static class AiCatalog
         "search","banana","instruct","codex","diarize","translation","vocoder","voice","imagine"
     };
 
-    internal static bool SupportsExtendedThinking(AiProvider provider, string id)
+    // ---------------------------------------------------------
+    // GOOGLE THINKING CAPABILITY METADATA
+    // ---------------------------------------------------------
+
+    static string GetGeminiThinkingModeFromApi(JsonElement modelInfo)
+    {
+        if (modelInfo.ValueKind != JsonValueKind.Object ||
+            !modelInfo.TryGetProperty(
+                "thinking",
+                out JsonElement thinking))
+        {
+            return string.Empty;
+        }
+
+        return thinking.ValueKind switch
+        {
+            JsonValueKind.True => "enabled",
+            JsonValueKind.False => "none",
+            _ => string.Empty
+        };
+    }
+
+    static bool IsGeminiThinkingBudgetModel(string modelName)
+    {
+        return Regex.IsMatch(
+            modelName ?? string.Empty,
+            @"^(?:models/)?gemini-2\.5-(?:pro|flash)(?:-|$)",
+            RegexOptions.IgnoreCase);
+    }
+
+    static bool IsGeminiThinkingLevelModel(string modelName)
+    {
+        Match match = Regex.Match(
+            modelName ?? string.Empty,
+            @"^(?:models/)?gemini-(?<major>\d+)(?:[.\-]|$)",
+            RegexOptions.IgnoreCase);
+
+        return match.Success &&
+               int.TryParse(
+                   match.Groups["major"].Value,
+                   out int major) &&
+               major >= 3;
+    }
+
+    // ---------------------------------------------------------
+    // GEMINI METADATA-FIRST DETECTION
+    // ---------------------------------------------------------
+
+    static bool SupportsGeminiThinking(
+        string modelId,
+        string thinkingMode,
+        string baseModelId)
+    {
+        // Explicit API metadata takes priority.
+        switch (thinkingMode.ToLowerInvariant())
+        {
+            case "enabled":
+            case "adaptive":
+                return true;
+
+            case "none":
+                return false;
+        }
+
+        // Use Google's baseModelId when available.
+        string id = string.IsNullOrWhiteSpace(baseModelId)
+            ? modelId
+            : baseModelId;
+
+        // Model-family fallback when metadata is absent.
+        return IsGeminiThinkingBudgetModel(id) ||
+               IsGeminiThinkingLevelModel(id);
+    }
+
+    // ---------------------------------------------------------
+    // ALL PROVIDERS
+    // ---------------------------------------------------------
+
+    internal static bool SupportsExtendedThinking(
+        AiProvider provider,
+        string id)
     {
         string family = id.ToLowerInvariant();
+
         return provider switch
         {
-            AiProvider.Google => family.StartsWith("gemini-3",StringComparison.Ordinal),
-            AiProvider.Anthropic => family.Contains("3-7",StringComparison.Ordinal) ||
-                family.StartsWith("claude-4",StringComparison.Ordinal) || family.Contains("sonnet-4",StringComparison.Ordinal) ||
-                family.Contains("opus-4",StringComparison.Ordinal) || family.Contains("haiku-4",StringComparison.Ordinal),
-            AiProvider.OpenAI => family.StartsWith("o1",StringComparison.Ordinal) ||
-                family.StartsWith("o3",StringComparison.Ordinal) || family.StartsWith("o4",StringComparison.Ordinal) ||
-                family.StartsWith("gpt-5",StringComparison.Ordinal),
-            AiProvider.OpenRouter => family.Contains("/o1",StringComparison.Ordinal) ||
-                family.Contains("/o3",StringComparison.Ordinal) || family.Contains("/o4",StringComparison.Ordinal) ||
-                family.Contains("gpt-5",StringComparison.Ordinal) || family.Contains("claude-3.7",StringComparison.Ordinal) ||
-                family.Contains("claude-3-7",StringComparison.Ordinal) || family.Contains("claude-4",StringComparison.Ordinal) ||
-                family.Contains("sonnet-4",StringComparison.Ordinal) || family.Contains("opus-4",StringComparison.Ordinal),
+            AiProvider.Google =>
+                IsGeminiThinkingBudgetModel(id) ||
+                IsGeminiThinkingLevelModel(id),
+
+            AiProvider.Anthropic =>
+                family.Contains("3-7") ||
+                family.StartsWith("claude-4") ||
+                family.Contains("sonnet-4") ||
+                family.Contains("opus-4") ||
+                family.Contains("haiku-4"),
+
+            AiProvider.OpenAI =>
+                family.StartsWith("o1") ||
+                family.StartsWith("o3") ||
+                family.StartsWith("o4") ||
+                family.StartsWith("gpt-5"),
+
+            AiProvider.OpenRouter =>
+                family.Contains("/o1") ||
+                family.Contains("/o3") ||
+                family.Contains("/o4") ||
+                family.Contains("gpt-5") ||
+                family.Contains("claude-3.7") ||
+                family.Contains("claude-3-7") ||
+                family.Contains("claude-4") ||
+                family.Contains("sonnet-4") ||
+                family.Contains("opus-4"),
+
             _ => false
         };
     }
 
-    static bool SupportsExtendedThinking(AiProvider provider, JsonElement item, string id) =>
-        (provider == AiProvider.OpenRouter && Includes(item,"supported_parameters","reasoning")) ||
-        SupportsExtendedThinking(provider,id);
+    static bool SupportsExtendedThinking(
+        AiProvider provider,
+        JsonElement item,
+        string id)
+    {
+        if (provider == AiProvider.OpenRouter &&
+            Includes(item, "supported_parameters", "reasoning"))
+        {
+            return true;
+        }
+
+        if (provider == AiProvider.Google)
+        {
+            string thinkingMode =
+                GetGeminiThinkingModeFromApi(item);
+
+            string baseModelId =
+                Text(item, "baseModelId") ?? string.Empty;
+
+            return SupportsGeminiThinking(
+                id,
+                thinkingMode,
+                baseModelId);
+        }
+
+        return SupportsExtendedThinking(provider, id);
+    }
 
     static bool IsTextModel(AiProvider provider, JsonElement item, string id)
     {
@@ -106,16 +240,71 @@ internal static class AiCatalog
         }));
     }
 
-    static AiModel? ReadModel(AiProvider provider, JsonElement item)
+    static AiModel? ReadModel(
+    AiProvider provider,
+    JsonElement item)
     {
-        var id = Text(item, provider == AiProvider.Google ? "name" : "id");
-        if (string.IsNullOrWhiteSpace(id)) return null;
-        if (provider==AiProvider.Google && id.StartsWith("models/",StringComparison.Ordinal))
-            id=id[7..];
-        if (!IsTextModel(provider,item,id)) return null;
-        string? name = Text(item,"displayName") ?? Text(item,"display_name") ?? Text(item,"name");
-        if (string.IsNullOrWhiteSpace(name) || name.StartsWith("models/")) name = Friendly(id);
-        return new(id,name,SupportsExtendedThinking(provider,item,id));
+        var id = Text(
+            item,
+            provider == AiProvider.Google ? "name" : "id");
+
+        if (string.IsNullOrWhiteSpace(id))
+            return null;
+
+        if (provider == AiProvider.Google &&
+            id.StartsWith(
+                "models/",
+                StringComparison.Ordinal))
+        {
+            id = id[7..];
+        }
+
+        if (!IsTextModel(provider, item, id))
+            return null;
+
+        string? name =
+            Text(item, "displayName") ??
+            Text(item, "display_name") ??
+            Text(item, "name");
+
+        if (string.IsNullOrWhiteSpace(name) ||
+            name.StartsWith("models/"))
+        {
+            name = Friendly(id);
+        }
+
+        // Preserve Google model metadata.
+        string thinkingMode =
+            provider == AiProvider.Google
+                ? GetGeminiThinkingModeFromApi(item)
+                : string.Empty;
+
+        string baseModelId =
+            provider == AiProvider.Google
+                ? Text(item, "baseModelId") ?? string.Empty
+                : string.Empty;
+
+        bool supportsThinking =
+            SupportsExtendedThinking(
+                provider,
+                item,
+                id);
+
+        System.Diagnostics.Debug.WriteLine(
+            $"[AI Catalog] Provider={provider}, " +
+            $"Model={id}, " +
+            $"ThinkingMode={thinkingMode}, " +
+            $"BaseModelId={baseModelId}, " +
+            $"SupportsThinking={supportsThinking}");
+
+        return new AiModel(
+            id,
+            name,
+            supportsThinking)
+        {
+            ThinkingMode = thinkingMode,
+            BaseModelId = baseModelId
+        };
     }
 
     internal static async Task<AiModel[]> ListAsync(AiProvider provider,string key,CancellationToken token)
